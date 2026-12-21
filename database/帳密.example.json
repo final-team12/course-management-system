@@ -1,0 +1,16 @@
+[
+  {
+    "username": "admin",
+    "password": "",
+    "email": "admin@example.com",
+    "name": "系統管理員",
+    "role": "admin"
+  },
+  {
+    "username": "student001",
+    "password": "",
+    "email": "student001@example.com",
+    "name": "範例學生",
+    "role": "student"
+  }
+]
