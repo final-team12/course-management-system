@@ -36,8 +36,9 @@
 ## 中風險（Medium）
 
 - [ ] **6. 硬編碼帳密**
-  - 位置：`frontend/忘記密碼.html` 的 `FALLBACK_ACCOUNTS`（`password123`）
-  - 修法：刪除寫死的帳號，作業規定不得有任何硬編碼憑證
+  - 位置：`frontend/忘記密碼.html` 的 `FALLBACK_ACCOUNTS`、`frontend/所有個人帳號管理.html` 的 `DEFAULT_ACCOUNTS`
+  - 現況：原本寫死的 `password123`、`admin123` 已從程式和 Git 歷史中清除（改成空字串，帳號無法再用來登入）
+  - 修法：把這兩個寫死的帳號陣列整個刪除，帳號只從後端取得；並把實際使用中的管理員密碼換掉（`admin123` 曾出現在 GitHub 上）
   - 負責人：
 
 - [ ] **7. 「記住密碼」把密碼存在 localStorage**
