@@ -122,7 +122,18 @@ node server.js
 
 | 組員 | 角色 | 負責項目 |
 |---|---|---|
-| （待填） | PM | |
-| （待填） | Developer | |
-| （待填） | Security Lead | |
-| （待填） | Document Lead | |
+| 吳秉潼 | Developer | 網頁開發 |
+| 陳毅 | Developer | 網頁開發 |
+| 李宇鴻 | Developer | 網頁開發 |
+| 蕭貫倫 | Security Lead | GitHub 組織與 repo 建置、專案結構整理、資安檢測與弱點掃描、資安文件 |
+| 申翔崴 | Security | 協助資安檢測（待補） |
+| 莊維成 | Document Lead | 期末簡報 |
+
+## 文件
+
+- [需求分析](docs/requirements.md)
+- [使用案例](docs/use-case.md)
+- [系統架構](docs/architecture.md)
+- [API 規格](docs/api.md)
+- [部署說明](docs/deployment.md)
+- [資安問題清單](security/issues.md)
