@@ -97,7 +97,7 @@
 
 ### POST /api/save-course-excel
 
-將課程資料寫回課程 Excel 檔。
+將課程資料存成 CSV 檔（`database/所有課程/`，UTF-8 含 BOM）。若原本是 `.xls`／`.xlsx`，會改存成同名 `.csv` 並移除舊檔。
 
 | 權限 | 目前：無 ／ 修正後：課程管理者 |
 |---|---|

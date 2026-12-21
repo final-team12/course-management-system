@@ -1,5 +1,13 @@
 {
-  "dependencies": {
-    "xlsx": "^0.18.5"
+  "name": "course-management-system-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "國北護課程管理系統後端（Node.js 內建 http 模組，無外部相依套件）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

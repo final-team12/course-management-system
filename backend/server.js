@@ -2,13 +2,6 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-let XLSX = null;
-try {
-  XLSX = require("xlsx");
-} catch (err) {
-  console.warn("尚未安裝 xlsx 套件（可執行 npm install xlsx），若要寫回 .xlsx 檔請先安裝。");
-}
-
 const PORT = Number(process.env.PORT) || 3000;
 // 專案資料夾結構：frontend/ 放網頁，database/ 放資料檔，backend/ 放本程式
 const PROJECT_ROOT = path.resolve(__dirname, "..");
@@ -112,45 +105,52 @@ function normalizeAccount(account) {
   };
 }
 
-function saveCoursesToExcelFolder(courses) {
-  if (!XLSX) {
-    throw new Error("伺服器尚未安裝 xlsx 套件，請先在專案資料夾執行 npm install xlsx");
+// CSV 欄位跳脫；開頭為 = + - @ 的值前面加 '，避免在 Excel 開啟時被當成公式執行（CSV Injection）
+function toCsvCell(value) {
+  let text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = "'" + text;
   }
+  if (/[",\r\n]/.test(text)) {
+    text = '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+const COURSE_COLUMNS = [
+  ["編號", "編號"], ["學期", "學期"], ["系所", "系所"], ["年級", "年級"], ["班組", "班組"],
+  ["科目名稱", "科目名稱"], ["教師姓名", "教師姓名"], ["上課人數", "上課人數"], ["學分數", "學分數"],
+  ["課別", "課別"], ["地點", "地點"], ["星期", "星期"], ["節次", "節次"],
+  ["課表備註", "_課表備註"], ["課程中文摘要", "_課程中文摘要"]
+];
+
+// 將課程資料存成 CSV（UTF-8 含 BOM，Excel 可直接開啟中文）
+// 取代原本的 xlsx 套件：該套件有未修補的 High 等級漏洞
+function saveCoursesToExcelFolder(courses) {
   if (!fs.existsSync(COURSE_FOLDER_PATH)) {
     fs.mkdirSync(COURSE_FOLDER_PATH, { recursive: true });
   }
 
   const existingFiles = fs
     .readdirSync(COURSE_FOLDER_PATH, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && /\.(xlsx|xls)$/i.test(entry.name) && !entry.name.startsWith("~$"))
+    .filter((entry) => entry.isFile() && /\.(xlsx|xls|csv)$/i.test(entry.name) && !entry.name.startsWith("~$"))
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b, "zh-Hant"));
 
-  const targetFileName = existingFiles[0] || "課程資料.xlsx";
+  const sourceFileName = existingFiles[0] || "課程資料.csv";
+  const targetFileName = sourceFileName.replace(/\.(xlsx|xls|csv)$/i, "") + ".csv";
   const targetFilePath = path.join(COURSE_FOLDER_PATH, targetFileName);
 
-  const exportRows = courses.map((c) => ({
-    "編號": c["編號"] ?? "",
-    "學期": c["學期"] ?? "",
-    "系所": c["系所"] ?? "",
-    "年級": c["年級"] ?? "",
-    "班組": c["班組"] ?? "",
-    "科目名稱": c["科目名稱"] ?? "",
-    "教師姓名": c["教師姓名"] ?? "",
-    "上課人數": c["上課人數"] ?? "",
-    "學分數": c["學分數"] ?? "",
-    "課別": c["課別"] ?? "",
-    "地點": c["地點"] ?? "",
-    "星期": c["星期"] ?? "",
-    "節次": c["節次"] ?? "",
-    "課表備註": c["_課表備註"] ?? "",
-    "課程中文摘要": c["_課程中文摘要"] ?? ""
-  }));
+  const lines = [COURSE_COLUMNS.map(([header]) => toCsvCell(header)).join(",")];
+  for (const course of courses) {
+    lines.push(COURSE_COLUMNS.map(([, key]) => toCsvCell(course?.[key])).join(","));
+  }
+  fs.writeFileSync(targetFilePath, "\uFEFF" + lines.join("\r\n") + "\r\n", "utf-8");
 
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(exportRows);
-  XLSX.utils.book_append_sheet(wb, ws, "課程清單");
-  XLSX.writeFile(wb, targetFilePath);
+  // 原本是 .xls / .xlsx 時，存成同名 .csv 後移除舊檔，避免前端重複載入相同課程
+  if (sourceFileName !== targetFileName) {
+    fs.unlinkSync(path.join(COURSE_FOLDER_PATH, sourceFileName));
+  }
 
   return targetFileName;
 }
@@ -336,14 +336,14 @@ const server = http.createServer(async (req, res) => {
 
   if (!filePath) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("找不到檔案：" + relativePath);
+    res.end("找不到檔案");
     return;
   }
 
   fs.readFile(filePath, (err, content) => {
     if (err) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("找不到檔案：" + relativePath);
+      res.end("找不到檔案");
       return;
     }
     const ext = path.extname(filePath).toLowerCase();

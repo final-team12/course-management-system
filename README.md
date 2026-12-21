@@ -65,7 +65,7 @@ course-management-system/
 git clone https://github.com/final-team12/course-management-system.git
 cd course-management-system
 
-# 2. 安裝後端套件
+# 2. 進入後端資料夾（後端沒有外部相依套件，npm install 只會建立空的 node_modules）
 cd backend
 npm install
 
@@ -77,7 +77,7 @@ cp ../database/帳密.example.json ../database/帳密.json
 # 編輯 database/帳密.json，自行設定帳號密碼
 
 # 5. 啟動伺服器
-node server.js
+npm start
 ```
 
 開啟瀏覽器前往 `http://localhost:3000/` 即可看到登入頁。
@@ -94,7 +94,7 @@ node server.js
 
 - 不得提交 `.env`、API Key、密碼、私鑰或正式環境憑證
 - 實際帳號資料 `database/帳密.json` 已列入 `.gitignore`，只提交範本 `帳密.example.json`
-- 每次 push 會由 GitHub CodeQL 自動掃描，報告整理於 [security/](security/)
+- 每次 push 會由 GitHub Actions 自動執行 CodeQL、npm audit、gitleaks，報告整理於 [security/](security/)
 
 ## 開發規範
 

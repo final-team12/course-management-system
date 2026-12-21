@@ -16,3 +16,10 @@ keywords = ["password", "passwd", "pwd", "密碼"]
 # 文件裡的格式範例（值為 ...）不算
 regexes = ['''^\.\.\.$''']
 paths = ['''docs/.*\.md''']
+
+# 排除的 commit（只限文件說明，不是程式碼）：
+# 04a8c44 的 security/README.md 在說明自訂規則時，舉例引用了已從程式中清除的舊預設密碼。
+# 該密碼已失效（程式與歷史中的值皆已清除），之後的版本已改寫該段說明。
+[allowlist]
+description = "Documentation example in security/README.md (commit 04a8c44)"
+commits = ["04a8c4497091726f0ac412c5167700d2f8a7d5d4"]
