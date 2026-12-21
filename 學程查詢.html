@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學程查詢 - 學生</title>
+  <link rel="stylesheet" href="css/學程查詢.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+  <style>
+    /* 100% 完成時強制顯示綠色（圓環與百分比文字） */
+    .ring-wrapper.completed .ring-fill,
+    .ring-wrapper.completed circle.ring-fill {
+      stroke: #16a34a !important;
+    }
+    .ring-wrapper.completed .ring-text {
+      color: #16a34a !important;
+    }
+
+    /* 漢堡選單抽屜樣式（右圖風格） */
+    nav#sideDrawer.side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 320px;
+      max-width: 86vw;
+      height: 100vh;
+      background-color: #ffffff;
+      border-top-right-radius: 32px;
+      border-bottom-right-radius: 32px;
+      padding: 28px 24px 32px;
+      box-shadow: 8px 0 30px rgba(15, 23, 42, 0.14);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav#sideDrawer.side-drawer.open {
+      transform: translateX(0);
+    }
+
+    nav#sideDrawer .drawer-close-btn {
+      align-self: flex-end;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #374151;
+      background-color: #ffffff;
+      color: #111827;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    nav#sideDrawer .drawer-close-btn:hover {
+      background-color: #f3f4f6;
+      transform: scale(1.04);
+    }
+
+    nav#sideDrawer .drawer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 0;
+      margin: 0;
+    }
+
+    nav#sideDrawer .drawer-list li a {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 600;
+      color: #111827;
+      padding: 13px 20px;
+      border-radius: 18px;
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    nav#sideDrawer .drawer-list li a:hover,
+    nav#sideDrawer .drawer-list li a.active {
+      background-color: #f1f3f6;
+      color: #111827;
+    }
+
+    nav#sideDrawer .drawer-icon {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 背景校園圖與淡化遮罩 -->
+    <div class="bg-layer" aria-hidden="true"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="top-bar">
+      <div class="top-left-group">
+        <button type="button" class="hamburger-btn" id="menuOpenBtn" aria-label="開啟選單">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <!-- 系所切換器：僅在未指定登入系所時顯示；已登入學生帳號會自動鎖定所屬系所 -->
+        <div class="dept-selector-box" id="deptSelectorBox" style="display: none;">
+          <label for="deptSelect">目前系所：</label>
+          <select id="deptSelect" aria-label="選擇系所">
+            <option value="資訊管理系">資訊管理系</option>
+            <option value="健康事業管理系">健康事業管理系</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="top-right-area portal-user-widget">
+        <div class="utility-icons portal-user-actions">
+          <button type="button" class="icon-btn" aria-label="通知">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.13H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="user-profile portal-profile-card">
+          <div class="avatar-circle portal-user-avatar">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="#d0d4d9">
+              <circle cx="12" cy="8" r="4.5"></circle>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+            </svg>
+          </div>
+          <div class="portal-profile-details">
+            <span class="user-name portal-profile-name" id="userNameDisplay" data-portal-user-name>使用者</span>
+            <span class="portal-profile-id" data-portal-user-id hidden></span>
+            <span class="portal-profile-department" data-portal-user-department>系所未設定</span>
+            <span class="portal-profile-grade" data-portal-user-grade>年級資料未設定</span>
+          </div>
+        </div>
+
+        <!-- 右側切換回「學分查詢.html」的膠囊按鈕 -->
+        <a href="學分查詢.html" class="switch-pill-btn">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <line x1="8" y1="8" x2="16" y2="8"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="12" y2="16"></line>
+            </svg>
+          </span>
+          <span class="pill-text">系所畢業門檻</span>
+          <span class="pill-arrow">&gt;</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 主要內容：僅顯示登入者所屬系所的學程卡片區 -->
+    <main class="program-main">
+      <section class="program-grid" id="programGrid" aria-label="系所學程列表">
+        <!-- 由 JS 依登入系所動態渲染 -->
+      </section>
+    </main>
+
+    <!-- 左下角快捷按鈕區 -->
+    <aside class="bottom-left-tools" aria-label="快捷功能">
+      <button type="button" class="tool-square-btn" title="篩選與排序" onclick="location.href='選課系統.html'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="tool-square-btn" title="登出 / 返回首頁" onclick="location.href='首頁.html'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+
+      <div class="mini-avatar" title="個人帳號">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#bfc5cc">
+          <circle cx="12" cy="8" r="4.5"></circle>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- 課程名稱與已/未修紀錄視窗 -->
+    <div class="modal-backdrop" id="courseModalBackdrop" aria-hidden="true">
+      <div class="course-modal" role="dialog" aria-modal="true" aria-labelledby="modalProgramTitle">
+        <div class="modal-top-bar">
+          <span class="modal-program-badge" id="modalProgramTitle">醫療資訊學程</span>
+          <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="關閉課程視窗">✕</button>
+        </div>
+
+        <div class="modal-columns-wrapper">
+          <!-- 左欄 -->
+          <div class="course-col">
+            <div class="col-header">
+              <span>課程名稱</span>
+              <span>已/未修</span>
+            </div>
+            <ul class="course-list" id="leftCourseList"></ul>
+          </div>
+
+          <!-- 右欄 -->
+          <div class="course-col">
+            <div class="col-header">
+              <span>課程名稱</span>
+              <span>已/未修</span>
+            </div>
+            <ul class="course-list" id="rightCourseList"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 側邊漢堡選單抽屜（右圖樣式） -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <nav class="side-drawer" id="sideDrawer" aria-label="主導覽選單" data-fixed-drawer="true">
+      <button type="button" class="drawer-close-btn" id="menuCloseBtn" aria-label="關閉選單">✕</button>
+      <ul class="drawer-list">
+        <li><a href="選課系統.html"><span class="drawer-icon" aria-hidden="true">🔍</span><span>查詢</span></a></li>
+        <li><a href="已收藏課程.html"><span class="drawer-icon" aria-hidden="true">☆</span><span>已收藏課程</span></a></li>
+        <li><a href="課程評論.html"><span class="drawer-icon" aria-hidden="true">💬</span><span>課程評論</span></a></li>
+        <li><a href="學分查詢.html"><span class="drawer-icon" aria-hidden="true">🎓</span><span>學分查詢</span></a></li>
+        <li><a href="學程查詢.html" class="active" aria-current="page"><span class="drawer-icon" aria-hidden="true">📘</span><span>學程查詢</span></a></li>
+        <li><a href="預選課程.html"><span class="drawer-icon" aria-hidden="true">📁</span><span>預選課程</span></a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    const DRAWER_TEMPLATE_HTML = `
+      <button type="button" class="drawer-close-btn" id="menuCloseBtn" aria-label="關閉選單">✕</button>
+      <ul class="drawer-list">
+        <li><a href="選課系統.html"><span class="drawer-icon" aria-hidden="true">🔍</span><span>查詢</span></a></li>
+        <li><a href="已收藏課程.html"><span class="drawer-icon" aria-hidden="true">☆</span><span>已收藏課程</span></a></li>
+        <li><a href="課程評論.html"><span class="drawer-icon" aria-hidden="true">💬</span><span>課程評論</span></a></li>
+        <li><a href="學分查詢.html"><span class="drawer-icon" aria-hidden="true">🎓</span><span>學分查詢</span></a></li>
+        <li><a href="學程查詢.html" class="active" aria-current="page"><span class="drawer-icon" aria-hidden="true">📘</span><span>學程查詢</span></a></li>
+        <li><a href="預選課程.html"><span class="drawer-icon" aria-hidden="true">📁</span><span>預選課程</span></a></li>
+      </ul>
+    `;
+
+    const closeMenu = () => {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    };
+
+    function bindDrawerEvents() {
+      const closeBtn = document.getElementById("menuCloseBtn");
+      if (closeBtn) {
+        closeBtn.onclick = closeMenu;
+      }
+    }
+
+    function ensureDrawerMenuStyle() {
+      if (!sideDrawer) return;
+      if (!sideDrawer.querySelector(".drawer-icon")) {
+        const wasOpen = sideDrawer.classList.contains("open");
+        sideDrawer.innerHTML = DRAWER_TEMPLATE_HTML;
+        if (wasOpen) sideDrawer.classList.add("open");
+        bindDrawerEvents();
+      }
+    }
+
+    document.getElementById("menuOpenBtn").addEventListener("click", () => {
+      ensureDrawerMenuStyle();
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    });
+    drawerBackdrop.addEventListener("click", closeMenu);
+    bindDrawerEvents();
+
+    const drawerObserver = new MutationObserver(() => {
+      ensureDrawerMenuStyle();
+    });
+    drawerObserver.observe(sideDrawer, { childList: true, subtree: true });
+
+    const COURSE_CREDITS_MAP = {
+      "統計學": 2,
+      "研究概論": 3,
+      "R語言統計": 2,
+      "經濟學": 2,
+      "健康照護資料分析與決策": 2,
+      "統計套裝軟體": 2,
+      "資料倉儲": 3,
+      "健康照護資料處理": 3,
+      "人工智慧": 3,
+      "LINUX系統實務": 3,
+      "LINUX 系統實務": 3,
+      "統計應用與資料分析": 2,
+      "品質分析統計應用": 2,
+      "SAS基礎資料處理": 3,
+      "SAS 基礎資料處理": 3,
+      "SAS應用資料處理": 3,
+      "SAS 應用資料處理": 3,
+      "商業智慧": 3,
+      "巨量資料分析工具與應用": 3,
+      "雲端運算研討": 3,
+      "健康照護物聯網導論": 3,
+      "Python程式設計": 3,
+      "Python 程式設計": 3,
+      "產業經營績效之大數據分析": 3,
+      "機器學習程式設計": 3,
+      "醫療資訊概論": 3,
+      "健康照護管理學": 3,
+      "組織行為學": 3,
+      "健康經濟學": 2,
+      "健康保險學": 2,
+      "健康政策與策略": 2,
+      "健康照護品質管理學": 3,
+      "健康照護行銷管理學": 3,
+      "健康照護財務管理學": 3,
+      "健康照護人力資源管理學": 3,
+      "專案管理": 3,
+      "醫院電腦化實務與應用": 2,
+      "健康照護資訊系統": 3,
+      "醫療機構管理實務": 2
+    };
+
+    const FALLBACK_PROGRAM_JSON = {
+      "departments": {
+        "資訊管理系": {
+          "programs": {
+            "醫療資訊學程": {
+              "courses": [
+                "醫療資訊概論", "健康照護管理學", "組織行為學", "健康經濟學", "健康保險學",
+                "健康政策與策略", "健康照護品質管理學", "健康照護行銷管理學", "健康照護財務管理學",
+                "健康照護人力資源管理學", "專案管理", "醫院電腦化實務與應用", "健康照護資訊系統",
+                "健康照護資料處理", "醫療機構管理實務"
+              ]
+            },
+            "人工智慧應用學程": {
+              "courses": [
+                "統計學", "研究概論", "R語言統計", "經濟學", "健康照護資料分析與決策",
+                "統計套裝軟體", "資料倉儲", "健康照護資料處理", "人工智慧", "LINUX系統實務",
+                "LINUX 系統實務", "統計應用與資料分析", "品質分析統計應用", "SAS基礎資料處理",
+                "SAS 基礎資料處理", "SAS應用資料處理", "SAS 應用資料處理", "商業智慧",
+                "巨量資料分析工具與應用", "雲端運算研討", "健康照護物聯網導論", "Python程式設計",
+                "Python 程式設計", "產業經營績效之大數據分析", "機器學習程式設計"
+              ]
+            }
+          }
+        },
+        "健康事業管理系": {
+          "programs": {
+            "健康保險": {
+              "courses": ["疾病分類規則", "傳染病學", "病歷管理", "健康保險", "衛生統計", "疾病分類實務"]
+            },
+            "人工智慧與營運決策": {
+              "courses": ["健康照護行銷管理學", "統計應用與資料分析", "營運智慧概論", "統計套裝軟體", "健康照護分析與決策"]
+            },
+            "健康照護品質管理": {
+              "courses": ["顧客關係管理", "健康照護品質管理學", "品質分析統計應用", "創意品質專題研討", "健康事業管理專題研討"]
+            },
+            "醫藥行銷": {
+              "courses": ["解剖生理學", "藥理學", "醫藥行銷學", "藥事法規與醫藥倫理"]
+            },
+            "醫療資訊管理": {
+              "courses": [
+                "資料庫系統", "程式設計", "系統分析與決策", "醫療資訊概論", "資訊管理實務專題",
+                "健康照護資料分析與決策", "國際醫療資訊標準:FHIR", "國際醫療資訊標準：FHIR", "國際醫療資訊標準"
+              ]
+            }
+          }
+        }
+      }
+    };
+
+    let DEPARTMENT_PROGRAMS = {};
+    let currentLockedDept = "";
+    let currentAccountKey = "";
+
+    /* 取得目前登入帳號的唯一識別，讓修課勾選直接綁定在該帳號 */
+    function getCurrentAccountId() {
+      try {
+        const activeRaw = sessionStorage.getItem("ntunhs_active_user");
+        if (activeRaw) {
+          const activeObj = JSON.parse(activeRaw);
+          const id = activeObj.studentId || activeObj.id || activeObj.account || activeObj.username || activeObj.name || activeObj.姓名;
+          if (id) return String(id).trim();
+        }
+      } catch (e) {}
+
+      const directId =
+        localStorage.getItem("studentId") ||
+        localStorage.getItem("userId") ||
+        localStorage.getItem("currentAccount") ||
+        localStorage.getItem("studentName") ||
+        localStorage.getItem("userName");
+      if (directId && String(directId).trim()) return String(directId).trim();
+
+      for (const key of ["currentUser", "loggedInUser", "studentInfo"]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const obj = JSON.parse(raw);
+          const id = obj.studentId || obj.id || obj.account || obj.username || obj.name || obj.姓名;
+          if (id) return String(id).trim();
+        } catch (e) {}
+      }
+
+      return "default";
+    }
+
+    function getAccountStorageKey() {
+      const accountId = getCurrentAccountId();
+      return `ntunhs_program_completed_${encodeURIComponent(accountId)}`;
+    }
+
+    function loadCompletedMapForAccount() {
+      currentAccountKey = getAccountStorageKey();
+      try {
+        const raw = localStorage.getItem(currentAccountKey);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCompletedMapForAccount(mapObj) {
+      if (!currentAccountKey) currentAccountKey = getAccountStorageKey();
+      try {
+        localStorage.setItem(currentAccountKey, JSON.stringify(mapObj));
+      } catch (e) {}
+    }
+
+    function applySavedCompletedState(programsByDept) {
+      const completedMap = loadCompletedMapForAccount();
+      Object.entries(programsByDept).forEach(([deptName, progList]) => {
+        if (!Array.isArray(progList)) return;
+        progList.forEach((prog) => {
+          const savedCourseNames = Array.isArray(completedMap[prog.title])
+            ? completedMap[prog.title]
+            : Array.isArray(completedMap[`${deptName}__${prog.title}`])
+              ? completedMap[`${deptName}__${prog.title}`]
+              : [];
+          const nameSet = new Set(savedCourseNames);
+          prog.courses.forEach((course) => {
+            course.completed = nameSet.has(course.name);
+          });
+        });
+      });
+    }
+
+    function persistProgramCompletedState(program) {
+      if (!program) return;
+      const completedMap = loadCompletedMapForAccount();
+      completedMap[program.title] = program.courses
+        .filter((c) => c.completed)
+        .map((c) => c.name);
+      saveCompletedMapForAccount(completedMap);
+    }
+
+    function normalizeDeptName(dept) {
+      const clean = String(dept || "").trim();
+      if (!clean) return "";
+      if (clean === "資管系" || clean === "資訊管理系" || clean.includes("資管")) return "資訊管理系";
+      if (clean === "健管系" || clean === "健康事業管理系" || clean.includes("健管")) return "健康事業管理系";
+      return clean;
+    }
+
+    function isImDepartment(dept) {
+      return normalizeDeptName(dept) === "資訊管理系";
+    }
+
+    function isHsmDepartment(dept) {
+      return normalizeDeptName(dept) === "健康事業管理系";
+    }
+
+    function getTargetCreditsByDept(dept) {
+      if (isImDepartment(dept)) return 20;
+      if (isHsmDepartment(dept)) return 10;
+      return null;
+    }
+
+    function getLoggedInStudentDept() {
+      const urlDept = new URLSearchParams(window.location.search).get("dept");
+      if (urlDept) return normalizeDeptName(urlDept);
+
+      const activeUserJson = sessionStorage.getItem("ntunhs_active_user");
+      if (activeUserJson) {
+        try {
+          const activeUser = JSON.parse(activeUserJson);
+          const activeUserDept = activeUser.department || activeUser.dept || activeUser.major || activeUser.系所;
+          if (activeUserDept) return normalizeDeptName(activeUserDept);
+        } catch (e) {}
+      }
+
+      const directDept =
+        localStorage.getItem("studentDepartment") ||
+        localStorage.getItem("department") ||
+        localStorage.getItem("dept") ||
+        localStorage.getItem("userDepartment");
+      if (directDept) return normalizeDeptName(directDept);
+
+      const rawUserJson =
+        localStorage.getItem("currentUser") ||
+        localStorage.getItem("loggedInUser") ||
+        localStorage.getItem("studentInfo");
+      if (rawUserJson) {
+        try {
+          const parsed = JSON.parse(rawUserJson);
+          const nestedDept = parsed.department || parsed.dept || parsed.major || parsed.系所;
+          if (nestedDept) return normalizeDeptName(nestedDept);
+        } catch (e) {}
+      }
+
+      return "";
+    }
+
+    function transformJsonToPrograms(jsonData) {
+      const result = {};
+      const departments = (jsonData && jsonData.departments) || {};
+
+      Object.entries(departments).forEach(([deptName, deptObj]) => {
+        const programsObj = (deptObj && deptObj.programs) || {};
+        const targetCredits = getTargetCreditsByDept(deptName);
+
+        result[deptName] = Object.entries(programsObj).map(([progTitle, progObj], idx) => {
+          const courseNames = Array.isArray(progObj.courses) ? progObj.courses : [];
+          return {
+            id: `${deptName}-${idx}`,
+            title: progTitle,
+            targetCredits,
+            courses: courseNames.map((name) => ({
+              name,
+              credits: COURSE_CREDITS_MAP[name] ?? 3,
+              completed: false
+            }))
+          };
+        });
+      });
+
+      return result;
+    }
+
+    const deptSelectorBox = document.getElementById("deptSelectorBox");
+    const deptSelect = document.getElementById("deptSelect");
+    const programGrid = document.getElementById("programGrid");
+    const modalBackdrop = document.getElementById("courseModalBackdrop");
+    const modalProgramTitle = document.getElementById("modalProgramTitle");
+    const leftCourseList = document.getElementById("leftCourseList");
+    const rightCourseList = document.getElementById("rightCourseList");
+
+    let activeProgram = null;
+
+    function calcProgramStats(program, deptName) {
+      const earnedCredits = program.courses
+        .filter((c) => c.completed)
+        .reduce((sum, c) => sum + c.credits, 0);
+
+      const deptTarget = getTargetCreditsByDept(deptName);
+      const denominator = deptTarget !== null
+        ? deptTarget
+        : program.courses.reduce((sum, c) => sum + c.credits, 0);
+
+      const percent = denominator > 0 ? Math.min(100, (earnedCredits / denominator) * 100) : 0;
+      return { earnedCredits, percent };
+    }
+
+    function renderPrograms(deptName) {
+      const normalizedDept = normalizeDeptName(deptName);
+      const programs = DEPARTMENT_PROGRAMS[normalizedDept] || [];
+      const circumference = 2 * Math.PI * 54;
+
+      if (programs.length === 0) {
+        programGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 48px; background: rgba(255,255,255,0.9); border-radius: 24px; font-size: 18px; font-weight: 600;">目前查無「${normalizedDept || "此系所"}」的學程資料</div>`;
+        return;
+      }
+
+      programGrid.innerHTML = programs.map((prog) => {
+        const { earnedCredits, percent } = calcProgramStats(prog, normalizedDept);
+        const offset = circumference * (1 - percent / 100);
+        const isCompleted = percent >= 100 - 1e-6;
+        const completedClass = isCompleted ? " completed" : "";
+        const greenColor = "#16a34a";
+
+        return `
+          <article class="program-card" data-prog-id="${prog.id}" tabindex="0" role="button" aria-label="檢視${prog.title}課程與修課紀錄">
+            <h2 class="program-title">${prog.title}</h2>
+            <div class="program-metrics">
+              <span class="program-credit-num">${earnedCredits}</span>
+              <div class="ring-wrapper${completedClass}">
+                <svg class="progress-ring" viewBox="0 0 136 136">
+                  <circle class="ring-bg" cx="68" cy="68" r="54"></circle>
+                  <circle
+                    class="ring-fill"
+                    cx="68"
+                    cy="68"
+                    r="54"
+                    style="stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};${isCompleted ? ` stroke: ${greenColor};` : ""}"
+                  ></circle>
+                </svg>
+                <span class="ring-text"${isCompleted ? ` style="color: ${greenColor};"` : ""}>${percent.toFixed(1)}%</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".program-card").forEach((card) => {
+        const openHandler = () => {
+          const progId = card.getAttribute("data-prog-id");
+          const targetProg = programs.find((p) => p.id === progId);
+          if (targetProg) openCourseModal(targetProg);
+        };
+        card.addEventListener("click", openHandler);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openHandler();
+          }
+        });
+      });
+    }
+
+    function openCourseModal(program) {
+      activeProgram = program;
+      modalProgramTitle.textContent = program.title;
+
+      const half = Math.ceil(program.courses.length / 2);
+      const leftItems = program.courses.slice(0, half);
+      const rightItems = program.courses.slice(half);
+
+      const renderCourseRow = (course, realIndex) => `
+        <li class="course-item">
+          <span class="course-name">${course.name}（${course.credits}學分）</span>
+          <label class="status-checkbox" aria-label="${course.name} ${course.credits}學分 已修狀態">
+            <input type="checkbox" data-course-idx="${realIndex}" ${course.completed ? "checked" : ""} />
+            <span class="custom-box">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e12d2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+          </label>
+        </li>
+      `;
+
+      leftCourseList.innerHTML = leftItems.map((c, i) => renderCourseRow(c, i)).join("");
+      rightCourseList.innerHTML = rightItems.map((c, i) => renderCourseRow(c, i + half)).join("");
+
+      modalBackdrop.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+        checkbox.addEventListener("change", (e) => {
+          const idx = Number(e.target.getAttribute("data-course-idx"));
+          if (activeProgram && activeProgram.courses[idx]) {
+            activeProgram.courses[idx].completed = e.target.checked;
+            persistProgramCompletedState(activeProgram);
+            renderPrograms(currentLockedDept || deptSelect.value);
+          }
+        });
+      });
+
+      modalBackdrop.classList.add("open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCourseModal() {
+      modalBackdrop.classList.remove("open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      activeProgram = null;
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeCourseModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeCourseModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeCourseModal();
+      }
+    });
+
+    function setupDepartmentView() {
+      const deptNames = Object.keys(DEPARTMENT_PROGRAMS);
+      if (deptNames.length > 0) {
+        deptSelect.innerHTML = deptNames
+          .map((name) => `<option value="${name}">${name}</option>`)
+          .join("");
+      }
+
+      const studentDept = getLoggedInStudentDept();
+      if (studentDept && DEPARTMENT_PROGRAMS[studentDept]) {
+        currentLockedDept = studentDept;
+        deptSelect.value = studentDept;
+        deptSelectorBox.style.display = "none";
+        renderPrograms(studentDept);
+      } else {
+        currentLockedDept = "";
+        deptSelectorBox.style.display = "inline-flex";
+        if (deptNames.length > 0) deptSelect.value = deptNames[0];
+        renderPrograms(deptSelect.value);
+      }
+    }
+
+    async function initProgramPage() {
+      ensureDrawerMenuStyle();
+
+      let activeUser = null;
+      try {
+        activeUser = JSON.parse(sessionStorage.getItem("ntunhs_active_user") || "null");
+      } catch (error) {
+        console.error("讀取登入者資料失敗：", error);
+      }
+      const activeName = activeUser?.name || activeUser?.["姓名"];
+      const activeId = activeUser?.username || activeUser?.studentId || activeUser?.["學號"];
+      const savedUser = activeName
+        ? `${activeName}${activeId ? `（${activeId}）` : ""}`
+        : localStorage.getItem("studentName") || localStorage.getItem("userName");
+      if (savedUser) {
+        document.getElementById("userNameDisplay").textContent = savedUser;
+      }
+
+      try {
+        const res = await fetch("學程.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("無法讀取 學程.json");
+        const jsonData = await res.json();
+        DEPARTMENT_PROGRAMS = transformJsonToPrograms(jsonData);
+      } catch (err) {
+        DEPARTMENT_PROGRAMS = transformJsonToPrograms(FALLBACK_PROGRAM_JSON);
+      }
+
+      applySavedCompletedState(DEPARTMENT_PROGRAMS);
+      setupDepartmentView();
+    }
+
+    deptSelect.addEventListener("change", () => {
+      if (!currentLockedDept) {
+        renderPrograms(deptSelect.value);
+      }
+    });
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      window.location.href = "個人帳號管理.html";
+    });
+    initProgramPage();
+  </script>
+  <script src="portal-user-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學分查詢 - 學生</title>
+  <link rel="stylesheet" href="css/學分查詢.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 背景校園圖與淡化遮罩 -->
+    <div class="bg-layer" aria-hidden="true"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="top-bar">
+      <button type="button" class="hamburger-btn" id="menuOpenBtn" aria-label="開啟選單">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="top-right-area portal-user-widget">
+        <div class="utility-icons portal-user-actions">
+          <button type="button" class="icon-btn" id="notifyBtn" aria-label="通知">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.13H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="user-profile portal-profile-card">
+          <div class="avatar-circle portal-user-avatar">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="#d0d4d9">
+              <circle cx="12" cy="8" r="4.5"></circle>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+            </svg>
+          </div>
+          <div class="portal-profile-details">
+            <span class="user-name portal-profile-name" id="userNameDisplay" data-portal-user-name>使用者</span>
+            <span class="portal-profile-id" data-portal-user-id hidden></span>
+            <span class="portal-profile-department" data-portal-user-department>系所未設定</span>
+            <span class="portal-profile-grade" data-portal-user-grade>年級資料未設定</span>
+          </div>
+        </div>
+
+        <!-- 右側切換至「學程查詢.html」的膠囊按鈕 -->
+        <a href="學程查詢.html" class="switch-pill-btn">
+          <span class="pill-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <line x1="8" y1="8" x2="16" y2="8"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="12" y2="16"></line>
+            </svg>
+          </span>
+          <span class="pill-text">系所學程門檻</span>
+          <span class="pill-arrow">&gt;</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="main-content">
+      <!-- 上排三張統計卡片 -->
+      <section class="summary-grid" aria-label="學分總覽">
+        <article class="stat-card">
+          <h2 class="card-title">目前已修學分</h2>
+          <div class="stat-value" id="earnedCredits">0</div>
+        </article>
+
+        <article class="stat-card">
+          <h2 class="card-title">還需要的學分數</h2>
+          <div class="stat-value" id="remainingCredits">0</div>
+        </article>
+
+        <article class="stat-card">
+          <h2 class="card-title">目前進度</h2>
+          <div class="ring-wrapper">
+            <svg class="progress-ring" viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="56"></circle>
+              <circle class="ring-fill" id="overallRing" cx="70" cy="70" r="56"></circle>
+            </svg>
+            <span class="ring-text" id="overallPercent">0.0%</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 下方大卡片：各類別已/未修進度 -->
+      <section class="category-card" aria-label="各類別學分進度">
+        <div class="category-header">
+          <span class="col-category">類別</span>
+          <span class="col-status">已/未修</span>
+        </div>
+
+        <div class="category-list" id="categoryList">
+          <div class="category-row">
+            <span class="cat-name">專業選修</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-red" style="width: 0%;"></div>
+            </div>
+            <span class="cat-ratio text-red">0/0</span>
+          </div>
+
+          <div class="category-row">
+            <span class="cat-name">專業必修</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-red" style="width: 0%;"></div>
+            </div>
+            <span class="cat-ratio text-red">0/0</span>
+          </div>
+
+          <div class="category-row">
+            <span class="cat-name">跨系或跨領域課程</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-blue" style="width: 0%;"></div>
+            </div>
+            <span class="cat-ratio text-blue">0/0</span>
+          </div>
+
+          <div class="category-row">
+            <span class="cat-name">通識必修</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-red" style="width: 0%;"></div>
+            </div>
+            <span class="cat-ratio text-red">0/0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 左下角快捷按鈕區 -->
+    <aside class="bottom-left-tools" aria-label="快捷功能">
+      <button type="button" class="tool-square-btn" title="篩選與排序" onclick="location.href='選課系統.html'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="tool-square-btn" title="登出 / 返回首頁" onclick="location.href='首頁.html'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+      </button>
+
+      <div class="mini-avatar" title="個人帳號">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#bfc5cc">
+          <circle cx="12" cy="8" r="4.5"></circle>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- 側邊漢堡選單遮罩與抽屜 -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <nav class="side-drawer" id="sideDrawer" aria-label="主導覽選單">
+      <button type="button" class="drawer-close-btn" id="menuCloseBtn" aria-label="關閉選單">✕</button>
+      <ul class="drawer-list">
+        <li>
+          <a href="選課系統.html">
+            <span class="nav-emoji" aria-hidden="true">🔍</span>
+            <span>查詢</span>
+          </a>
+        </li>
+        <li>
+          <a href="已收藏課程.html">
+            <span class="nav-emoji" aria-hidden="true">⭐</span>
+            <span>已收藏課程</span>
+          </a>
+        </li>
+        <li>
+          <a href="課程評論.html">
+            <span class="nav-emoji" aria-hidden="true">💬</span>
+            <span>課程評論</span>
+          </a>
+        </li>
+        <li>
+          <a href="學分查詢.html" class="active" aria-current="page">
+            <span class="nav-emoji" aria-hidden="true">🎓</span>
+            <span>學分查詢</span>
+          </a>
+        </li>
+        <li>
+          <a href="學程查詢.html">
+            <span class="nav-emoji" aria-hidden="true">📘</span>
+            <span>學程查詢</span>
+          </a>
+        </li>
+        <li>
+          <a href="預選課程.html">
+            <span class="nav-emoji" aria-hidden="true">📁</span>
+            <span>預選課程</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("menuOpenBtn").addEventListener("click", () => {
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    });
+    const closeMenu = () => {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    };
+    document.getElementById("menuCloseBtn").addEventListener("click", closeMenu);
+    drawerBackdrop.addEventListener("click", closeMenu);
+
+    const defaultCreditData = {
+      earned: 0,
+      remaining: 0,
+      categories: [
+        { name: "專業選修", earned: 0, required: 0, color: "red" },
+        { name: "專業必修", earned: 0, required: 0, color: "red" },
+        { name: "跨系或跨領域課程", earned: 0, required: 0, color: "blue" },
+        { name: "通識必修", earned: 0, required: 0, color: "red" }
+      ]
+    };
+
+    function renderCreditDashboard(data) {
+      let activeUser = null;
+      try {
+        activeUser = JSON.parse(sessionStorage.getItem("ntunhs_active_user") || "null");
+      } catch (error) {
+        console.error("讀取登入者資料失敗：", error);
+      }
+      const activeName = activeUser?.name || activeUser?.["姓名"];
+      const activeId = activeUser?.username || activeUser?.studentId || activeUser?.["學號"];
+      const savedUser = activeName
+        ? `${activeName}${activeId ? `（${activeId}）` : ""}`
+        : localStorage.getItem("studentName") || localStorage.getItem("userName");
+      if (savedUser) {
+        document.getElementById("userNameDisplay").textContent = savedUser;
+      }
+
+      const earned = Number(data.earned) || 0;
+      const remaining = Number(data.remaining) || 0;
+      const total = earned + remaining;
+      const percent = total > 0 ? Math.min(100, (earned / total) * 100) : 0;
+
+      document.getElementById("earnedCredits").textContent = earned;
+      document.getElementById("remainingCredits").textContent = remaining;
+      document.getElementById("overallPercent").textContent = `${percent.toFixed(1)}%`;
+
+      const ring = document.getElementById("overallRing");
+      const circumference = 2 * Math.PI * 56;
+      ring.style.strokeDasharray = `${circumference}`;
+      ring.style.strokeDashoffset = `${circumference * (1 - percent / 100)}`;
+
+      const listEl = document.getElementById("categoryList");
+      listEl.innerHTML = data.categories.map((cat) => {
+        const catEarned = Number(cat.earned) || 0;
+        const catReq = Number(cat.required) || 0;
+        const barPct = catReq > 0 ? Math.min(100, (catEarned / catReq) * 100) : 0;
+        const colorClass = cat.color === "blue" ? "blue" : "red";
+
+        return `
+          <div class="category-row">
+            <span class="cat-name">${cat.name}</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-${colorClass}" style="width: ${barPct}%;"></div>
+            </div>
+            <span class="cat-ratio text-${colorClass}">${catEarned}/${catReq}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    let currentData = defaultCreditData;
+    try {
+      const stored = JSON.parse(localStorage.getItem("studentCreditSummary"));
+      if (stored && Array.isArray(stored.categories)) {
+        currentData = stored;
+      }
+    } catch (e) {}
+
+    renderCreditDashboard(currentData);
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      window.location.href = "個人帳號管理.html";
+    });
+  </script>
+  <script src="portal-user-profile.js"></script>
+</body>
+</html>

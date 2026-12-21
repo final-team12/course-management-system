@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課程評論 - 學生</title>
+  <link rel="stylesheet" href="css/課程評論.css" />
+</head>
+<body>
+  <!-- 半透明校園背景圖層 -->
+  <div class="campus-bg" aria-hidden="true"></div>
+
+  <!-- 左上角黑色圓形漢堡選單按鈕 -->
+  <button type="button" class="hamburger-btn" id="openMenuBtn" aria-label="開啟功能選單">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- 左側滑出式功能選單 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-hidden="true">
+    <button type="button" class="drawer-close-btn" id="closeMenuBtn" aria-label="關閉選單">
+      ✕
+    </button>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-item" data-target="選課系統.html">
+        <span class="drawer-icon">🔍</span>
+        <span>查詢</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="已收藏課程.html">
+        <span class="drawer-icon">★</span>
+        <span>已收藏課程</span>
+      </button>
+      <button type="button" class="drawer-item active" data-target="課程評論.html">
+        <span class="drawer-icon">💬</span>
+        <span>課程評論</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="學分查詢.html">
+        <span class="drawer-icon">🎓</span>
+        <span>學分查詢</span>
+      </button>
+      <button type="button" class="drawer-item" data-action="個人帳號管理">
+        <span class="drawer-icon">🎛️</span>
+        <span>個人帳號管理</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="預選課程.html">
+        <span class="drawer-icon">📁</span>
+        <span>預選課程</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- 右上角工具與使用者資訊區 -->
+  <header class="top-right-panel">
+    <div class="top-icons-row">
+      <button type="button" class="plain-icon-btn" id="notifyBtn" title="系統通知" aria-label="系統通知">
+        🔔
+      </button>
+      <button type="button" class="plain-icon-btn" id="settingsBtn" title="帳號設定" aria-label="帳號設定">
+        ⚙️
+      </button>
+    </div>
+
+    <div class="user-badge-box">
+      <div class="user-avatar-circle" aria-hidden="true">👤</div>
+      <div class="user-display-name" id="displayUserName">使用者名字</div>
+    </div>
+  </header>
+
+  <!-- 左下角快捷圖示區 -->
+  <div class="bottom-left-dock">
+    <button type="button" class="dock-btn" id="openWriteReviewBtn" title="撰寫課程評論" aria-label="撰寫課程評論">
+      ⇅
+    </button>
+    <button type="button" class="dock-btn" id="logoutBtn" title="登出返回首頁" aria-label="登出返回首頁">
+      🚪
+    </button>
+    <div class="dock-avatar" title="個人檔案" aria-hidden="true">👤</div>
+  </div>
+
+  <!-- 中央課程評論主區塊 -->
+  <main class="review-stage">
+    <div class="review-wrapper">
+      <!-- 頂部篩選與排序列 -->
+      <section class="filter-bar" aria-label="課程評論篩選與排序">
+        <div class="filter-pill-group">
+          <div class="filter-chip filter-chip-dark">
+            <span class="chip-badge-icon" aria-hidden="true">≡</span>
+            <input
+              type="search"
+              id="keywordInput"
+              class="filter-search-input"
+              placeholder="篩選內容"
+              aria-label="篩選課程或評價內容"
+            />
+          </div>
+
+          <div class="filter-chip">
+            <span class="chip-mini-icon" aria-hidden="true">📖</span>
+            <select id="teacherSelect" class="filter-select" aria-label="依教師篩選">
+              <option value="">教師</option>
+            </select>
+          </div>
+
+          <div class="filter-chip">
+            <span class="chip-mini-icon" aria-hidden="true">📄</span>
+            <select id="ratingSortSelect" class="filter-select" aria-label="依平均星數排序">
+              <option value="">平均星數</option>
+              <option value="desc">星數：高 → 低</option>
+              <option value="asc">星數：低 → 高</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="write-review-btn" id="writeReviewTopBtn">
+          ＋ 撰寫評論
+        </button>
+      </section>
+
+      <!-- 2×3 課程評論卡片網格 -->
+      <section class="reviews-grid" id="reviewsGrid" aria-label="課程評論清單">
+        <!-- 由 JS 動態渲染 -->
+      </section>
+    </div>
+  </main>
+
+  <!-- 查看評論詳情 / 補充評論 Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailModalTitle">課程名稱</h2>
+          <p class="modal-subtitle" id="detailModalMeta"></p>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeDetailModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 撰寫課程評論 Modal -->
+  <div class="modal-backdrop hidden" id="writeModal" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="writeModalTitle">撰寫課程評論</h2>
+        <button type="button" class="modal-close-btn" id="closeWriteModalBtn" aria-label="關閉視窗">✕</button>
+      </div>
+      <form id="writeReviewForm" class="review-form">
+        <div class="form-row">
+          <label class="form-field">
+            <span>課程名稱 *</span>
+            <input type="text" id="reviewCourseInput" required placeholder="例如：系統分析" />
+          </label>
+          <label class="form-field">
+            <span>授課教師 *</span>
+            <input type="text" id="reviewTeacherInput" required placeholder="例如：連中岳" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="form-field">
+            <span>評分星數 *</span>
+            <select id="reviewRatingSelect" required>
+              <option value="5">5 星（大推）</option>
+              <option value="4">4 星（不錯）</option>
+              <option value="3">3 星（普通）</option>
+              <option value="2">2 星（偏硬／需斟酌）</option>
+              <option value="1">1 星（不推薦）</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>卡片色系</span>
+            <select id="reviewThemeSelect">
+              <option value="rose">粉紅</option>
+              <option value="peach">杏橘</option>
+              <option value="lavender">淡紫</option>
+              <option value="mint">薄荷綠</option>
+              <option value="cream">米白</option>
+              <option value="lemon">鵝黃</option>
+            </select>
+          </label>
+        </div>
+        <label class="form-field">
+          <span>評價內容 *</span>
+          <textarea
+            id="reviewCommentInput"
+            rows="4"
+            required
+            placeholder="分享課程甜度、作業量、考試方式或上課心得..."
+          ></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelWriteBtn">取消</button>
+          <button type="submit" class="btn-primary">送出評論</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    const ACTIVE_USER_KEY = "ntunhs_active_user";
+    const REVIEWS_STORAGE_KEY = "ntunhs_course_reviews_v1";
+
+    const DEFAULT_REVIEWS = [
+      {
+        id: "rev_1",
+        courseName: "系統分析",
+        teacher: "連中岳",
+        rating: 5,
+        theme: "rose",
+        comments: [
+          "架構講解很清楚，小組實作能把需求訪談到 UML 串起來，收穫很多。"
+        ]
+      },
+      {
+        id: "rev_2",
+        courseName: "研究概論",
+        teacher: "吳承翰",
+        rating: 5,
+        theme: "peach",
+        comments: [
+          "對論文架構、文獻回顧與研究方法整理很有幫助，老師回饋很細心。"
+        ]
+      },
+      {
+        id: "rev_3",
+        courseName: "SAS基礎資料處理",
+        teacher: "陳宏亮",
+        rating: 5,
+        theme: "lavender",
+        comments: [
+          "從資料清理、合併到報表輸出都有完整練習，跟著步驟做很容易上手。"
+        ]
+      },
+      {
+        id: "rev_4",
+        courseName: "進階傾真程式設計",
+        teacher: "蔡坤孝",
+        rating: 5,
+        theme: "mint",
+        comments: [
+          "實作題目很有挑戰性，除錯過程能學到不少程式設計細節與思考邏輯。"
+        ]
+      },
+      {
+        id: "rev_5",
+        courseName: "專案管理",
+        teacher: "蔡維河",
+        rating: 5,
+        theme: "cream",
+        comments: [
+          "時程控管、風險評估與團隊分工都很貼近實務，簡報討論氣氛佳。"
+        ]
+      },
+      {
+        id: "rev_6",
+        courseName: "當代藝術導論",
+        teacher: "彭庭軒",
+        rating: 5,
+        theme: "lemon",
+        comments: [
+          "跨領域視角很豐富，看展與賞析能跳脫原本科系的思考框架。"
+        ]
+      }
+    ];
+
+    const displayUserName = document.getElementById("displayUserName");
+    const reviewsGrid = document.getElementById("reviewsGrid");
+    const keywordInput = document.getElementById("keywordInput");
+    const teacherSelect = document.getElementById("teacherSelect");
+    const ratingSortSelect = document.getElementById("ratingSortSelect");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const activeUser = JSON.parse(sessionStorage.getItem(ACTIVE_USER_KEY) || "null");
+    if (activeUser && (activeUser.name || activeUser.username)) {
+      displayUserName.textContent = activeUser.name || activeUser.username;
+    }
+
+    function getReviews() {
+      try {
+        const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(DEFAULT_REVIEWS));
+          return [...DEFAULT_REVIEWS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_REVIEWS];
+      } catch {
+        return [...DEFAULT_REVIEWS];
+      }
+    }
+
+    function saveReviews(list) {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function populateTeacherFilter(reviews) {
+      const currentVal = teacherSelect.value;
+      const teachers = [...new Set(reviews.map((r) => r.teacher).filter(Boolean))];
+      teacherSelect.innerHTML =
+        `<option value="">教師</option>` +
+        teachers
+          .map(
+            (t) => `<option value="${escapeHtml(t)}" ${t === currentVal ? "selected" : ""}>${escapeHtml(t)}</option>`
+          )
+          .join("");
+    }
+
+    function renderReviews() {
+      const allReviews = getReviews();
+      populateTeacherFilter(allReviews);
+
+      const kw = keywordInput.value.trim().toLowerCase();
+      const selectedTeacher = teacherSelect.value;
+      const sortOrder = ratingSortSelect.value;
+
+      let filtered = allReviews.filter((item) => {
+        const matchesTeacher = !selectedTeacher || item.teacher === selectedTeacher;
+        const combinedText = `${item.courseName} ${item.teacher} ${(item.comments || []).join(" ")}`.toLowerCase();
+        const matchesKeyword = !kw || combinedText.includes(kw);
+        return matchesTeacher && matchesKeyword;
+      });
+
+      if (sortOrder === "desc") {
+        filtered = [...filtered].sort((a, b) => Number(b.rating) - Number(a.rating));
+      } else if (sortOrder === "asc") {
+        filtered = [...filtered].sort((a, b) => Number(a.rating) - Number(b.rating));
+      }
+
+      if (filtered.length === 0) {
+        reviewsGrid.innerHTML = `
+          <div class="empty-state-card">
+            目前找不到符合條件的課程評論，試試清除篩選條件或點擊「撰寫評論」。
+          </div>
+        `;
+        return;
+      }
+
+      reviewsGrid.innerHTML = filtered
+        .map((item) => {
+          const previewComment =
+            Array.isArray(item.comments) && item.comments.length > 0 ? item.comments[0] : "";
+          return `
+            <article class="review-card theme-${escapeHtml(item.theme || "rose")}" data-id="${escapeHtml(item.id)}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(item.courseName)} 評論詳情">
+              <div class="card-top-row">
+                <div class="card-course-title">
+                  <span class="card-mini-badge" aria-hidden="true">🎓</span>
+                  <span>${escapeHtml(item.courseName)}</span>
+                </div>
+                <div class="card-rating-pill" title="平均星數 ${escapeHtml(item.rating)} 顆星">
+                  <span class="star-icon" aria-hidden="true">★</span>
+                  <span>${escapeHtml(item.rating)}</span>
+                </div>
+              </div>
+
+              <div class="card-body-lines">
+                <p class="card-meta-line">老師名字:${escapeHtml(item.teacher)}</p>
+                <p class="card-comment-line">
+                  <span>評價:</span>
+                  ${previewComment ? `<span class="comment-snippet">${escapeHtml(previewComment)}</span>` : ""}
+                </p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      reviewsGrid.querySelectorAll(".review-card").forEach((card) => {
+        const openDetail = () => openReviewDetail(card.dataset.id);
+        card.addEventListener("click", openDetail);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openDetail();
+          }
+        });
+      });
+    }
+
+    // 詳情 Modal
+    const detailModal = document.getElementById("detailModal");
+    const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
+
+    function openReviewDetail(id) {
+      const item = getReviews().find((r) => r.id === id);
+      if (!item) return;
+
+      document.getElementById("detailModalTitle").textContent = item.courseName;
+      document.getElementById("detailModalMeta").textContent =
+        `授課教師：${item.teacher} ・ 平均星數：${item.rating} / 5`;
+
+      const commentListHtml =
+        Array.isArray(item.comments) && item.comments.length > 0
+          ? item.comments
+              .map((c, idx) => `<li class="detail-comment-item">#${idx + 1} ${escapeHtml(c)}</li>`)
+              .join("")
+          : `<li class="detail-comment-item">尚無詳細文字評價。</li>`;
+
+      document.getElementById("detailModalBody").innerHTML = `
+        <ul class="detail-comment-list">${commentListHtml}</ul>
+        <form id="quickAppendForm" class="quick-append-form">
+          <input type="text" id="quickAppendInput" placeholder="新增一則對此課程的評價..." required />
+          <button type="submit" class="btn-primary btn-sm">補充評價</button>
+        </form>
+      `;
+
+      detailModal.classList.remove("hidden");
+
+      document.getElementById("quickAppendForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById("quickAppendInput");
+        const text = inputEl.value.trim();
+        if (!text) return;
+
+        const updated = getReviews().map((r) =>
+          r.id === id ? { ...r, comments: [text, ...(r.comments || [])] } : r
+        );
+        saveReviews(updated);
+        renderReviews();
+        openReviewDetail(id);
+        showToast("已新增課程評價");
+      });
+    }
+
+    closeDetailModalBtn.addEventListener("click", () => detailModal.classList.add("hidden"));
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) detailModal.classList.add("hidden");
+    });
+
+    // 撰寫評論 Modal
+    const writeModal = document.getElementById("writeModal");
+    const closeWriteModalBtn = document.getElementById("closeWriteModalBtn");
+    const cancelWriteBtn = document.getElementById("cancelWriteBtn");
+    const writeReviewForm = document.getElementById("writeReviewForm");
+
+    function openWriteModal() {
+      writeModal.classList.remove("hidden");
+    }
+
+    function closeWriteModal() {
+      writeModal.classList.add("hidden");
+    }
+
+    document.getElementById("writeReviewTopBtn").addEventListener("click", openWriteModal);
+    document.getElementById("openWriteReviewBtn").addEventListener("click", openWriteModal);
+    closeWriteModalBtn.addEventListener("click", closeWriteModal);
+    cancelWriteBtn.addEventListener("click", closeWriteModal);
+    writeModal.addEventListener("click", (e) => {
+      if (e.target === writeModal) closeWriteModal();
+    });
+
+    writeReviewForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const courseName = document.getElementById("reviewCourseInput").value.trim();
+      const teacher = document.getElementById("reviewTeacherInput").value.trim();
+      const rating = Number(document.getElementById("reviewRatingSelect").value);
+      const theme = document.getElementById("reviewThemeSelect").value;
+      const comment = document.getElementById("reviewCommentInput").value.trim();
+
+      const current = getReviews();
+      const newReview = {
+        id: `rev_${Date.now()}`,
+        courseName,
+        teacher,
+        rating,
+        theme,
+        comments: comment ? [comment] : []
+      };
+
+      saveReviews([newReview, ...current]);
+      renderReviews();
+      writeReviewForm.reset();
+      closeWriteModal();
+      showToast(`已發布「${courseName}」評論`);
+    });
+
+    // 篩選與排序監聽
+    keywordInput.addEventListener("input", renderReviews);
+    teacherSelect.addEventListener("change", renderReviews);
+    ratingSortSelect.addEventListener("change", renderReviews);
+
+    // 左側漢堡選單互動
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+      sideDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      sideDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    openMenuBtn.addEventListener("click", openDrawer);
+    closeMenuBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".drawer-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target;
+        const action = btn.dataset.action;
+        closeDrawer();
+        if (target) {
+          if (target !== "課程評論.html") {
+            window.location.href = target;
+          } else {
+            showToast("目前位於「課程評論」畫面");
+          }
+        } else if (action) {
+          showToast(`已切換至「${action}」功能`);
+        }
+      });
+    });
+
+    // 右上角與左下角快捷互動
+    document.getElementById("notifyBtn").addEventListener("click", () => {
+      showToast("目前沒有新的課程評論通知");
+    });
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      showToast("已開啟個人偏好設定");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "首頁.html";
+    });
+
+    window.addEventListener("DOMContentLoaded", renderReviews);
+  </script>
+</body>
+</html>

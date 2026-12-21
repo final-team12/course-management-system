@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>忘記密碼 - 國北護登入系統</title>
+  <link rel="stylesheet" href="css/忘記密碼.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+</head>
+<body>
+  <main class="page-wrapper">
+    <h1 class="system-title">國北護登入系統</h1>
+
+    <form class="forgot-card" id="forgotForm" novalidate>
+      <div class="form-row">
+        <label for="account" class="form-label">帳號</label>
+        <input
+          type="text"
+          id="account"
+          name="account"
+          class="form-input"
+          value="*********"
+          placeholder="請輸入帳號"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="email" class="form-label label-multiline">
+          登記於學校常用的EMAIL或學校配發的EMAIL
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-input"
+          placeholder="請輸入 EMAIL"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-row captcha-row">
+        <label for="captcha" class="form-label">驗證碼</label>
+        <div class="captcha-group">
+          <input
+            type="text"
+            id="captcha"
+            name="captcha"
+            class="form-input captcha-input"
+            maxlength="6"
+            placeholder="輸入驗證碼"
+            required
+          />
+          <button
+            type="button"
+            class="captcha-badge"
+            id="captchaCode"
+            title="點擊更換驗證碼"
+          >
+            AN47
+          </button>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <a href="首頁.html" class="back-link">返回登入</a>
+        <button type="submit" class="submit-btn">送出</button>
+      </div>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const FALLBACK_ACCOUNTS = [
+      {
+        username: "123456789",
+        password: "",
+        email: "123456789@ntunhs.edu.tw",
+        name: "王小明"
+      }
+    ];
+
+    let accounts = [...FALLBACK_ACCOUNTS];
+
+    fetch("./帳密.json")
+      .then((res) => {
+        if (!res.ok) throw new Error("無法讀取 帳密.json");
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          accounts = data;
+        } else if (Array.isArray(data.users)) {
+          accounts = data.users;
+        }
+      })
+      .catch(() => {
+        console.warn("目前使用內建測試帳號；若要讀取 帳密.json，請透過本地伺服器開啟。");
+      });
+
+    const captchaBtn = document.getElementById("captchaCode");
+    const captchaInput = document.getElementById("captcha");
+    const accountInput = document.getElementById("account");
+    const emailInput = document.getElementById("email");
+    const statusMessage = document.getElementById("statusMessage");
+
+    function generateCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      captchaBtn.textContent = code;
+    }
+
+    generateCaptcha();
+    captchaBtn.addEventListener("click", generateCaptcha);
+
+    accountInput.addEventListener("focus", () => {
+      if (accountInput.value === "*********") {
+        accountInput.value = "";
+      }
+    });
+
+    function isEmailMatched(accountObj, inputEmail) {
+      const target = inputEmail.toLowerCase();
+      if (Array.isArray(accountObj.emails)) {
+        return accountObj.emails.some((e) => String(e).toLowerCase() === target);
+      }
+      if (typeof accountObj.email === "string") {
+        return accountObj.email.toLowerCase() === target;
+      }
+      return false;
+    }
+
+    document.getElementById("forgotForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const account = accountInput.value.trim();
+      const email = emailInput.value.trim();
+      const captcha = captchaInput.value.trim().toUpperCase();
+      const expectedCaptcha = captchaBtn.textContent.trim().toUpperCase();
+
+      if (!account || account === "*********") {
+        statusMessage.textContent = "請輸入您的帳號。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      if (!email) {
+        statusMessage.textContent = "請輸入登記於學校常用的 EMAIL 或學校配發的 EMAIL。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      if (!captcha || captcha !== expectedCaptcha) {
+        statusMessage.textContent = "驗證碼錯誤，請重新輸入。";
+        statusMessage.className = "status-message error";
+        generateCaptcha();
+        captchaInput.value = "";
+        return;
+      }
+
+      const matched = accounts.find(
+        (acc) =>
+          String(acc.username ?? acc["學號"] ?? "") === account &&
+          isEmailMatched(acc, email)
+      );
+
+      if (matched) {
+        const matchedUsername = String(matched.username ?? matched["學號"] ?? "");
+        const matchedPassword = String(matched.password ?? matched["密碼"] ?? "");
+        statusMessage.textContent = `查詢成功！您的帳號：${matchedUsername} ｜ 密碼：${matchedPassword}`;
+        statusMessage.className = "status-message success";
+        alert(`查詢成功！\n帳號：${matchedUsername}\n密碼：${matchedPassword}`);
+      } else {
+        statusMessage.textContent = "查無相符的帳號與 EMAIL 紀錄，請確認後再試。";
+        statusMessage.className = "status-message error";
+      }
+
+      generateCaptcha();
+      captchaInput.value = "";
+    });
+  </script>
+</body>
+</html>

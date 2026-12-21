@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國北護登入系統</title>
+  <link rel="stylesheet" href="css/首頁.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+</head>
+<body>
+  <main class="login-wrapper">
+    <h1 class="system-title">國北護登入系統</h1>
+
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="form-row">
+        <label for="username" class="form-label">帳號</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-input"
+          placeholder="請輸入學號"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="password" class="form-label">密碼</label>
+        <div class="password-box">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-input password-input"
+            placeholder="請輸入密碼"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="lock-toggle"
+            id="togglePassword"
+            aria-label="顯示或隱藏密碼"
+            title="顯示或隱藏密碼"
+          >
+            🔒
+          </button>
+        </div>
+      </div>
+
+      <div class="remember-row">
+        <label for="rememberMe" class="form-label">記住密碼</label>
+        <input
+          type="checkbox"
+          id="rememberMe"
+          name="rememberMe"
+          class="remember-checkbox"
+        />
+      </div>
+
+      <div class="card-footer">
+        <div class="helper-links">
+          <a href="忘記密碼.html" id="forgotPasswordLink" class="helper-link">忘記密碼</a>
+          <a href="變更密碼.html" id="changePasswordLink" class="helper-link">變更密碼</a>
+        </div>
+
+        <button type="submit" class="login-btn">登入</button>
+      </div>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const ACCOUNT_JSON_URL = "./帳密.json";
+    const ACCOUNT_ADMIN_STORAGE_KEY = "ntunhs_accounts_json_data_v3";
+    const OVERRIDE_STORAGE_KEY = "ntunhs_accounts_override";
+    const REMEMBER_STORAGE_KEY = "ntunhs_remembered_user";
+    const ACTIVE_USER_STORAGE_KEY = "ntunhs_active_user";
+
+    let accounts = [];
+
+    async function loadAccounts() {
+      // 1. 直接讀取 帳密.json 裡的資料
+      try {
+        const res = await fetch(`${ACCOUNT_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            accounts = data;
+            return;
+          }
+          if (Array.isArray(data.users)) {
+            accounts = data.users;
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 2. 若無法直接 fetch 檔案，改讀瀏覽器快取中的帳密資料
+      for (const key of [ACCOUNT_ADMIN_STORAGE_KEY, OVERRIDE_STORAGE_KEY]) {
+        const saved = localStorage.getItem(key);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            const list = Array.isArray(parsed) ? parsed : parsed.users;
+            if (Array.isArray(list)) {
+              accounts = list;
+              return;
+            }
+          } catch (_) {}
+        }
+      }
+
+      accounts = [];
+    }
+
+    loadAccounts();
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const rememberMeInput = document.getElementById("rememberMe");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const statusMessage = document.getElementById("statusMessage");
+
+    const savedAccount = JSON.parse(localStorage.getItem(REMEMBER_STORAGE_KEY) || "null");
+    if (savedAccount && savedAccount.username) {
+      usernameInput.value = savedAccount.username;
+      passwordInput.value = savedAccount.password || "";
+      rememberMeInput.checked = true;
+    }
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isHidden = passwordInput.type === "password";
+      passwordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "🔓" : "🔒";
+    });
+
+    // 第 3～5 碼為 "211" -> 健康事業管理系；第 5、6 碼為 "14" -> 資訊管理系；其餘 -> 一般系所
+    function resolveDepartment(accountStr) {
+      const str = String(accountStr).trim();
+      if (str.length >= 5 && str.slice(2, 5) === "211") {
+        return "健康事業管理系";
+      }
+      if (str.length >= 6 && str.slice(4, 6) === "14") {
+        return "資訊管理系";
+      }
+      return "一般系所";
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await loadAccounts();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        statusMessage.textContent = "請完整輸入帳號與密碼。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      const matched = accounts.find((acc) => {
+        const accUser = String(acc.username ?? acc["學號"] ?? "").trim();
+        const accPass = String(acc.password ?? acc["密碼"] ?? "");
+        return accUser === username && accPass === password;
+      });
+
+      if (matched) {
+        const matchedUsername = String(matched.username ?? username).trim();
+        const matchedName = String(matched.name ?? matched["姓名"] ?? "").trim();
+
+        const isSystemAccount =
+          matched.role === "admin" ||
+          matched.role === "system" ||
+          matchedUsername.toLowerCase() === "admin" ||
+          matchedUsername.toLowerCase() === "system";
+
+        const isHSM =
+          !isSystemAccount &&
+          matchedUsername.length >= 5 &&
+          matchedUsername.slice(2, 5) === "211";
+
+        const isIM =
+          !isSystemAccount &&
+          !isHSM &&
+          matchedUsername.length >= 6 &&
+          matchedUsername.slice(4, 6) === "14";
+
+        const department = isSystemAccount
+          ? (matched.department || "系統管理")
+          : resolveDepartment(matchedUsername);
+
+        if (rememberMeInput.checked) {
+          localStorage.setItem(
+            REMEMBER_STORAGE_KEY,
+            JSON.stringify({ username: matchedUsername, password })
+          );
+        } else {
+          localStorage.removeItem(REMEMBER_STORAGE_KEY);
+        }
+
+        sessionStorage.setItem(
+          ACTIVE_USER_STORAGE_KEY,
+          JSON.stringify({
+            username: matchedUsername,
+            name: matchedName || (isSystemAccount ? "系統管理員" : ""),
+            department,
+            role: isSystemAccount ? "admin" : "student",
+            isSystem: isSystemAccount,
+            isHSM,
+            isIM
+          })
+        );
+
+        const targetPage = isSystemAccount ? "課程管理.html" : "選課系統.html";
+
+        statusMessage.textContent = isSystemAccount
+          ? `登入成功！正在進入系統端（${matchedName || matchedUsername}）...`
+          : `登入成功（${department}）！正在進入${isHSM ? "健管系" : "選課系統"}${matchedName ? `（${matchedName}）` : ""}...`;
+        statusMessage.className = "status-message success";
+
+        setTimeout(() => {
+          window.location.href = targetPage;
+        }, 500);
+      } else {
+        statusMessage.textContent = "帳號或密碼錯誤，請重新確認。";
+        statusMessage.className = "status-message error";
+      }
+    });
+  </script>
+</body>
+</html>

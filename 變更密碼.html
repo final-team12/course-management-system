@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>變更密碼 - 國北護登入系統</title>
+  <link rel="stylesheet" href="css/變更密碼.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+</head>
+<body>
+  <main class="page-wrapper">
+    <h1 class="system-title">國北護登入系統</h1>
+
+    <form class="change-card" id="changeForm" novalidate>
+      <div class="form-row">
+        <label for="username" class="form-label account-label">帳號</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-input"
+          value="*********"
+          placeholder="請輸入帳號"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="currentPassword" class="form-label">目前密碼</label>
+        <input
+          type="password"
+          id="currentPassword"
+          name="currentPassword"
+          class="form-input"
+          placeholder="請輸入目前密碼"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="newPassword" class="form-label">新密碼</label>
+        <input
+          type="password"
+          id="newPassword"
+          name="newPassword"
+          class="form-input"
+          placeholder="請輸入新密碼"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <label for="confirmPassword" class="form-label">確認新密碼</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          class="form-input"
+          placeholder="請再次輸入新密碼"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <div class="card-footer">
+        <a href="首頁.html" class="back-link">返回登入</a>
+        <button type="submit" class="submit-btn">變更</button>
+      </div>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script>
+    const usernameInput = document.getElementById("username");
+    const currentPasswordInput = document.getElementById("currentPassword");
+    const newPasswordInput = document.getElementById("newPassword");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const statusMessage = document.getElementById("statusMessage");
+
+    // 點擊預設星號時自動清空，方便直接輸入帳號
+    usernameInput.addEventListener("focus", () => {
+      if (usernameInput.value === "*********") {
+        usernameInput.value = "";
+      }
+    });
+
+    document.getElementById("changeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = usernameInput.value.trim();
+      const currentPassword = currentPasswordInput.value;
+      const newPassword = newPasswordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      if (!username || username === "*********") {
+        statusMessage.textContent = "請輸入帳號。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        statusMessage.textContent = "請完整填寫目前密碼、新密碼與確認新密碼。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        statusMessage.textContent = "「新密碼」與「確認新密碼」不一致，請重新確認。";
+        statusMessage.className = "status-message error";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, currentPassword, newPassword })
+        });
+
+        const result = await res.json();
+
+        if (res.ok && result.ok) {
+          // 若原本有記住密碼且是同一組帳號，也同步更新 localStorage
+          const saved = JSON.parse(localStorage.getItem("ntunhs_remembered_user") || "null");
+          if (saved && saved.username === username) {
+            localStorage.setItem(
+              "ntunhs_remembered_user",
+              JSON.stringify({ username, password: newPassword })
+            );
+          }
+
+          statusMessage.textContent = result.message;
+          statusMessage.className = "status-message success";
+          currentPasswordInput.value = "";
+          newPasswordInput.value = "";
+          confirmPasswordInput.value = "";
+        } else {
+          statusMessage.textContent = result.message || "密碼變更失敗。";
+          statusMessage.className = "status-message error";
+        }
+      } catch (err) {
+        statusMessage.textContent =
+          "無法連線至 Node.js 伺服器，請先在終端機執行 node server.js 再透過 http://localhost:3000 開啟。";
+        statusMessage.className = "status-message error";
+      }
+    });
+  </script>
+</body>
+</html>

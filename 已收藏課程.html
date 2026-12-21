@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>已收藏課程 - 選課系統</title>
+  <link rel="stylesheet" href="css/已收藏課程.css" />
+  <link rel="stylesheet" href="css/portal-theme.css" />
+</head>
+<body>
+  <!-- 左側漢堡選單按鈕 -->
+  <button type="button" class="hamburger-btn" id="openMenuBtn" aria-label="開啟功能選單">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <!-- 左側滑出式漢堡選單（與 選課系統.html 保持一致） -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-hidden="true">
+    <button type="button" class="drawer-close-btn" id="closeMenuBtn" aria-label="關閉選單">
+      ✕
+    </button>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-item" data-target="選課系統.html">
+        <span class="drawer-icon">🔍</span>
+        <span>查詢</span>
+      </button>
+      <button type="button" class="drawer-item active" data-target="已收藏課程.html">
+        <span class="drawer-icon">★</span>
+        <span>已收藏課程</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="課程評論.html">
+        <span class="drawer-icon">💬</span>
+        <span>課程評論</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="學分查詢.html">
+        <span class="drawer-icon">🎓</span>
+        <span>學分查詢</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="學程查詢.html">
+        <span class="drawer-icon">📘</span>
+        <span>學程查詢</span>
+      </button>
+      <button type="button" class="drawer-item" data-target="預選課程.html" data-action="預選課程">
+        <span class="drawer-icon">📁</span>
+        <span>預選課程</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- 左下角快捷按鈕區 -->
+  <div class="bottom-left-tools">
+    <a href="選課系統.html" class="tool-icon-btn tool-link" title="回到課程查詢">🔍</a>
+    <button type="button" class="tool-icon-btn" title="登出返回首頁" id="logoutBtn">🚪</button>
+  </div>
+
+  <!-- 主要版面容器 -->
+  <main class="page-layout">
+    <!-- 中央已收藏課程卡片 -->
+    <section class="saved-card" aria-labelledby="savedPageTitle">
+      <header class="saved-header">
+        <div class="header-left">
+          <h1 id="savedPageTitle">已收藏課程</h1>
+          <span class="saved-summary-pill" id="savedTotalBadge">共 0 門課程</span>
+        </div>
+        <div class="header-actions">
+          <a href="選課系統.html" class="btn-back-query">← 返回課程查詢</a>
+          <button type="button" class="btn-clear-all" id="clearAllSavedBtn">清空全部收藏</button>
+        </div>
+      </header>
+
+      <!-- 篩選列 -->
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label for="semesterFilter" class="filter-label">學期：</label>
+          <select id="semesterFilter" class="form-select">
+            <option value="">全部學期</option>
+            <option value="1151">1151</option>
+            <option value="1152">1152</option>
+            <option value="1141">1141</option>
+            <option value="1142">1142</option>
+            <option value="1131">1131</option>
+            <option value="1132">1132</option>
+          </select>
+        </div>
+
+        <div class="filter-item filter-grow">
+          <label for="keywordFilter" class="filter-label">關鍵字：</label>
+          <input
+            type="search"
+            id="keywordFilter"
+            class="form-input"
+            placeholder="搜尋課程名稱、科目代號、教師或系所..."
+          />
+        </div>
+
+        <button type="button" id="resetFilterBtn" class="btn-reset">重設篩選</button>
+      </div>
+
+      <!-- 收藏課程表格 -->
+      <div class="table-scroll">
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>學期</th>
+              <th>系所</th>
+              <th>教師</th>
+              <th>年級</th>
+              <th>課別</th>
+              <th>課程</th>
+              <th>地點與時間</th>
+              <th>收藏</th>
+            </tr>
+          </thead>
+          <tbody id="savedCoursesTbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 空狀態提示 -->
+      <div class="empty-state hidden" id="emptyStateBox">
+        <p class="empty-title" id="emptyStateTitle">目前尚未收藏任何課程</p>
+        <p class="empty-desc" id="emptyStateDesc">
+          你可以前往「課程查詢」搜尋課程並按下「☆ 收藏」，收藏的課程會自動同步顯示在這裡。
+        </p>
+        <a href="選課系統.html" class="btn-go-query">前往查詢課程</a>
+      </div>
+    </section>
+
+    <!-- 右側使用者資訊側欄 -->
+    <aside class="user-sidebar portal-user-widget">
+      <div class="top-utility-icons portal-user-actions">
+        <button type="button" class="icon-circle-btn" id="notifyBtn" title="系統通知">🔔</button>
+        <button type="button" class="icon-circle-btn" id="settingsBtn" title="帳號設定">⚙️</button>
+      </div>
+
+      <div class="user-profile-box portal-profile-card">
+        <div class="avatar-circle portal-user-avatar">👤</div>
+        <div class="portal-profile-details">
+          <div class="user-name portal-profile-name" id="displayUserName" data-portal-user-name>使用者</div>
+          <div class="portal-profile-id" data-portal-user-id hidden></div>
+          <div class="user-dept portal-profile-department" id="displayUserDept" data-portal-user-department>系所未設定</div>
+          <div class="portal-profile-grade" data-portal-user-grade>年級資料未設定</div>
+        </div>
+      </div>
+
+      <a href="選課系統.html" class="query-shortcut-pill">
+        <span class="pill-icon">🔍</span>
+        <span>前往課程查詢</span>
+        <span class="pill-arrow">›</span>
+      </a>
+    </aside>
+  </main>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    const ACTIVE_USER_KEY = "ntunhs_active_user";
+    const SAVED_COURSES_KEY = "ntunhs_saved_courses";
+    const SAVED_COURSE_ITEMS_KEY = "ntunhs_saved_course_items";
+    const SHARED_COURSES_KEY = "ntunhs_courses_shared";
+
+    const displayUserName = document.getElementById("displayUserName");
+    const displayUserDept = document.getElementById("displayUserDept");
+    const semesterFilter = document.getElementById("semesterFilter");
+    const keywordFilter = document.getElementById("keywordFilter");
+    const resetFilterBtn = document.getElementById("resetFilterBtn");
+    const clearAllSavedBtn = document.getElementById("clearAllSavedBtn");
+    const savedCoursesTbody = document.getElementById("savedCoursesTbody");
+    const savedTotalBadge = document.getElementById("savedTotalBadge");
+    const emptyStateBox = document.getElementById("emptyStateBox");
+    const emptyStateTitle = document.getElementById("emptyStateTitle");
+    const emptyStateDesc = document.getElementById("emptyStateDesc");
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBanner");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
+    const activeUser = JSON.parse(sessionStorage.getItem(ACTIVE_USER_KEY) || "null");
+    if (activeUser) {
+      displayUserName.textContent = activeUser.name || activeUser["姓名"] || activeUser.username || activeUser["學號"] || "使用者";
+      let dept = activeUser.department || "資訊管理系";
+      if (activeUser.isHSM || dept === "健管系") dept = "健康事業管理系";
+      else if (dept === "資訊管理學系" || activeUser.isIM) dept = "資訊管理系";
+      displayUserDept.textContent = dept;
+    }
+
+    function buildUniqueCourseKey(course) {
+      const displayNo = String(course.displayNo || course["編號"] || course.code || course.id || "").trim();
+      const semester = String(course.semester || course["學期"] || "").replace(/[^0-9]/g, "");
+      const department = String(course.department || course["系所"] || "").trim();
+      const courseName = String(course.courseName || course.name || course["科目名稱"] || "").trim();
+      const locationTime = String(
+        course.locationTime ||
+          course.timeLocation ||
+          [course["地點"], course["星期"], course["節次"]].filter(Boolean).join(" ")
+      ).trim();
+
+      return `${semester || "ALL"}::${department || "DEPT"}::${displayNo}::${courseName}::${locationTime}`;
+    }
+
+    function normalizeCourseRecord(course, idx = 0) {
+      const rawNo = String(course.displayNo || course["編號"] || course.code || course.id || idx + 1).trim();
+      const semester = String(course.semester || course["學期"] || "").replace(/[^0-9]/g, "");
+      const department = String(course.department || course["系所"] || "").trim();
+      const courseName = String(course.courseName || course.name || course["科目名稱"] || "").trim();
+      const locationTime = String(
+        course.locationTime ||
+          course.timeLocation ||
+          [course["地點"], course["星期"], course["節次"]].filter(Boolean).join(" ")
+      ).trim();
+
+      const uniqueKey = String(course.id || "").includes("::")
+        ? String(course.id)
+        : buildUniqueCourseKey({ ...course, displayNo: rawNo, semester, department, courseName, locationTime });
+
+      const displayNo = rawNo.includes("::") ? (rawNo.split("::")[2] || rawNo) : rawNo;
+
+      return {
+        id: uniqueKey,
+        displayNo,
+        code: String(course.code || course["科目代號"] || ""),
+        semester,
+        department,
+        teacher: String(course.teacher || course["教師姓名"] || course["教師"] || ""),
+        grade: String(course.grade || course["年級"] || ""),
+        category: String(course.category || course.courseType || course["課別"] || ""),
+        courseName,
+        locationTime
+      };
+    }
+
+    function loadSharedCourses() {
+      try {
+        const raw = localStorage.getItem(SHARED_COURSES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) return [];
+        return list.map((course, idx) => normalizeCourseRecord(course, idx));
+      } catch (err) {
+        console.error("讀取課程資料失敗:", err);
+        return [];
+      }
+    }
+
+    function getSavedCourseItems() {
+      try {
+        const rawItems = localStorage.getItem(SAVED_COURSE_ITEMS_KEY);
+        const items = rawItems ? JSON.parse(rawItems) : [];
+        if (Array.isArray(items) && items.length > 0) {
+          return items.map((item, idx) => normalizeCourseRecord(item, idx));
+        }
+
+        const rawIds = localStorage.getItem(SAVED_COURSES_KEY);
+        const ids = rawIds ? JSON.parse(rawIds) : [];
+        if (!Array.isArray(ids) || ids.length === 0) return [];
+
+        const allCourses = loadSharedCourses();
+        return ids
+          .map((id) =>
+            allCourses.find(
+              (c) => String(c.id) === String(id) || String(c.displayNo) === String(id)
+            )
+          )
+          .filter(Boolean);
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function setSavedCourseItems(items) {
+      const uniqueMap = new Map();
+      (Array.isArray(items) ? items : []).forEach((item, idx) => {
+        const norm = normalizeCourseRecord(item, idx);
+        uniqueMap.set(String(norm.id), norm);
+      });
+      const uniqueList = Array.from(uniqueMap.values());
+      localStorage.setItem(SAVED_COURSE_ITEMS_KEY, JSON.stringify(uniqueList));
+      localStorage.setItem(SAVED_COURSES_KEY, JSON.stringify(uniqueList.map((c) => String(c.id))));
+      return uniqueList;
+    }
+
+    function renderSavedList() {
+      const allCourses = loadSharedCourses();
+      const savedItems = getSavedCourseItems();
+
+      const savedCourses = savedItems.map((savedItem) => {
+        const matched = allCourses.find((c) => String(c.id) === String(savedItem.id));
+        return matched ? { ...savedItem, ...matched, id: savedItem.id } : savedItem;
+      });
+
+      savedTotalBadge.textContent = `共 ${savedCourses.length} 門課程`;
+
+      const semVal = semesterFilter.value.trim();
+      const kwVal = keywordFilter.value.trim().toLowerCase();
+
+      const filtered = savedCourses.filter((course) => {
+        const matchSem = !semVal || String(course.semester) === semVal;
+        const haystack = [
+          course.displayNo,
+          course.code,
+          course.semester,
+          course.department,
+          course.teacher,
+          course.grade,
+          course.category,
+          course.courseName,
+          course.locationTime
+        ]
+          .join(" ")
+          .toLowerCase();
+        const matchKw = !kwVal || haystack.includes(kwVal);
+        return matchSem && matchKw;
+      });
+
+      savedCoursesTbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyStateBox.classList.remove("hidden");
+        if (savedCourses.length === 0) {
+          emptyStateTitle.textContent = "目前尚未收藏任何課程";
+          emptyStateDesc.textContent =
+            "你可以前往「課程查詢」搜尋課程並按下「☆ 收藏」，收藏的課程會自動同步顯示在這裡。";
+        } else {
+          emptyStateTitle.textContent = "查無符合目前篩選條件的已收藏課程";
+          emptyStateDesc.textContent = "請調整學期或關鍵字條件，或點擊「重設篩選」查看全部收藏。";
+        }
+        return;
+      }
+
+      emptyStateBox.classList.add("hidden");
+
+      filtered.forEach((course) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(course.displayNo)}</td>
+          <td>${escapeHtml(course.semester)}</td>
+          <td>${escapeHtml(course.department)}</td>
+          <td>${escapeHtml(course.teacher)}</td>
+          <td>${escapeHtml(course.grade)}</td>
+          <td>${escapeHtml(course.category)}</td>
+          <td class="course-name-cell">${escapeHtml(course.courseName)}</td>
+          <td>${escapeHtml(course.locationTime)}</td>
+          <td>
+            <button type="button" class="fav-btn saved" data-id="${escapeAttr(course.id)}" title="取消收藏">
+              ★ 已收藏
+            </button>
+          </td>
+        `;
+        savedCoursesTbody.appendChild(tr);
+      });
+
+      savedCoursesTbody.querySelectorAll(".fav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = String(btn.dataset.id);
+          const nextItems = getSavedCourseItems().filter((c) => String(c.id) !== targetId);
+          setSavedCourseItems(nextItems);
+          renderSavedList();
+          showToast("已取消收藏該門課程");
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    semesterFilter.addEventListener("change", renderSavedList);
+    keywordFilter.addEventListener("input", renderSavedList);
+
+    resetFilterBtn.addEventListener("click", () => {
+      semesterFilter.value = "";
+      keywordFilter.value = "";
+      renderSavedList();
+    });
+
+    clearAllSavedBtn.addEventListener("click", () => {
+      const currentSaved = getSavedCourseItems();
+      if (currentSaved.length === 0) {
+        showToast("目前沒有已收藏的課程");
+        return;
+      }
+      if (!confirm("確定要清空所有已收藏的課程嗎？")) return;
+      setSavedCourseItems([]);
+      renderSavedList();
+      showToast("已清空全部收藏課程");
+    });
+
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const sideDrawer = document.getElementById("sideDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      sideDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+      sideDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      sideDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      sideDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    openMenuBtn.addEventListener("click", openDrawer);
+    closeMenuBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll(".drawer-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.target || (btn.dataset.action === "預選課程" ? "預選課程.html" : "");
+        const action = btn.dataset.action;
+        closeDrawer();
+        if (target) {
+          if (target !== "已收藏課程.html") {
+            window.location.href = target;
+          } else {
+            showToast("目前位於「已收藏課程」畫面");
+          }
+        } else if (action) {
+          showToast(`已切換至「${action}」功能`);
+        }
+      });
+    });
+
+    document.getElementById("notifyBtn").addEventListener("click", () => {
+      showToast("目前沒有新的選課系統通知");
+    });
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      window.location.href = "個人帳號管理.html";
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "首頁.html";
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (
+        event.key === SAVED_COURSE_ITEMS_KEY ||
+        event.key === SAVED_COURSES_KEY ||
+        event.key === SHARED_COURSES_KEY
+      ) {
+        renderSavedList();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", renderSavedList);
+  </script>
+  <script src="portal-user-profile.js"></script>
+</body>
+</html>
