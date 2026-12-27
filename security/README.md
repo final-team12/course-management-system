@@ -9,7 +9,7 @@
 | 機密外洩（含 Git 歷史） | gitleaks 8.21 | `gitleaks git . --config .gitleaks.toml` |
 | 原始碼靜態分析（預掃） | Semgrep 1.190 | 開發中自行檢查用，正式報告以 CodeQL 為準 |
 
-每次 push 到 main，GitHub Actions 會自動執行 CodeQL、npm audit 與 gitleaks（`.github/workflows/`）。
+每次 push 到 main，GitHub Actions 會自動執行 CodeQL、npm audit、gitleaks 與登入權限測試（`.github/workflows/`）。
 
 ## 通過標準
 
@@ -19,12 +19,13 @@
 
 | 日期 | 工具 | Commit | Critical | High | Medium | 結果 |
 |---|---|---|---|---|---|---|
-| 2026-12-21 | gitleaks（自訂規則） | d5885fd | 0 | 0 | 0 | 通過：歷史中 0 筆寫死的憑證 |
-| 2026-12-21 | npm audit | d5885fd | 0 | 1 | 0 | 未通過：`xlsx` 套件（見 issues.md 第 5 項） |
-| 2026-12-21 | npm audit | security/hardening 分支 | 0 | 0 | 0 | 通過：已移除 `xlsx` 套件 |
-| 2026-12-21 | Semgrep | security/hardening 分支 | 0 | 0 | 10（Warning） | 未通過：innerHTML 9、CDN integrity 1（另 3 筆誤判） |
+| 2026-12-21 | npm audit | d5885fd | 0 | 1 | 0 | 未通過：`xlsx` 套件 |
+| 2026-12-27 | CodeQL | 7b7d092 | 0 | 1 | 0 | 未通過：驗證碼隨機數的寫法 |
+| 2026-12-27 | CodeQL（`security-extended`） | 3b91851 | 0 | 0 | 0 | 通過 |
+| 2026-12-27 | npm audit | 3b91851 | 0 | 0 | 0 | 通過 |
+| 2026-12-27 | gitleaks（自訂規則，完整歷史） | 3b91851 | 0 | 0 | 0 | 通過 |
 
-掃描結果截圖放在本資料夾。
+之後每次 push 的最新結果見 [Actions](https://github.com/final-team12/course-management-system/actions)。
 
 ## gitleaks 自訂規則說明
 
