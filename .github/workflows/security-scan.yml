@@ -23,6 +23,17 @@ jobs:
         working-directory: backend
         run: npm audit --audit-level=moderate
 
+  security-test:
+    name: 登入與權限測試
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - working-directory: backend
+        run: npm ci && npm test
+
   gitleaks:
     name: 機密外洩（gitleaks，含完整 Git 歷史）
     runs-on: ubuntu-latest

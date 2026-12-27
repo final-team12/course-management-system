@@ -6,6 +6,7 @@
   <title>國北護登入系統</title>
   <link rel="stylesheet" href="css/首頁.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
+  <script src="departments.js"></script>
 </head>
 <body>
   <main class="login-wrapper">
@@ -50,7 +51,7 @@
       </div>
 
       <div class="remember-row">
-        <label for="rememberMe" class="form-label">記住密碼</label>
+        <label for="rememberMe" class="form-label">記住帳號</label>
         <input
           type="checkbox"
           id="rememberMe"
@@ -73,50 +74,37 @@
   </main>
 
   <script>
-    const ACCOUNT_JSON_URL = "./帳密.json";
-    const ACCOUNT_ADMIN_STORAGE_KEY = "ntunhs_accounts_json_data_v3";
-    const OVERRIDE_STORAGE_KEY = "ntunhs_accounts_override";
     const REMEMBER_STORAGE_KEY = "ntunhs_remembered_user";
     const ACTIVE_USER_STORAGE_KEY = "ntunhs_active_user";
 
-    let accounts = [];
+    // 【新增】學號第 3、4 碼對應系所（依照片規則，排除黃底與長期照護系；生死與健康心理諮商系採 K 項 33）
+    const DEPT_CODE_MAP = {
+      "22": "資訊管理系",
+      "31": "嬰幼兒保護系",
+      "13": "高齡健康照護系",
+      "11": "護理系",
+      "23": "休閒產業與健康促進系",
+      "32": "運動保健系",
+      "33": "生死與健康心理諮商系",
+      "21": "健康事業管理系"
+    };
 
-    async function loadAccounts() {
-      // 1. 直接讀取 帳密.json 裡的資料
-      try {
-        const res = await fetch(`${ACCOUNT_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            accounts = data;
-            return;
-          }
-          if (Array.isArray(data.users)) {
-            accounts = data.users;
-            return;
-          }
-        }
-      } catch (_) {}
+    // 【新增】不同系所／身分登入後導向的系統頁面（請依你實際的檔名修改）
+    const SYSTEM_ROUTES = {
+      admin: "課程管理.html",
+      "資訊管理系": "選課系統.html",
+      "嬰幼兒保護系": "選課系統.html",
+      "高齡健康照護系": "選課系統.html",
+      "護理系": "選課系統.html",
+      "休閒產業與健康促進系": "選課系統.html",
+      "運動保健系": "選課系統.html",
+      "生死與健康心理諮商系": "選課系統.html",
+      "健康事業管理系": "選課系統.html",
+      default: "選課系統.html"
+    };
 
-      // 2. 若無法直接 fetch 檔案，改讀瀏覽器快取中的帳密資料
-      for (const key of [ACCOUNT_ADMIN_STORAGE_KEY, OVERRIDE_STORAGE_KEY]) {
-        const saved = localStorage.getItem(key);
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            const list = Array.isArray(parsed) ? parsed : parsed.users;
-            if (Array.isArray(list)) {
-              accounts = list;
-              return;
-            }
-          } catch (_) {}
-        }
-      }
-
-      accounts = [];
-    }
-
-    loadAccounts();
+    // 清掉舊版留在瀏覽器裡的帳號密碼快取
+    ["ntunhs_accounts_json_data_v3", "ntunhs_accounts_override"].forEach((key) => localStorage.removeItem(key));
 
     const loginForm = document.getElementById("loginForm");
     const usernameInput = document.getElementById("username");
@@ -128,8 +116,9 @@
     const savedAccount = JSON.parse(localStorage.getItem(REMEMBER_STORAGE_KEY) || "null");
     if (savedAccount && savedAccount.username) {
       usernameInput.value = savedAccount.username;
-      passwordInput.value = savedAccount.password || "";
       rememberMeInput.checked = true;
+      // 只記住帳號；舊版若存過密碼，在這裡一併清除
+      localStorage.setItem(REMEMBER_STORAGE_KEY, JSON.stringify({ username: savedAccount.username }));
     }
 
     togglePasswordBtn.addEventListener("click", () => {
@@ -138,21 +127,22 @@
       togglePasswordBtn.textContent = isHidden ? "🔓" : "🔒";
     });
 
-    // 第 3～5 碼為 "211" -> 健康事業管理系；第 5、6 碼為 "14" -> 資訊管理系；其餘 -> 一般系所
+    // 依學號第 3、4 碼判斷系所（優先用 departments.js，查不到再用 DEPT_CODE_MAP 備援）
     function resolveDepartment(accountStr) {
-      const str = String(accountStr).trim();
-      if (str.length >= 5 && str.slice(2, 5) === "211") {
-        return "健康事業管理系";
-      }
-      if (str.length >= 6 && str.slice(4, 6) === "14") {
-        return "資訊管理系";
-      }
-      return "一般系所";
+      const fromScript = (window.NtunhsDept && NtunhsDept.fromStudentId(accountStr)) || "";
+      if (fromScript) return fromScript;
+      const code = String(accountStr || "").trim().slice(2, 4);
+      return DEPT_CODE_MAP[code] || "";
+    }
+
+    // 【新增】依身分與系所決定要進入的系統頁面
+    function resolveTargetPage(isSystemAccount, department) {
+      if (isSystemAccount) return SYSTEM_ROUTES.admin;
+      return SYSTEM_ROUTES[department] || SYSTEM_ROUTES.default;
     }
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      await loadAccounts();
 
       const username = usernameInput.value.trim();
       const password = passwordInput.value;
@@ -163,41 +153,43 @@
         return;
       }
 
-      const matched = accounts.find((acc) => {
-        const accUser = String(acc.username ?? acc["學號"] ?? "").trim();
-        const accPass = String(acc.password ?? acc["密碼"] ?? "");
-        return accUser === username && accPass === password;
-      });
+      // 帳號密碼由伺服器檢查，成功後回傳不含密碼的帳號資料
+      let matched = null;
+      let errorMessage = "帳號或密碼錯誤，請重新確認。";
+      try {
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const result = await res.json();
+        if (res.ok && result.ok) matched = result.account;
+        else errorMessage = result.message || errorMessage;
+      } catch (_) {
+        errorMessage = "無法連線伺服器，請確認伺服器已啟動。";
+      }
 
       if (matched) {
         const matchedUsername = String(matched.username ?? username).trim();
         const matchedName = String(matched.name ?? matched["姓名"] ?? "").trim();
 
-        const isSystemAccount =
-          matched.role === "admin" ||
-          matched.role === "system" ||
-          matchedUsername.toLowerCase() === "admin" ||
-          matchedUsername.toLowerCase() === "system";
+        const isSystemAccount = Boolean(matched.isSystem);
 
-        const isHSM =
-          !isSystemAccount &&
-          matchedUsername.length >= 5 &&
-          matchedUsername.slice(2, 5) === "211";
-
-        const isIM =
-          !isSystemAccount &&
-          !isHSM &&
-          matchedUsername.length >= 6 &&
-          matchedUsername.slice(4, 6) === "14";
-
+        // 學生系所：優先依學號判斷；學號查不到對應系所時，才用 帳密.json 裡填的系所
+        const savedDept = window.NtunhsDept
+          ? NtunhsDept.normalize(matched.department || matched["系所"] || "")
+          : String(matched.department || matched["系所"] || "");
         const department = isSystemAccount
           ? (matched.department || "系統管理")
-          : resolveDepartment(matchedUsername);
+          : (resolveDepartment(matchedUsername) || savedDept || "一般系所");
+
+        const isHSM = !isSystemAccount && department === "健康事業管理系";
+        const isIM = !isSystemAccount && department === "資訊管理系";
 
         if (rememberMeInput.checked) {
           localStorage.setItem(
             REMEMBER_STORAGE_KEY,
-            JSON.stringify({ username: matchedUsername, password })
+            JSON.stringify({ username: matchedUsername })
           );
         } else {
           localStorage.removeItem(REMEMBER_STORAGE_KEY);
@@ -212,22 +204,25 @@
             role: isSystemAccount ? "admin" : "student",
             isSystem: isSystemAccount,
             isHSM,
-            isIM
+            isIM,
+            email: matched.email || "",
+            avatar: matched.avatar || ""
           })
         );
 
-        const targetPage = isSystemAccount ? "課程管理.html" : "選課系統.html";
+        // 改由 resolveTargetPage 依規則決定進入哪個系統
+        const targetPage = resolveTargetPage(isSystemAccount, department);
 
         statusMessage.textContent = isSystemAccount
           ? `登入成功！正在進入系統端（${matchedName || matchedUsername}）...`
-          : `登入成功（${department}）！正在進入${isHSM ? "健管系" : "選課系統"}${matchedName ? `（${matchedName}）` : ""}...`;
+          : `登入成功（${department}）！正在進入選課系統${matchedName ? `（${matchedName}）` : ""}...`;
         statusMessage.className = "status-message success";
 
         setTimeout(() => {
           window.location.href = targetPage;
         }, 500);
       } else {
-        statusMessage.textContent = "帳號或密碼錯誤，請重新確認。";
+        statusMessage.textContent = errorMessage;
         statusMessage.className = "status-message error";
       }
     });

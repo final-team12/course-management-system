@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="css/學程查詢.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
   <style>
-    /* 100% 完成時強制顯示綠色（圓環與百分比文字） */
     .ring-wrapper.completed .ring-fill,
     .ring-wrapper.completed circle.ring-fill {
       stroke: #16a34a !important;
@@ -16,7 +15,6 @@
       color: #16a34a !important;
     }
 
-    /* 漢堡選單抽屜樣式（右圖風格） */
     nav#sideDrawer.side-drawer {
       position: fixed;
       top: 0;
@@ -102,13 +100,130 @@
       flex-shrink: 0;
     }
   </style>
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <style>
+    .program-credit-unit { font-size: 0.45em; color: #64748b; font-weight: 600; }
+    .modal-summary { margin: 4px 0 14px; padding: 10px 14px; border-radius: 10px; background: #f0f7ff; color: #1e3a8a; font-size: 15px; line-height: 1.5; }
+    .modal-summary strong { color: #1d4ed8; }
+    .status-badge { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .status-badge.done { background: #dcfce7; color: #15803d; }
+    .status-badge.todo { background: #f1f5f9; color: #94a3b8; }
+    .course-item.is-done .course-name { color: #14532d; font-weight: 600; }
+    .modal-source-note { margin: 12px 0 0; font-size: 12.5px; color: #94a3b8; text-align: right; }
+  </style>
+  <style id="program-redesign">
+    body .app-shell { padding: 28px 264px 48px 96px; }
+    body .program-main { max-width: 1040px; width: 100%; margin: 0 auto; }
+    .page-head { padding: 4px 4px 20px; }
+    .page-title { font-size: 30px; font-weight: 800; color: #0f172a; letter-spacing: 1px; margin: 0; }
+    .page-sub { margin: 6px 0 0; font-size: 15px; color: #475569; }
+
+    .program-empty {
+      grid-column: 1 / -1; padding: 48px 24px; border-radius: 20px; background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); text-align: center; font-size: 18px; font-weight: 700; color: #334155;
+    }
+    .program-empty small { display: block; margin-top: 8px; font-size: 14px; font-weight: 500; color: #94a3b8; }
+    body .program-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    body .program-card {
+      --accent: #2563eb;
+      --accent-soft: #e8f0fe;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+      padding: 22px 24px 18px;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    body .program-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: var(--accent);
+    }
+    body .program-card:hover,
+    body .program-card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+      outline: none;
+    }
+    body .program-card.accent-0 { --accent: #2563eb; --accent-soft: #e8f0fe; }
+    body .program-card.accent-1 { --accent: #7c3aed; --accent-soft: #f1ebff; }
+    body .program-card.accent-2 { --accent: #0d9488; --accent-soft: #e0f5f2; }
+    body .program-card.accent-3 { --accent: #d97706; --accent-soft: #fdf1e1; }
+    body .program-card.is-completed { --accent: #16a34a; --accent-soft: #e3f7e9; }
+
+    .pc-top { display: flex; align-items: center; justify-content: space-between; }
+    .pc-badge {
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .pc-status { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .pc-status.done { background: #dcfce7; color: #15803d; }
+    .pc-status.doing { background: #fff7ed; color: #c2410c; }
+    .pc-status.todo { background: #f1f5f9; color: #94a3b8; }
+
+    body .program-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: left;
+      letter-spacing: 0.5px;
+    }
+
+    .pc-body { display: flex; align-items: center; gap: 22px; }
+    body .program-card .ring-wrapper { position: relative; width: 112px; height: 112px; flex-shrink: 0; margin: 0; }
+    body .program-card .progress-ring { width: 112px; height: 112px; transform: rotate(-90deg); }
+    body .program-card .ring-bg { fill: none; stroke: #edf1f7; stroke-width: 12; }
+    body .program-card .ring-fill { fill: none; stroke: var(--accent) !important; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+    body .program-card .ring-text {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: var(--accent) !important;
+    }
+
+    .pc-stats { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .pc-credit { display: flex; align-items: baseline; gap: 6px; }
+    .pc-num { font-size: 40px; font-weight: 800; line-height: 1; color: #0f172a; }
+    .pc-unit { font-size: 15px; font-weight: 600; color: #64748b; }
+    .pc-sub { font-size: 14px; color: #475569; }
+    .pc-rule { font-size: 12.5px; color: #64748b; line-height: 1.4; }
+    .pc-mini-bar { height: 8px; border-radius: 999px; background: #edf1f7; overflow: hidden; }
+    .pc-mini-bar span { display: block; height: 100%; border-radius: 999px; background: var(--accent); opacity: 0.75; }
+
+    .pc-foot {
+      margin-top: 2px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; font-weight: 700; color: var(--accent);
+    }
+    .pc-foot span { font-size: 20px; line-height: 1; transition: transform 0.15s ease; }
+    body .program-card:hover .pc-foot span { transform: translateX(4px); }
+
+    body .course-modal { border-radius: 20px; }
+
+    @media (max-width: 1200px) {
+      body .app-shell { padding: 280px 20px 100px 20px; }
+    }
+  </style>
+  <script src="departments.js"></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- 背景校園圖與淡化遮罩 -->
     <div class="bg-layer" aria-hidden="true"></div>
 
-    <!-- 頂部導覽列 -->
     <header class="top-bar">
       <div class="top-left-group">
         <button type="button" class="hamburger-btn" id="menuOpenBtn" aria-label="開啟選單">
@@ -117,12 +232,16 @@
           <span></span>
         </button>
 
-        <!-- 系所切換器：僅在未指定登入系所時顯示；已登入學生帳號會自動鎖定所屬系所 -->
         <div class="dept-selector-box" id="deptSelectorBox" style="display: none;">
           <label for="deptSelect">目前系所：</label>
           <select id="deptSelect" aria-label="選擇系所">
             <option value="資訊管理系">資訊管理系</option>
             <option value="健康事業管理系">健康事業管理系</option>
+            <option value="嬰幼兒保護系">嬰幼兒保護系</option>
+            <option value="運動保健系">運動保健系</option>
+            <option value="休閒產業與健康促進系">休閒產業與健康促進系</option>
+            <option value="高齡健康照護系">高齡健康照護系</option>
+            <option value="護理系">護理系</option>
           </select>
         </div>
       </div>
@@ -138,7 +257,7 @@
           <button type="button" class="icon-btn" id="settingsBtn" aria-label="設定">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.13H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.13H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
         </div>
@@ -158,7 +277,6 @@
           </div>
         </div>
 
-        <!-- 右側切換回「學分查詢.html」的膠囊按鈕 -->
         <a href="學分查詢.html" class="switch-pill-btn">
           <span class="pill-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
@@ -174,14 +292,14 @@
       </div>
     </header>
 
-    <!-- 主要內容：僅顯示登入者所屬系所的學程卡片區 -->
     <main class="program-main">
-      <section class="program-grid" id="programGrid" aria-label="系所學程列表">
-        <!-- 由 JS 依登入系所動態渲染 -->
-      </section>
+      <header class="page-head">
+        <h1 class="page-title">學程查詢</h1>
+        <p class="page-sub" id="programSub">依你的修課紀錄自動計算各學程進度，點卡片可查看每門課的修課狀況</p>
+      </header>
+      <section class="program-grid" id="programGrid" aria-label="系所學程列表"></section>
     </main>
 
-    <!-- 左下角快捷按鈕區 -->
     <aside class="bottom-left-tools" aria-label="快捷功能">
       <button type="button" class="tool-square-btn" title="篩選與排序" onclick="location.href='選課系統.html'">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
@@ -213,16 +331,15 @@
       </div>
     </aside>
 
-    <!-- 課程名稱與已/未修紀錄視窗 -->
     <div class="modal-backdrop" id="courseModalBackdrop" aria-hidden="true">
       <div class="course-modal" role="dialog" aria-modal="true" aria-labelledby="modalProgramTitle">
         <div class="modal-top-bar">
           <span class="modal-program-badge" id="modalProgramTitle">醫療資訊學程</span>
           <button type="button" class="modal-close-btn" id="closeModalBtn" aria-label="關閉課程視窗">✕</button>
         </div>
+        <div class="modal-summary" id="modalSummary"></div>
 
         <div class="modal-columns-wrapper">
-          <!-- 左欄 -->
           <div class="course-col">
             <div class="col-header">
               <span>課程名稱</span>
@@ -231,7 +348,6 @@
             <ul class="course-list" id="leftCourseList"></ul>
           </div>
 
-          <!-- 右欄 -->
           <div class="course-col">
             <div class="col-header">
               <span>課程名稱</span>
@@ -240,10 +356,10 @@
             <ul class="course-list" id="rightCourseList"></ul>
           </div>
         </div>
+        <p class="modal-source-note">※ 已修／未修依修課紀錄自動計算（資料來源：已修課程.json）</p>
       </div>
     </div>
 
-    <!-- 側邊漢堡選單抽屜（右圖樣式） -->
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
     <nav class="side-drawer" id="sideDrawer" aria-label="主導覽選單" data-fixed-drawer="true">
       <button type="button" class="drawer-close-btn" id="menuCloseBtn" aria-label="關閉選單">✕</button>
@@ -281,9 +397,7 @@
 
     function bindDrawerEvents() {
       const closeBtn = document.getElementById("menuCloseBtn");
-      if (closeBtn) {
-        closeBtn.onclick = closeMenu;
-      }
+      if (closeBtn) closeBtn.onclick = closeMenu;
     }
 
     function ensureDrawerMenuStyle() {
@@ -304,14 +418,13 @@
     drawerBackdrop.addEventListener("click", closeMenu);
     bindDrawerEvents();
 
-    const drawerObserver = new MutationObserver(() => {
-      ensureDrawerMenuStyle();
-    });
+    const drawerObserver = new MutationObserver(() => ensureDrawerMenuStyle());
     drawerObserver.observe(sideDrawer, { childList: true, subtree: true });
 
     const COURSE_CREDITS_MAP = {
+      /* 資訊管理系 / 健康事業管理系 */
       "統計學": 2,
-      "研究概論": 3,
+      "研究概論": 2,
       "R語言統計": 2,
       "經濟學": 2,
       "健康照護資料分析與決策": 2,
@@ -348,7 +461,82 @@
       "專案管理": 3,
       "醫院電腦化實務與應用": 2,
       "健康照護資訊系統": 3,
-      "醫療機構管理實務": 2
+      "醫療機構管理實務": 2,
+      /* 運動保健系 / 嬰幼兒保護系 / 休閒產業與健康促進系 */
+      "運動保健概論": 2,
+      "公共衛生": 2,
+      "健康照護創新與創業": 2,
+      "方案設計與計畫撰寫": 2,
+      "健康照護創業專題": 2,
+      "心理學": 3,
+      "幼兒園行政管理與實務": 3,
+      "嬰幼兒教保專題研究": 3,
+      "兒童電腦與媒體": 2,
+      "多媒體製作與應用": 2,
+      "運動創業理論與實務": 2,
+      "智慧健康實務創作": 2,
+      "行為改變技術": 2,
+      "生死與健康文創": 2,
+      "基礎解剖及生理學": 2,
+      "基礎經絡理論與應用": 2,
+      "傳統整復推拿常用手法實務": 2,
+      "民俗調理業法規教育": 1,
+      "傳統整復推拿從業實務應用": 2,
+      "刮痧與拔罐調理": 2,
+      "傳統整復推拿全身調理手法": 2,
+      "健康風險評估與管理": 2,
+      "老人學概論": 2,
+      "休閒解說教育與實務": 2,
+      "健康休閒活動企劃實務": 2,
+      "特殊族群與健康": 2,
+      "銀髮族健康管理與保健": 2,
+      "銀髮族健康休閒規劃": 2,
+      "特殊族群健康休閒規劃": 2,
+      /* 高齡健康照護系 */
+      "老人照顧概論": 2,
+      "基本照護實務與實驗": 3,
+      "基本照護實務實習": 2,
+      "關懷與溝通": 2,
+      "專業與倫理": 2,
+      "個案管理與照顧管理": 2,
+      "專業團隊實務運作": 2,
+      "機構經營管理與品質": 2,
+      "高齡健康照護學實習 I": 2,
+      "高齡健康照護學實習 II": 2,
+      "老人服務事業與福利": 2,
+      "高齡照護就業選習": 9,
+      "長期照護需求評估與運用": 2,
+      "長照政策與行銷概論": 2,
+      "非營利組織概論": 2,
+      "高齡者居住環境": 2,
+      /* 護理系 */
+      "危機處理": 2,
+      "緊急救護": 3,
+      "急症護理與實務": 3,
+      "重症護理與實務": 3,
+      "疼痛處理": 2,
+      "安寧照護": 2,
+      "健康促進理論與實務": 2,
+      "癌症照護": 2,
+      "癌症照護實習": 2,
+      "生死學": 2,
+      "老人照護": 2,
+      "長期照護概論": 2,
+      "老人與長照綜合護理實習": 2,
+      "耳穴貼壓理論與實務": 2,
+      "經絡紓壓按摩理論與實務": 2,
+      "反射療護理論與實務": 2,
+      "藥膳學": 2,
+      "中醫照護應用": 2,
+      "流行病學": 2,
+      "職業衛生護理學": 3,
+      "職業健康管理學": 2,
+      "職業衛生護理學實習": 2,
+      "健康照護產品與創造概論": 2,
+      "醫療組織與管理": 2,
+      "臨床就業選習": 6,
+      "身體評估與實作": 3,
+      "護理臨床專論": 1
     };
 
     const FALLBACK_PROGRAM_JSON = {
@@ -396,21 +584,188 @@
               ]
             }
           }
+        },
+        "嬰幼兒保護系": {
+          "programs": {
+            "0-2歲托育照顧服務": {
+              "rule": "托育技術實作、知覺動作遊戲二擇一",
+              "courses": [
+                "0-2歲托育服務概論", "0-2歲托育經營與管理", "嬰兒活動設計與環境規劃",
+                "托育技術實作", "知覺動作遊戲", "0-2歲托育照顧實習"
+              ]
+            },
+            "健康照護創新創業課程": {
+              "rule": "基礎／中階／高階與進階課程搭配",
+              "courses": [
+                "健康照護創新與創業", "嬰幼兒教保專題研討", "方案設計與計畫撰寫",
+                "幼兒園行政管理與實務", "健康照護創業專題"
+              ]
+            },
+            "創新創業與跨域課程": {
+              "minCredits": 10,
+              "rule": "最少須修畢 10 學分",
+              "courses": [
+                "心理學", "研究概論", "幼兒園行政管理與實務", "嬰幼兒教保專題研討",
+                "兒童電腦與媒體", "多媒體製作與應用", "運動創業理論與實務", "智慧健康實務創作",
+                "行為改變技術", "方案設計與計畫撰寫", "生死與健康文創"
+              ]
+            }
+          }
+        },
+        "運動保健系": {
+          "programs": {
+            "健康照護創新創業課程": {
+              "rule": "基礎核心課程／中階課程／進階課程搭配",
+              "courses": [
+                "運動保健概論", "公共衛生", "健康照護創新與創業", "方案設計與計畫撰寫", "健康照護創業專題"
+              ]
+            },
+            "創新創業與跨域課程": {
+              "minCredits": 10,
+              "rule": "最少須修畢 10 學分",
+              "courses": [
+                "心理學", "研究概論", "幼兒園行政管理與實務", "嬰幼兒教保專題研究",
+                "兒童電腦與媒體", "多媒體製作與應用", "運動創業理論與實務", "智慧健康實務創作",
+                "行為改變技術", "方案設計與計畫撰寫", "生死與健康文創"
+              ]
+            },
+            "傳統整復推拿專業": {
+              "rule": "一上至三上依序修習專業必修課程",
+              "courses": [
+                "基礎解剖及生理學", "基礎經絡理論與應用", "傳統整復推拿常用手法實務",
+                "民俗調理業法規教育", "傳統整復推拿從業實務應用", "刮痧與拔罐調理", "傳統整復推拿全身調理手法"
+              ]
+            }
+          }
+        },
+        "休閒產業與健康促進系": {
+          "programs": {
+            "健康巨量資料跨領域": {
+              "minCredits": 10,
+              "rule": "最少修畢 10 學分且 1/3 學分為外系科目",
+              "courses": [
+                "R語言統計", "健康照護資料分析與決策", "巨量資料分析工具與應用",
+                "資料倉儲", "統計應用與資料分析", "統計套裝軟體", "健康風險評估與管理"
+              ]
+            },
+            "樂齡休閒健康企劃實務": {
+              "minCredits": 12,
+              "rule": "建議最少修畢 10 學分及完成至少一個跨域課程，總計 12 學分",
+              "courses": [
+                "老人學概論", "休閒解說教育與實務", "健康風險評估與管理",
+                "健康休閒活動企劃實務", "特殊族群與健康", "銀髮族健康管理與保健",
+                "銀髮族健康休閒規劃", "特殊族群健康休閒規劃"
+              ]
+            }
+          }
+        },
+        "高齡健康照護系": {
+          "programs": {
+            "照顧服務課程": {
+              "minCredits": 11,
+              "rule": "共 11 學分，皆為必修課程",
+              "courses": [
+                "老人照顧概論", "基本照護實務與實驗", "基本照護實務實習", "關懷與溝通", "專業與倫理"
+              ]
+            },
+            "居服督導課程": {
+              "minCredits": 12,
+              "rule": "共 12 學分，皆為必修課程",
+              "courses": [
+                "個案管理與照顧管理", "關懷與溝通", "專業團隊實務運作",
+                "機構經營管理與品質", "高齡健康照護學實習 I", "高齡健康照護學實習 II"
+              ]
+            },
+            "照顧管理課程": {
+              "minCredits": 21,
+              "rule": "含 9 學分高齡照護就業選習實習",
+              "courses": [
+                "老人照顧概論", "老人服務事業與福利", "個案管理與照顧管理",
+                "機構經營管理與品質", "高齡照護就業選習", "長期照護需求評估與運用", "長照政策與行銷概論"
+              ]
+            },
+            "經營管理課程": {
+              "minCredits": 19,
+              "rule": "含 9 學分高齡照護就業選習實習",
+              "courses": [
+                "非營利組織概論", "專業團隊實務運作", "機構經營管理與品質",
+                "高齡者居住環境", "高齡照護就業選習", "健康照護創業專題"
+              ]
+            },
+            "健康照護創新創業課程": {
+              "minCredits": 10,
+              "rule": "須完成修習 10 學分(含)以上，其中健康照護創新與創業、方案設計與計畫撰寫與健康照護創業專題為必選",
+              "courses": [
+                "關懷與溝通", "健康照護創新與創業", "非營利組織概論",
+                "機構經營管理與品質", "方案設計與計畫撰寫", "健康照護創業專題"
+              ]
+            }
+          }
+        },
+        "護理系": {
+          "programs": {
+            "急重症照護": {
+              "minCredits": 11,
+              "rule": "含 4 門選修課程（緊急救護為跨域課程）",
+              "courses": ["危機處理", "緊急救護", "急症護理與實務", "重症護理與實務"]
+            },
+            "癌症照護": {
+              "minCredits": 10,
+              "rule": "含癌症照護實習（2 學分）",
+              "courses": ["疼痛處理", "安寧照護", "健康促進理論與實務", "癌症照護", "癌症照護實習"]
+            },
+            "老人與長期照護": {
+              "minCredits": 10,
+              "rule": "含老人與長照綜合護理實習（2 學分）",
+              "courses": ["生死學", "健康促進理論與實務", "老人照護", "長期照護概論", "老人與長照綜合護理實習"]
+            },
+            "中醫健康照護": {
+              "minCredits": 10,
+              "rule": "中醫照護應用為跨域課程",
+              "courses": ["耳穴貼壓理論與實務", "經絡紓壓按摩理論與實務", "反射療護理論與實務", "藥膳學", "中醫照護應用"]
+            },
+            "職業衛生護理": {
+              "minCredits": 11,
+              "rule": "含職業衛生護理實習（2 學分）",
+              "courses": ["流行病學", "健康促進理論與實務", "職業衛生護理學", "職業健康管理學", "職業衛生護理學實習"]
+            },
+            "健康照護創新創業課程": {
+              "minCredits": 10,
+              "rule": "基礎核心／中階／進階課程搭配",
+              "courses": ["健康照護產品與創造概論", "健康照護創新與創業", "醫療組織與管理", "方案設計與計畫撰寫", "健康照護創業專題"]
+            },
+            "急重症學分學程": {
+              "minCredits": 19,
+              "rule": "含臨床就業選習（6 學分）與急重症相關課程",
+              "courses": ["臨床就業選習", "身體評估與實作", "護理臨床專論", "危機處理", "緊急救護", "急症護理與實務", "重症護理與實務"]
+            }
+          }
         }
       }
     };
 
     let DEPARTMENT_PROGRAMS = {};
     let currentLockedDept = "";
-    let currentAccountKey = "";
 
-    /* 取得目前登入帳號的唯一識別，讓修課勾選直接綁定在該帳號 */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function stripModuleWord(name) {
+      return String(name || "").replace(/模組/g, "").trim();
+    }
+
     function getCurrentAccountId() {
       try {
         const activeRaw = sessionStorage.getItem("ntunhs_active_user");
         if (activeRaw) {
           const activeObj = JSON.parse(activeRaw);
-          const id = activeObj.studentId || activeObj.id || activeObj.account || activeObj.username || activeObj.name || activeObj.姓名;
+          const id = activeObj.username || activeObj.studentId || activeObj.學號 || activeObj.id || activeObj.account;
           if (id) return String(id).trim();
         }
       } catch (e) {}
@@ -436,61 +791,58 @@
       return "default";
     }
 
-    function getAccountStorageKey() {
-      const accountId = getCurrentAccountId();
-      return `ntunhs_program_completed_${encodeURIComponent(accountId)}`;
+    let completedRecords = [];
+
+    function normalizeCourseName(name) {
+      return String(name || "").replace(/\s+/g, "").replace(/：/g, ":").trim();
     }
 
-    function loadCompletedMapForAccount() {
-      currentAccountKey = getAccountStorageKey();
+    async function loadCompletedRecords() {
+      const username = getCurrentAccountId();
       try {
-        const raw = localStorage.getItem(currentAccountKey);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (e) {
-        return {};
+        const res = await fetch(`/api/completed-courses?username=${encodeURIComponent(username)}&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        completedRecords = Array.isArray(data.courses) ? data.courses : [];
+      } catch (err) {
+        console.warn("讀取已修課程失敗：", err);
+        completedRecords = [];
       }
     }
 
-    function saveCompletedMapForAccount(mapObj) {
-      if (!currentAccountKey) currentAccountKey = getAccountStorageKey();
-      try {
-        localStorage.setItem(currentAccountKey, JSON.stringify(mapObj));
-      } catch (e) {}
-    }
-
-    function applySavedCompletedState(programsByDept) {
-      const completedMap = loadCompletedMapForAccount();
-      Object.entries(programsByDept).forEach(([deptName, progList]) => {
+    function applyCompletedRecords(programsByDept) {
+      const recordMap = new Map(completedRecords.map((r) => [normalizeCourseName(r.name), r]));
+      Object.values(programsByDept).forEach((progList) => {
         if (!Array.isArray(progList)) return;
         progList.forEach((prog) => {
-          const savedCourseNames = Array.isArray(completedMap[prog.title])
-            ? completedMap[prog.title]
-            : Array.isArray(completedMap[`${deptName}__${prog.title}`])
-              ? completedMap[`${deptName}__${prog.title}`]
-              : [];
-          const nameSet = new Set(savedCourseNames);
+          const seen = new Set();
+          prog.courses = prog.courses.filter((course) => {
+            const key = normalizeCourseName(course.name);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
           prog.courses.forEach((course) => {
-            course.completed = nameSet.has(course.name);
+            const record = recordMap.get(normalizeCourseName(course.name));
+            course.completed = Boolean(record);
+            course.record = record || null;
+            if (record && Number(record.credits) > 0) course.credits = Number(record.credits);
           });
         });
       });
     }
 
-    function persistProgramCompletedState(program) {
-      if (!program) return;
-      const completedMap = loadCompletedMapForAccount();
-      completedMap[program.title] = program.courses
-        .filter((c) => c.completed)
-        .map((c) => c.name);
-      saveCompletedMapForAccount(completedMap);
-    }
-
     function normalizeDeptName(dept) {
       const clean = String(dept || "").trim();
       if (!clean) return "";
+      if (window.NtunhsDept) return NtunhsDept.normalize(clean);
       if (clean === "資管系" || clean === "資訊管理系" || clean.includes("資管")) return "資訊管理系";
       if (clean === "健管系" || clean === "健康事業管理系" || clean.includes("健管")) return "健康事業管理系";
+      if (clean === "幼保系" || clean.includes("幼保") || clean.includes("嬰幼兒保育") || clean.includes("嬰幼兒保護")) return "嬰幼兒保護系";
+      if (clean === "運保系" || clean.includes("運保") || clean.includes("運動保健")) return "運動保健系";
+      if (clean === "休健系" || clean.includes("休健") || clean.includes("休閒產業") || clean.includes("健康促進")) return "休閒產業與健康促進系";
+      if (clean === "高照系" || clean.includes("高照") || clean.includes("高齡健康照護")) return "高齡健康照護系";
+      if (clean.includes("護理")) return "護理系";
       return clean;
     }
 
@@ -518,6 +870,16 @@
           const activeUser = JSON.parse(activeUserJson);
           const activeUserDept = activeUser.department || activeUser.dept || activeUser.major || activeUser.系所;
           if (activeUserDept) return normalizeDeptName(activeUserDept);
+          const sid = String(activeUser.username || activeUser.studentId || activeUser.學號 || "").trim();
+          if (window.NtunhsDept) {
+            const byId = NtunhsDept.fromStudentId(sid);
+            if (byId) return normalizeDeptName(byId);
+          }
+          if (sid.startsWith("1311")) return "護理系";
+          if (sid.startsWith("1313")) return "高齡健康照護系";
+          if (sid.startsWith("1323")) return "休閒產業與健康促進系";
+          if (sid.startsWith("1332")) return "運動保健系";
+          if (sid.startsWith("1331")) return "嬰幼兒保護系";
         } catch (e) {}
       }
 
@@ -548,15 +910,22 @@
       const departments = (jsonData && jsonData.departments) || {};
 
       Object.entries(departments).forEach(([deptName, deptObj]) => {
+        const canonicalDept = normalizeDeptName(deptName);
         const programsObj = (deptObj && deptObj.programs) || {};
-        const targetCredits = getTargetCreditsByDept(deptName);
+        const defaultDeptTarget = getTargetCreditsByDept(canonicalDept);
 
-        result[deptName] = Object.entries(programsObj).map(([progTitle, progObj], idx) => {
+        result[canonicalDept] = Object.entries(programsObj).map(([progTitle, progObj], idx) => {
+          const cleanTitle = stripModuleWord(progTitle);
           const courseNames = Array.isArray(progObj.courses) ? progObj.courses : [];
+          const progTarget = Number(progObj && progObj.minCredits) > 0
+            ? Number(progObj.minCredits)
+            : defaultDeptTarget;
+
           return {
-            id: `${deptName}-${idx}`,
-            title: progTitle,
-            targetCredits,
+            id: `${canonicalDept}-${idx}`,
+            title: cleanTitle,
+            rule: progObj && progObj.rule ? String(progObj.rule).trim() : "",
+            targetCredits: progTarget,
             courses: courseNames.map((name) => ({
               name,
               credits: COURSE_CREDITS_MAP[name] ?? 3,
@@ -564,6 +933,23 @@
             }))
           };
         });
+      });
+
+      ["嬰幼兒保護系", "運動保健系", "休閒產業與健康促進系", "高齡健康照護系", "護理系"].forEach((deptKey) => {
+        if (!result[deptKey] || result[deptKey].length === 0) {
+          const fallbackPrograms = FALLBACK_PROGRAM_JSON.departments[deptKey].programs;
+          result[deptKey] = Object.entries(fallbackPrograms).map(([progTitle, progObj], idx) => ({
+            id: `${deptKey}-${idx}`,
+            title: stripModuleWord(progTitle),
+            rule: progObj.rule || "",
+            targetCredits: progObj.minCredits || null,
+            courses: progObj.courses.map((name) => ({
+              name,
+              credits: COURSE_CREDITS_MAP[name] ?? 3,
+              completed: false
+            }))
+          }));
+        }
       });
 
       return result;
@@ -576,6 +962,7 @@
     const modalProgramTitle = document.getElementById("modalProgramTitle");
     const leftCourseList = document.getElementById("leftCourseList");
     const rightCourseList = document.getElementById("rightCourseList");
+    const modalSummary = document.getElementById("modalSummary");
 
     let activeProgram = null;
 
@@ -584,10 +971,10 @@
         .filter((c) => c.completed)
         .reduce((sum, c) => sum + c.credits, 0);
 
-      const deptTarget = getTargetCreditsByDept(deptName);
-      const denominator = deptTarget !== null
-        ? deptTarget
-        : program.courses.reduce((sum, c) => sum + c.credits, 0);
+      const totalCourseCredits = program.courses.reduce((sum, c) => sum + c.credits, 0);
+      const denominator = program.targetCredits
+        ? program.targetCredits
+        : (getTargetCreditsByDept(deptName) ?? totalCourseCredits);
 
       const percent = denominator > 0 ? Math.min(100, (earnedCredits / denominator) * 100) : 0;
       return { earnedCredits, percent };
@@ -599,36 +986,49 @@
       const circumference = 2 * Math.PI * 54;
 
       if (programs.length === 0) {
-        programGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 48px; background: rgba(255,255,255,0.9); border-radius: 24px; font-size: 18px; font-weight: 600;">目前查無「${normalizedDept || "此系所"}」的學程資料</div>`;
+        programGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 48px; background: rgba(255,255,255,0.9); border-radius: 24px; font-size: 18px; font-weight: 600;">目前查無「${escapeHtml(normalizedDept || "此系所")}」的學程資料</div>`;
         return;
       }
 
-      programGrid.innerHTML = programs.map((prog) => {
+      document.getElementById("programSub").textContent =
+        `${normalizedDept}・共 ${programs.length} 個學程・依你的修課紀錄自動計算，點卡片可查看每門課的修課狀況`;
+
+      programGrid.innerHTML = programs.map((prog, idx) => {
         const { earnedCredits, percent } = calcProgramStats(prog, normalizedDept);
+        const target = prog.targetCredits ?? prog.courses.reduce((sum, c) => sum + c.credits, 0);
+        const doneCount = prog.courses.filter((c) => c.completed).length;
         const offset = circumference * (1 - percent / 100);
         const isCompleted = percent >= 100 - 1e-6;
-        const completedClass = isCompleted ? " completed" : "";
-        const greenColor = "#16a34a";
+        const status = isCompleted
+          ? { cls: "done", text: "✔ 已達門檻" }
+          : earnedCredits > 0
+            ? { cls: "doing", text: `還差 ${Math.max(0, target - earnedCredits)} 學分` }
+            : { cls: "todo", text: "尚未開始" };
+        const coursePct = prog.courses.length ? (doneCount / prog.courses.length) * 100 : 0;
 
         return `
-          <article class="program-card" data-prog-id="${prog.id}" tabindex="0" role="button" aria-label="檢視${prog.title}課程與修課紀錄">
-            <h2 class="program-title">${prog.title}</h2>
-            <div class="program-metrics">
-              <span class="program-credit-num">${earnedCredits}</span>
-              <div class="ring-wrapper${completedClass}">
+          <article class="program-card accent-${idx % 4}${isCompleted ? " is-completed" : ""}" data-prog-id="${escapeHtml(prog.id)}" tabindex="0" role="button" aria-label="檢視${escapeHtml(prog.title)}課程與修課紀錄">
+            <div class="pc-top">
+              <span class="pc-badge">📘 學程</span>
+              <span class="pc-status ${status.cls}">${status.text}</span>
+            </div>
+            <h2 class="program-title">${escapeHtml(prog.title)}</h2>
+            <div class="pc-body">
+              <div class="ring-wrapper">
                 <svg class="progress-ring" viewBox="0 0 136 136">
                   <circle class="ring-bg" cx="68" cy="68" r="54"></circle>
-                  <circle
-                    class="ring-fill"
-                    cx="68"
-                    cy="68"
-                    r="54"
-                    style="stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};${isCompleted ? ` stroke: ${greenColor};` : ""}"
-                  ></circle>
+                  <circle class="ring-fill" cx="68" cy="68" r="54" style="stroke-dasharray: ${circumference}; stroke-dashoffset: ${offset};"></circle>
                 </svg>
-                <span class="ring-text"${isCompleted ? ` style="color: ${greenColor};"` : ""}>${percent.toFixed(1)}%</span>
+                <span class="ring-text">${percent.toFixed(0)}%</span>
+              </div>
+              <div class="pc-stats">
+                <div class="pc-credit"><span class="pc-num">${earnedCredits}</span><span class="pc-unit">/ ${target} 學分</span></div>
+                <div class="pc-sub">已修 ${doneCount} / ${prog.courses.length} 門課</div>
+                ${prog.rule ? `<div class="pc-rule">規則：${escapeHtml(prog.rule)}</div>` : ""}
+                <div class="pc-mini-bar"><span style="width: ${coursePct}%;"></span></div>
               </div>
             </div>
+            <div class="pc-foot">查看課程明細 <span aria-hidden="true">›</span></div>
           </article>
         `;
       }).join("");
@@ -654,36 +1054,25 @@
       modalProgramTitle.textContent = program.title;
 
       const half = Math.ceil(program.courses.length / 2);
-      const leftItems = program.courses.slice(0, half);
-      const rightItems = program.courses.slice(half);
-
-      const renderCourseRow = (course, realIndex) => `
-        <li class="course-item">
-          <span class="course-name">${course.name}（${course.credits}學分）</span>
-          <label class="status-checkbox" aria-label="${course.name} ${course.credits}學分 已修狀態">
-            <input type="checkbox" data-course-idx="${realIndex}" ${course.completed ? "checked" : ""} />
-            <span class="custom-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e12d2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            </span>
-          </label>
+      const sortedCourses = [...program.courses].sort((a, b) => Number(b.completed) - Number(a.completed));
+      const renderCourseRow = (course) => `
+        <li class="course-item${course.completed ? " is-done" : ""}">
+          <span class="course-name">${escapeHtml(course.name)}（${escapeHtml(course.credits)}學分）</span>
+          ${course.completed
+            ? `<span class="status-badge done" title="${course.record && course.record.score !== undefined ? `成績 ${escapeHtml(course.record.score)}` : ""}">✔ 已修${course.record && course.record.semester ? `（${escapeHtml(course.record.semester)}）` : ""}</span>`
+            : `<span class="status-badge todo">未修</span>`}
         </li>
       `;
 
-      leftCourseList.innerHTML = leftItems.map((c, i) => renderCourseRow(c, i)).join("");
-      rightCourseList.innerHTML = rightItems.map((c, i) => renderCourseRow(c, i + half)).join("");
+      const doneCourses = program.courses.filter((c) => c.completed);
+      const doneCredits = doneCourses.reduce((sum, c) => sum + c.credits, 0);
+      modalSummary.innerHTML =
+        `已修 <strong>${doneCourses.length}</strong> 門課，共 <strong>${doneCredits}</strong> 學分` +
+        (program.targetCredits ? `（學程門檻 ${program.targetCredits} 學分${doneCredits >= program.targetCredits ? "，已達成 🎉" : `，還差 ${program.targetCredits - doneCredits} 學分`}）` : "") +
+        (program.rule ? `<br><span style="color:#475569;font-size:13.5px;">修課規則：${escapeHtml(program.rule)}</span>` : "");
 
-      modalBackdrop.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
-        checkbox.addEventListener("change", (e) => {
-          const idx = Number(e.target.getAttribute("data-course-idx"));
-          if (activeProgram && activeProgram.courses[idx]) {
-            activeProgram.courses[idx].completed = e.target.checked;
-            persistProgramCompletedState(activeProgram);
-            renderPrograms(currentLockedDept || deptSelect.value);
-          }
-        });
-      });
+      leftCourseList.innerHTML = sortedCourses.slice(0, half).map(renderCourseRow).join("");
+      rightCourseList.innerHTML = sortedCourses.slice(half).map(renderCourseRow).join("");
 
       modalBackdrop.classList.add("open");
       modalBackdrop.setAttribute("aria-hidden", "false");
@@ -696,24 +1085,25 @@
     }
 
     document.getElementById("closeModalBtn").addEventListener("click", closeCourseModal);
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeCourseModal();
-    });
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeCourseModal(); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
-        closeCourseModal();
-      }
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeCourseModal();
     });
 
     function setupDepartmentView() {
       const deptNames = Object.keys(DEPARTMENT_PROGRAMS);
       if (deptNames.length > 0) {
-        deptSelect.innerHTML = deptNames
-          .map((name) => `<option value="${name}">${name}</option>`)
-          .join("");
+        deptSelect.innerHTML = deptNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
       }
 
       const studentDept = getLoggedInStudentDept();
+      if (studentDept && !DEPARTMENT_PROGRAMS[studentDept] && window.NtunhsDept && NtunhsDept.names().includes(studentDept)) {
+        currentLockedDept = studentDept;
+        deptSelectorBox.style.display = "none";
+        document.getElementById("programSub").textContent = `${studentDept}・學程.json 尚未建立本系的學程資料`;
+        programGrid.innerHTML = `<div class="program-empty">目前查無「${escapeHtml(studentDept)}」的學程資料<br><small>請在 學程.json 加入本系的學程與課程</small></div>`;
+        return;
+      }
       if (studentDept && DEPARTMENT_PROGRAMS[studentDept]) {
         currentLockedDept = studentDept;
         deptSelect.value = studentDept;
@@ -741,9 +1131,7 @@
       const savedUser = activeName
         ? `${activeName}${activeId ? `（${activeId}）` : ""}`
         : localStorage.getItem("studentName") || localStorage.getItem("userName");
-      if (savedUser) {
-        document.getElementById("userNameDisplay").textContent = savedUser;
-      }
+      if (savedUser) document.getElementById("userNameDisplay").textContent = savedUser;
 
       try {
         const res = await fetch("學程.json", { cache: "no-store" });
@@ -754,14 +1142,13 @@
         DEPARTMENT_PROGRAMS = transformJsonToPrograms(FALLBACK_PROGRAM_JSON);
       }
 
-      applySavedCompletedState(DEPARTMENT_PROGRAMS);
+      await loadCompletedRecords();
+      applyCompletedRecords(DEPARTMENT_PROGRAMS);
       setupDepartmentView();
     }
 
     deptSelect.addEventListener("change", () => {
-      if (!currentLockedDept) {
-        renderPrograms(deptSelect.value);
-      }
+      if (!currentLockedDept) renderPrograms(deptSelect.value);
     });
 
     document.getElementById("settingsBtn").addEventListener("click", () => {

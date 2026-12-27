@@ -1,0 +1,980 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  color: #1f2937;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(222, 238, 247, 0.72) 0%,
+      rgba(235, 240, 236, 0.78) 100%
+    ),
+    url("../img/北護.jpg") center / cover no-repeat fixed;
+  padding: 36px 28px 36px 96px;
+}
+
+/* 左上角黑色圓形漢堡按鈕（圖一） */
+.hamburger-btn {
+  position: fixed;
+  top: 72px;
+  left: 52px;
+  z-index: 90;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background-color: #0b0b0b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.hamburger-btn:hover {
+  transform: scale(1.05);
+  background-color: #222222;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background-color: #ffffff;
+  border-radius: 2px;
+}
+
+/* 左側滑出式漢堡選單（圖三） */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.side-drawer {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background-color: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.16);
+  z-index: 130;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-115%);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-close-btn {
+  align-self: flex-end;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #111827;
+  background: #ffffff;
+  color: #111827;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  transition: background-color 0.15s ease;
+}
+
+.drawer-close-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 1.18rem;
+  color: #111827;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.drawer-item:hover,
+.drawer-item.active {
+  background-color: #f3f4f6;
+  font-weight: 600;
+}
+
+.drawer-icon {
+  width: 28px;
+  text-align: center;
+  font-size: 1.35rem;
+}
+
+/* 左下角小圖示列 */
+.bottom-left-tools {
+  position: fixed;
+  left: 56px;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 50;
+}
+
+.tool-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(107, 114, 128, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tool-icon-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* 主內容雙欄版面（圖一） */
+.page-layout {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* 中央課程查詢條件主卡片 */
+.query-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+  overflow: hidden;
+}
+
+.query-header {
+  background-color: #f1efec;
+  padding: 12px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.query-header h1 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.query-body {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-grid-top {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.field-group.full-row {
+  grid-template-columns: 88px 1fr;
+}
+
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #374151;
+  text-align: right;
+  padding-top: 5px;
+  user-select: none;
+}
+
+.field-label.required {
+  color: #1f2937;
+}
+
+.inline-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-select,
+.form-input {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.86rem;
+  color: #1f2937;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  outline: none;
+}
+
+.form-select {
+  min-width: 195px;
+  cursor: pointer;
+}
+
+.form-select:focus,
+.form-input:focus {
+  border-color: #2d8bba;
+  box-shadow: 0 0 0 2px rgba(45, 139, 186, 0.18);
+}
+
+/* 學期多選青藍色按鈕 */
+.multi-semester-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2b8cb8;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.multi-semester-btn:hover,
+.multi-semester-btn.active {
+  background-color: #216f93;
+}
+
+.multi-semester-panel {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 8px 12px;
+  margin-top: 4px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.checkbox-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 4px;
+}
+
+.checkbox-wrap label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: #374151;
+  cursor: pointer;
+}
+
+.period-list {
+  gap: 6px 10px;
+}
+
+.sub-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sub-inputs label {
+  font-size: 0.82rem;
+  color: #4b5563;
+}
+
+.small-input {
+  width: 78px;
+}
+
+.conflict-row {
+  grid-template-columns: 1fr;
+  padding-left: 16px;
+}
+
+.conflict-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #111827;
+  cursor: pointer;
+}
+
+.conflict-checkbox {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+/* 底部清除 & 查詢按鈕（圖一） */
+.query-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.btn-clear,
+.btn-search {
+  min-width: 82px;
+  height: 36px;
+  padding: 0 20px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-clear {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.btn-clear:hover {
+  background-color: #f3f4f6;
+}
+
+.btn-search {
+  background-color: #3f3834;
+  color: #ffffff;
+  border: 1px solid #3f3834;
+}
+
+.btn-search:hover {
+  background-color: #26221f;
+}
+
+.btn-clear:active,
+.btn-search:active {
+  transform: scale(0.97);
+}
+
+/* 右側使用者資訊側欄（圖一） */
+.user-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.top-utility-icons {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.icon-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.icon-circle-btn:hover {
+  background: #ffffff;
+  transform: scale(1.06);
+}
+
+.user-profile-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  color: #9ca3af;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.user-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.user-dept {
+  font-size: 0.84rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #374151;
+  font-weight: 600;
+}
+
+.saved-courses-pill {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 14px;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.saved-courses-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.pill-count {
+  background: #e5e7eb;
+  color: #111827;
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pill-arrow {
+  font-size: 1.2rem;
+  color: #6b7280;
+}
+
+/* 點選查詢跳出的資料表格視窗（圖四） */
+.result-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.result-modal {
+  width: 100%;
+  max-width: 1060px;
+  max-height: 84vh;
+  background: #ffffff;
+  border: 2px solid #1d9bf0;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.result-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #d1d5db;
+}
+
+/* 圖四左上角方形 X 關閉鈕 */
+.modal-close-square {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #111827;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.modal-close-square:hover {
+  background: #f3f4f6;
+}
+
+.result-summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.table-scroll {
+  overflow: auto;
+}
+
+.course-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+  text-align: left;
+}
+
+/* 圖四表頭樣式：淺暖灰底、深色文字 */
+.course-table thead th {
+  background-color: #e3e0dc;
+  color: #111827;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 12px 14px;
+  border: 1px solid #cccccc;
+  white-space: nowrap;
+}
+
+.course-table thead th:first-child {
+  color: #6b7280;
+}
+
+.course-table tbody td {
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  color: #1f2937;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+
+.course-table tbody tr:hover td {
+  background-color: #f8fafc;
+}
+
+.empty-cell {
+  text-align: center;
+  padding: 36px 16px !important;
+  color: #6b7280 !important;
+  font-size: 0.95rem;
+}
+
+.fav-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fav-btn:hover {
+  background: #f3f4f6;
+}
+
+.fav-btn.saved {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #b45309;
+  font-weight: 600;
+}
+
+/* 提示 Toast */
+.toast-banner {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(17, 24, 39, 0.9);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 300;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1080px) {
+  body {
+    padding: 84px 18px 28px;
+  }
+
+  .hamburger-btn {
+    top: 20px;
+    left: 20px;
+  }
+
+  .bottom-left-tools {
+    display: none;
+  }
+
+  .page-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid-top {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.result-modal-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.result-modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.result-modal-backdrop .result-modal {
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.result-modal-backdrop.is-open .result-modal {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 整個查詢結果表格圓角 */
+.result-modal-backdrop .table-scroll {
+  border-radius: 14px;
+  overflow: auto;
+  border: 1px solid rgba(99, 73, 50, 0.22);
+  background: #ffffff;
+}
+
+.result-modal-backdrop .course-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.result-modal-backdrop .course-table thead th:first-child {
+  border-top-left-radius: 13px;
+}
+
+.result-modal-backdrop .course-table thead th:last-child {
+  border-top-right-radius: 13px;
+}
+
+.result-modal-backdrop .course-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 13px;
+}
+
+.result-modal-backdrop .course-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 13px;
+}
+
+/* 統一第一張圖右側側欄風格 */
+.user-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.user-sidebar .top-utility-icons {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+}
+
+.user-sidebar .icon-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.user-sidebar .icon-circle-btn:hover {
+  background: #ffffff;
+  transform: scale(1.06);
+}
+
+.user-sidebar .user-profile-box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.user-sidebar .avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  color: #9ca3af;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  margin: 0;
+}
+
+.user-sidebar .user-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.user-sidebar .user-dept {
+  font-size: 0.84rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #374151;
+  font-weight: 600;
+}
+
+.user-sidebar .query-shortcut-pill,
+.user-sidebar .saved-courses-pill {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 14px;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.user-sidebar .query-shortcut-pill:hover,
+.user-sidebar .saved-courses-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+.result-modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .result-modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .result-modal-backdrop .result-modal {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .result-modal-backdrop.is-open .result-modal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 整個查詢結果表格圓角 */
+    .result-modal-backdrop .table-scroll {
+      border-radius: 14px;
+      overflow: auto;
+      border: 1px solid rgba(99, 73, 50, 0.22);
+      background: #ffffff;
+    }
+
+    .result-modal-backdrop .course-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .result-modal-backdrop .course-table thead th:first-child {
+      border-top-left-radius: 13px;
+    }
+
+    .result-modal-backdrop .course-table thead th:last-child {
+      border-top-right-radius: 13px;
+    }
+
+    .result-modal-backdrop .course-table tbody tr:last-child td:first-child {
+      border-bottom-left-radius: 13px;
+    }
+
+    .result-modal-backdrop .course-table tbody tr:last-child td:last-child {
+      border-bottom-right-radius: 13px;
+    }
+    /* 縮小右上角使用者資訊側欄比例 */
+.page-layout {
+  grid-template-columns: minmax(0, 1fr) 205px;
+  gap: 22px;
+}
+
+.user-sidebar {
+  gap: 12px;
+}
+
+.user-sidebar .top-utility-icons {
+  padding: 0 12px;
+}
+
+.user-sidebar .icon-circle-btn {
+  width: 30px;
+  height: 30px;
+  font-size: 0.9rem;
+}
+
+.user-sidebar .user-profile-box {
+  gap: 5px;
+  margin-top: 0;
+}
+
+.user-sidebar .avatar-circle {
+  width: 72px;
+  height: 72px;
+  font-size: 2.2rem;
+}
+
+.user-sidebar .user-name {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.user-sidebar .user-dept {
+  font-size: 0.76rem;
+  padding: 2px 8px;
+}
+
+.user-sidebar .query-shortcut-pill,
+.user-sidebar .saved-courses-pill {
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 0.82rem;
+  gap: 6px;
+}
+
+.user-sidebar .pill-count {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+}
+
+.user-sidebar .pill-arrow {
+  font-size: 1rem;
+}
+/* 左上角漢堡選單與左下角快捷按鈕靠左對齊 */
+.hamburger-btn {
+  top: 24px;
+  left: 16px;
+}
+
+.bottom-left-tools {
+  left: 16px;
+  bottom: 24px;
+  gap: 10px;
+}
+
+/* 窄螢幕／小視窗時也維持靠左，不隱藏左下角按鈕 */
+@media (max-width: 1080px) {
+  body {
+    padding: 76px 16px 28px 16px;
+  }
+
+  .hamburger-btn {
+    top: 16px;
+    left: 16px;
+  }
+
+  .bottom-left-tools {
+    display: flex;
+    left: 16px;
+    bottom: 20px;
+  }
+}

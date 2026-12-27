@@ -1,0 +1,480 @@
+/*
+ * 共用版面樣式：左上角漢堡選單、左側滑出選單、右上角個人資訊
+ * 由 portal-user-profile.js 產生，所有登入後的頁面共用同一份，排版完全一致。
+ */
+
+/* ---------- 隱藏各頁原本各自寫的漢堡選單與個人資訊 ---------- */
+body.portal-unified #openMenuBtn,
+body.portal-unified #menuOpenBtn,
+body.portal-unified #hamburgerBtn,
+body.portal-unified #sideDrawer,
+body.portal-unified #drawerBackdrop,
+body.portal-unified #sidebar,
+body.portal-unified #sidebarBackdrop,
+body.portal-unified .portal-user-widget,
+body.portal-unified > header.top-right-panel,
+body.portal-unified .bottom-left-actions,
+body.portal-unified .bottom-left-tools,
+body.portal-unified .bottom-left-dock {
+  display: none !important;
+}
+
+/* ---------- 左上角漢堡按鈕 ---------- */
+.pl-hamburger {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 56;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #1f1f1f;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.pl-hamburger:hover {
+  background: #000;
+  transform: scale(1.05);
+}
+
+.pl-hamburger span {
+  display: block;
+  width: 20px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* ---------- 左側滑出選單 ---------- */
+.pl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1900;
+  background: rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.pl-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 2000;
+  width: 270px;
+  max-width: 85vw;
+  background: #fff;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-105%);
+  transition: transform 0.25s ease;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+
+body.pl-menu-open .pl-drawer {
+  transform: translateX(0);
+}
+
+body.pl-menu-open .pl-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pl-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 16px 0 22px;
+  background: #2563eb;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.pl-drawer-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.pl-drawer-close {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pl-drawer-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.pl-drawer-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pl-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  border-left: 4px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pl-nav-item:hover {
+  background: #f1f5f9;
+  color: #1e3a8a;
+}
+
+.pl-nav-item.active {
+  background: #e8f0fe;
+  color: #1d4ed8;
+  font-weight: 700;
+  border-left-color: #2563eb;
+}
+
+.pl-nav-icon {
+  width: 26px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pl-logout-btn {
+  margin: 12px 16px 20px;
+  height: 44px;
+  border: 1.5px solid #dc2626;
+  border-radius: 10px;
+  background: #fff;
+  color: #dc2626;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pl-logout-btn:hover {
+  background: #fef2f2;
+}
+
+/* 登出確認視窗 */
+.pl-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.pl-confirm-backdrop.show {
+  display: flex;
+}
+
+.pl-confirm-box {
+  min-width: 280px;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.pl-confirm-title {
+  margin-bottom: 18px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.pl-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.pl-confirm-actions button {
+  min-width: 90px;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pl-confirm-yes {
+  border: none;
+  background: #dc2626;
+  color: #fff;
+}
+
+.pl-confirm-no {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+/* ---------- 右上角個人資訊 ---------- */
+.pl-profile {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 55;
+  width: 220px;
+  padding: 12px 14px 14px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.15);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  text-align: center;
+}
+
+.pl-profile-actions {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: -18px;
+}
+
+.pl-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pl-icon-btn:hover {
+  background: #e2e8f0;
+}
+
+.pl-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pl-avatar svg {
+  width: 70%;
+  height: 70%;
+  fill: #94a3b8;
+}
+
+.pl-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pl-name {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.pl-tag {
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.pl-tag-light {
+  background: #e8f0fe;
+  color: #1d4ed8;
+}
+
+.pl-tag[hidden] {
+  display: none;
+}
+
+.pl-extras {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* 各頁搬進來的快捷按鈕，統一成同一種樣式 */
+.pl-profile .pl-extra-pill {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  box-sizing: border-box;
+  border: 1px solid #dbe3ef !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  color: #1f2937 !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none !important;
+  cursor: pointer;
+  position: static !important;
+  transform: none !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pl-profile .pl-extra-pill > * {
+  flex-shrink: 0;
+}
+
+.pl-profile .pl-extra-pill .pill-text,
+.pl-profile .pl-extra-pill > span:nth-child(2) {
+  flex: 1 1 auto;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.pl-profile .pl-extra-pill:hover {
+  background: #eef2ff !important;
+  border-color: #c7d2fe !important;
+}
+
+.pl-profile .pl-extra-pill > :last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .pl-profile {
+    width: 180px;
+    padding: 10px;
+  }
+
+  .pl-avatar {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* 課程管理：「上傳課程檔案」按鈕放在個人資訊卡片正下方 */
+body.portal-unified .right-floating-actions {
+  top: 214px !important;
+  right: 20px !important;
+  width: 220px;
+  display: flex;
+  justify-content: center;
+}
+
+body.portal-unified .right-floating-actions .upload-trigger-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- 左下角快捷列 ---------- */
+.pl-dock {
+  position: fixed;
+  left: 22px;
+  bottom: 24px;
+  z-index: 56;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.pl-dock-btn,
+.pl-dock-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pl-dock-btn:hover,
+.pl-dock-avatar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24);
+}
+
+.pl-dock-avatar {
+  background: #e2e8f0;
+  border: 2px solid #fff;
+}
+
+.pl-dock-avatar svg {
+  width: 70%;
+  height: 70%;
+  fill: #94a3b8;
+}
+
+.pl-dock-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

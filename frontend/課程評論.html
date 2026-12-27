@@ -5,6 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>課程評論 - 學生</title>
   <link rel="stylesheet" href="css/課程評論.css" />
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
+  <style>
+    .quick-append-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .quick-append-row input[type="text"] {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+    .star-rating-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .star-pick-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #f8fafc;
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .star-pick-btn:hover {
+      transform: translateY(-1px);
+    }
+    .star-pick-btn.active {
+      background: #fff7ed;
+      border-color: #f59e0b;
+      color: #f59e0b;
+      font-weight: 700;
+    }
+    .detail-comment-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .detail-comment-star {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: #d97706;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <!-- 半透明校園背景圖層 -->
@@ -70,9 +122,6 @@
 
   <!-- 左下角快捷圖示區 -->
   <div class="bottom-left-dock">
-    <button type="button" class="dock-btn" id="openWriteReviewBtn" title="撰寫課程評論" aria-label="撰寫課程評論">
-      ⇅
-    </button>
     <button type="button" class="dock-btn" id="logoutBtn" title="登出返回首頁" aria-label="登出返回首頁">
       🚪
     </button>
@@ -112,10 +161,6 @@
             </select>
           </div>
         </div>
-
-        <button type="button" class="write-review-btn" id="writeReviewTopBtn">
-          ＋ 撰寫評論
-        </button>
       </section>
 
       <!-- 2×3 課程評論卡片網格 -->
@@ -139,64 +184,6 @@
     </div>
   </div>
 
-  <!-- 撰寫課程評論 Modal -->
-  <div class="modal-backdrop hidden" id="writeModal" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="writeModalTitle">撰寫課程評論</h2>
-        <button type="button" class="modal-close-btn" id="closeWriteModalBtn" aria-label="關閉視窗">✕</button>
-      </div>
-      <form id="writeReviewForm" class="review-form">
-        <div class="form-row">
-          <label class="form-field">
-            <span>課程名稱 *</span>
-            <input type="text" id="reviewCourseInput" required placeholder="例如：系統分析" />
-          </label>
-          <label class="form-field">
-            <span>授課教師 *</span>
-            <input type="text" id="reviewTeacherInput" required placeholder="例如：連中岳" />
-          </label>
-        </div>
-        <div class="form-row">
-          <label class="form-field">
-            <span>評分星數 *</span>
-            <select id="reviewRatingSelect" required>
-              <option value="5">5 星（大推）</option>
-              <option value="4">4 星（不錯）</option>
-              <option value="3">3 星（普通）</option>
-              <option value="2">2 星（偏硬／需斟酌）</option>
-              <option value="1">1 星（不推薦）</option>
-            </select>
-          </label>
-          <label class="form-field">
-            <span>卡片色系</span>
-            <select id="reviewThemeSelect">
-              <option value="rose">粉紅</option>
-              <option value="peach">杏橘</option>
-              <option value="lavender">淡紫</option>
-              <option value="mint">薄荷綠</option>
-              <option value="cream">米白</option>
-              <option value="lemon">鵝黃</option>
-            </select>
-          </label>
-        </div>
-        <label class="form-field">
-          <span>評價內容 *</span>
-          <textarea
-            id="reviewCommentInput"
-            rows="4"
-            required
-            placeholder="分享課程甜度、作業量、考試方式或上課心得..."
-          ></textarea>
-        </label>
-        <div class="modal-footer">
-          <button type="button" class="btn-secondary" id="cancelWriteBtn">取消</button>
-          <button type="submit" class="btn-primary">送出評論</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- 提示訊息 Toast -->
   <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 
@@ -210,9 +197,10 @@
         courseName: "系統分析",
         teacher: "連中岳",
         rating: 5,
+        ratings: [5],
         theme: "rose",
         comments: [
-          "架構講解很清楚，小組實作能把需求訪談到 UML 串起來，收穫很多。"
+          { text: "架構講解很清楚，小組實作能把需求訪談到 UML 串起來，收穫很多。", rating: 5 }
         ]
       },
       {
@@ -220,9 +208,10 @@
         courseName: "研究概論",
         teacher: "吳承翰",
         rating: 5,
+        ratings: [5],
         theme: "peach",
         comments: [
-          "對論文架構、文獻回顧與研究方法整理很有幫助，老師回饋很細心。"
+          { text: "對論文架構、文獻回顧與研究方法整理很有幫助，老師回饋很細心。", rating: 5 }
         ]
       },
       {
@@ -230,9 +219,10 @@
         courseName: "SAS基礎資料處理",
         teacher: "陳宏亮",
         rating: 5,
+        ratings: [5],
         theme: "lavender",
         comments: [
-          "從資料清理、合併到報表輸出都有完整練習，跟著步驟做很容易上手。"
+          { text: "從資料清理、合併到報表輸出都有完整練習，跟著步驟做很容易上手。", rating: 5 }
         ]
       },
       {
@@ -240,9 +230,10 @@
         courseName: "進階傾真程式設計",
         teacher: "蔡坤孝",
         rating: 5,
+        ratings: [5],
         theme: "mint",
         comments: [
-          "實作題目很有挑戰性，除錯過程能學到不少程式設計細節與思考邏輯。"
+          { text: "實作題目很有挑戰性，除錯過程能學到不少程式設計細節與思考邏輯。", rating: 5 }
         ]
       },
       {
@@ -250,9 +241,10 @@
         courseName: "專案管理",
         teacher: "蔡維河",
         rating: 5,
+        ratings: [5],
         theme: "cream",
         comments: [
-          "時程控管、風險評估與團隊分工都很貼近實務，簡報討論氣氛佳。"
+          { text: "時程控管、風險評估與團隊分工都很貼近實務，簡報討論氣氛佳。", rating: 5 }
         ]
       },
       {
@@ -260,9 +252,10 @@
         courseName: "當代藝術導論",
         teacher: "彭庭軒",
         rating: 5,
+        ratings: [5],
         theme: "lemon",
         comments: [
-          "跨領域視角很豐富，看展與賞析能跳脫原本科系的思考框架。"
+          { text: "跨領域視角很豐富，看展與賞析能跳脫原本科系的思考框架。", rating: 5 }
         ]
       }
     ];
@@ -289,6 +282,84 @@
         .replace(/"/g, "&quot;");
     }
 
+    function clampStar(value, fallback = 5) {
+      const num = Number(value);
+      if (!Number.isFinite(num) || num < 1 || num > 5) return fallback;
+      return Math.round(num);
+    }
+
+    function formatAvgRating(val) {
+      const num = Number(val) || 0;
+      return Number.isInteger(num) ? String(num) : num.toFixed(1);
+    }
+
+    function normalizeCommentObject(entry, fallbackRating = 5) {
+      if (typeof entry === "string") {
+        return { text: entry.trim(), rating: clampStar(fallbackRating, 5) };
+      }
+      if (typeof entry === "number" || typeof entry === "boolean") {
+        return { text: String(entry), rating: clampStar(fallbackRating, 5) };
+      }
+      if (entry && typeof entry === "object") {
+        const candidate =
+          entry.text ??
+          entry.comment ??
+          entry.content ??
+          entry.body ??
+          entry.message ??
+          entry.value ??
+          entry.note;
+
+        let text = "";
+        if (typeof candidate === "string") {
+          text = candidate.trim();
+        } else {
+          const parts = Object.values(entry)
+            .filter((v) => typeof v === "string" && v.trim())
+            .map((v) => v.trim());
+          text = parts.join(" - ");
+        }
+
+        const rating = clampStar(entry.rating ?? entry.stars ?? entry.score, fallbackRating);
+        return { text, rating };
+      }
+      return { text: "", rating: clampStar(fallbackRating, 5) };
+    }
+
+    function normalizeReviewItem(item, index) {
+      const baseRating = clampStar(item?.rating, 5);
+      const rawComments = Array.isArray(item?.comments)
+        ? item.comments
+        : item?.comment
+          ? [item.comment]
+          : [];
+
+      const comments = rawComments
+        .map((c) => normalizeCommentObject(c, baseRating))
+        .filter((c) => c.text.length > 0);
+
+      let ratings = Array.isArray(item?.ratings)
+        ? item.ratings.map((r) => clampStar(r, baseRating))
+        : [];
+
+      if (ratings.length === 0) {
+        ratings = comments.length > 0 ? comments.map((c) => c.rating) : [baseRating];
+      }
+
+      const avg =
+        ratings.reduce((sum, n) => sum + Number(n), 0) / Math.max(ratings.length, 1);
+
+      return {
+        id: item?.id || `rev_${index + 1}`,
+        courseName: normalizeCommentObject(item?.courseName ?? item?.course ?? "", 5).text || "未命名課程",
+        teacher: normalizeCommentObject(item?.teacher ?? item?.instructor ?? "", 5).text || "未註明",
+        rating: Number(avg.toFixed(1)),
+        ratings,
+        theme: item?.theme || "rose",
+        comments
+      };
+    }
+
     const activeUser = JSON.parse(sessionStorage.getItem(ACTIVE_USER_KEY) || "null");
     if (activeUser && (activeUser.name || activeUser.username)) {
       displayUserName.textContent = activeUser.name || activeUser.username;
@@ -298,18 +369,24 @@
       try {
         const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
         if (!raw) {
-          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(DEFAULT_REVIEWS));
-          return [...DEFAULT_REVIEWS];
+          const normalizedDefault = DEFAULT_REVIEWS.map(normalizeReviewItem);
+          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(normalizedDefault));
+          return normalizedDefault;
         }
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_REVIEWS];
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          return DEFAULT_REVIEWS.map(normalizeReviewItem);
+        }
+        const normalized = parsed.map(normalizeReviewItem);
+        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(normalized));
+        return normalized;
       } catch {
-        return [...DEFAULT_REVIEWS];
+        return DEFAULT_REVIEWS.map(normalizeReviewItem);
       }
     }
 
     function saveReviews(list) {
-      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list.map(normalizeReviewItem)));
     }
 
     function populateTeacherFilter(reviews) {
@@ -334,7 +411,8 @@
 
       let filtered = allReviews.filter((item) => {
         const matchesTeacher = !selectedTeacher || item.teacher === selectedTeacher;
-        const combinedText = `${item.courseName} ${item.teacher} ${(item.comments || []).join(" ")}`.toLowerCase();
+        const commentsText = (item.comments || []).map((c) => c.text).join(" ");
+        const combinedText = `${item.courseName} ${item.teacher} ${commentsText}`.toLowerCase();
         const matchesKeyword = !kw || combinedText.includes(kw);
         return matchesTeacher && matchesKeyword;
       });
@@ -348,7 +426,7 @@
       if (filtered.length === 0) {
         reviewsGrid.innerHTML = `
           <div class="empty-state-card">
-            目前找不到符合條件的課程評論，試試清除篩選條件或點擊「撰寫評論」。
+            目前找不到符合條件的課程評論，試試清除篩選條件。
           </div>
         `;
         return;
@@ -357,7 +435,8 @@
       reviewsGrid.innerHTML = filtered
         .map((item) => {
           const previewComment =
-            Array.isArray(item.comments) && item.comments.length > 0 ? item.comments[0] : "";
+            Array.isArray(item.comments) && item.comments.length > 0 ? item.comments[0].text : "";
+          const avgText = formatAvgRating(item.rating);
           return `
             <article class="review-card theme-${escapeHtml(item.theme || "rose")}" data-id="${escapeHtml(item.id)}" tabindex="0" role="button" aria-label="查看 ${escapeHtml(item.courseName)} 評論詳情">
               <div class="card-top-row">
@@ -365,9 +444,9 @@
                   <span class="card-mini-badge" aria-hidden="true">🎓</span>
                   <span>${escapeHtml(item.courseName)}</span>
                 </div>
-                <div class="card-rating-pill" title="平均星數 ${escapeHtml(item.rating)} 顆星">
+                <div class="card-rating-pill" title="平均星數 ${escapeHtml(avgText)} 顆星">
                   <span class="star-icon" aria-hidden="true">★</span>
-                  <span>${escapeHtml(item.rating)}</span>
+                  <span>${escapeHtml(avgText)}</span>
                 </div>
               </div>
 
@@ -398,98 +477,115 @@
     // 詳情 Modal
     const detailModal = document.getElementById("detailModal");
     const closeDetailModalBtn = document.getElementById("closeDetailModalBtn");
+    const detailModalBody = document.getElementById("detailModalBody");
+    let currentDetailId = null;
+    let selectedAppendRating = 5;
 
-    function openReviewDetail(id) {
+    function syncStarPickerUI() {
+      detailModalBody.querySelectorAll(".star-pick-btn").forEach((btn) => {
+        const val = Number(btn.dataset.star);
+        const isActive = val <= selectedAppendRating;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(val === selectedAppendRating));
+      });
+    }
+
+    function renderDetailModalContent(id) {
       const item = getReviews().find((r) => r.id === id);
       if (!item) return;
 
+      currentDetailId = id;
+      const avgText = formatAvgRating(item.rating);
+      const countText = item.ratings?.length || 0;
+
       document.getElementById("detailModalTitle").textContent = item.courseName;
       document.getElementById("detailModalMeta").textContent =
-        `授課教師：${item.teacher} ・ 平均星數：${item.rating} / 5`;
+        `授課教師：${item.teacher} ・ 平均星數：${avgText} / 5（${countText} 筆評分）`;
 
       const commentListHtml =
         Array.isArray(item.comments) && item.comments.length > 0
           ? item.comments
-              .map((c, idx) => `<li class="detail-comment-item">#${idx + 1} ${escapeHtml(c)}</li>`)
+              .map(
+                (c, idx) => `
+                  <li class="detail-comment-item">
+                    <span>#${idx + 1} ${escapeHtml(c.text)}</span>
+                    <span class="detail-comment-star">★ ${escapeHtml(c.rating)}</span>
+                  </li>
+                `
+              )
               .join("")
           : `<li class="detail-comment-item">尚無詳細文字評價。</li>`;
 
-      document.getElementById("detailModalBody").innerHTML = `
+      const starButtonsHtml = [1, 2, 3, 4, 5]
+        .map(
+          (n) =>
+            `<button type="button" class="star-pick-btn ${n <= selectedAppendRating ? "active" : ""}" data-star="${n}" aria-label="評 ${n} 星" aria-pressed="${n === selectedAppendRating}">★ ${n}</button>`
+        )
+        .join("");
+
+      detailModalBody.innerHTML = `
         <ul class="detail-comment-list">${commentListHtml}</ul>
         <form id="quickAppendForm" class="quick-append-form">
-          <input type="text" id="quickAppendInput" placeholder="新增一則對此課程的評價..." required />
-          <button type="submit" class="btn-primary btn-sm">補充評價</button>
+          <div class="quick-append-row">
+            <input type="text" id="quickAppendInput" placeholder="新增一則對此課程的評價..." required />
+            <div class="star-rating-picker" role="group" aria-label="選擇補充評價星數">
+              ${starButtonsHtml}
+            </div>
+            <button type="submit" class="btn-primary btn-sm">補充評價</button>
+          </div>
         </form>
       `;
+    }
 
+    function openReviewDetail(id) {
+      selectedAppendRating = 5;
+      renderDetailModalContent(id);
       detailModal.classList.remove("hidden");
+    }
 
-      document.getElementById("quickAppendForm").addEventListener("submit", (e) => {
+    detailModalBody.addEventListener("click", (e) => {
+      const starBtn = e.target.closest(".star-pick-btn");
+      if (starBtn) {
+        selectedAppendRating = clampStar(starBtn.dataset.star, 5);
+        syncStarPickerUI();
+      }
+    });
+
+    detailModalBody.addEventListener("submit", (e) => {
+      if (e.target && e.target.id === "quickAppendForm") {
         e.preventDefault();
+        if (!currentDetailId) return;
+
         const inputEl = document.getElementById("quickAppendInput");
         const text = inputEl.value.trim();
         if (!text) return;
 
-        const updated = getReviews().map((r) =>
-          r.id === id ? { ...r, comments: [text, ...(r.comments || [])] } : r
-        );
+        const ratingToSave = clampStar(selectedAppendRating, 5);
+
+        const updated = getReviews().map((r) => {
+          if (r.id !== currentDetailId) return r;
+          const nextComments = [{ text, rating: ratingToSave }, ...(r.comments || [])];
+          const nextRatings = [...(r.ratings || []), ratingToSave];
+          const avg =
+            nextRatings.reduce((sum, n) => sum + Number(n), 0) / nextRatings.length;
+          return {
+            ...r,
+            comments: nextComments,
+            ratings: nextRatings,
+            rating: Number(avg.toFixed(1))
+          };
+        });
+
         saveReviews(updated);
         renderReviews();
-        openReviewDetail(id);
-        showToast("已新增課程評價");
-      });
-    }
+        renderDetailModalContent(currentDetailId);
+        showToast(`已新增 ${ratingToSave} 星評價`);
+      }
+    });
 
     closeDetailModalBtn.addEventListener("click", () => detailModal.classList.add("hidden"));
     detailModal.addEventListener("click", (e) => {
       if (e.target === detailModal) detailModal.classList.add("hidden");
-    });
-
-    // 撰寫評論 Modal
-    const writeModal = document.getElementById("writeModal");
-    const closeWriteModalBtn = document.getElementById("closeWriteModalBtn");
-    const cancelWriteBtn = document.getElementById("cancelWriteBtn");
-    const writeReviewForm = document.getElementById("writeReviewForm");
-
-    function openWriteModal() {
-      writeModal.classList.remove("hidden");
-    }
-
-    function closeWriteModal() {
-      writeModal.classList.add("hidden");
-    }
-
-    document.getElementById("writeReviewTopBtn").addEventListener("click", openWriteModal);
-    document.getElementById("openWriteReviewBtn").addEventListener("click", openWriteModal);
-    closeWriteModalBtn.addEventListener("click", closeWriteModal);
-    cancelWriteBtn.addEventListener("click", closeWriteModal);
-    writeModal.addEventListener("click", (e) => {
-      if (e.target === writeModal) closeWriteModal();
-    });
-
-    writeReviewForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const courseName = document.getElementById("reviewCourseInput").value.trim();
-      const teacher = document.getElementById("reviewTeacherInput").value.trim();
-      const rating = Number(document.getElementById("reviewRatingSelect").value);
-      const theme = document.getElementById("reviewThemeSelect").value;
-      const comment = document.getElementById("reviewCommentInput").value.trim();
-
-      const current = getReviews();
-      const newReview = {
-        id: `rev_${Date.now()}`,
-        courseName,
-        teacher,
-        rating,
-        theme,
-        comments: comment ? [comment] : []
-      };
-
-      saveReviews([newReview, ...current]);
-      renderReviews();
-      writeReviewForm.reset();
-      closeWriteModal();
-      showToast(`已發布「${courseName}」評論`);
     });
 
     // 篩選與排序監聽
@@ -549,5 +645,6 @@
 
     window.addEventListener("DOMContentLoaded", renderReviews);
   </script>
+  <script src="portal-user-profile.js"></script>
 </body>
 </html>

@@ -6,6 +6,13 @@
     <title>所有個人帳號管理-系統</title>
     <link rel="stylesheet" href="css/所有個人帳號管理.css">
     <link rel="stylesheet" href="css/portal-theme.css">
+    <style>
+        .sync-badge.is-online { background: #e6f4ea; color: #1e6b34; }
+        .sync-badge.is-offline { background: #fdecea; color: #a12622; }
+        .dept-cell { color: #1d4ed8; font-weight: 600; white-space: nowrap; }
+    </style>
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
 </head>
 <body>
     <div class="bg-overlay"></div>
@@ -63,9 +70,8 @@
         <section class="account-card">
             <div class="card-toolbar">
                 <div class="json-status-group">
-                    <span id="jsonSyncStatus" class="sync-badge">帳密.json 同步狀態：瀏覽器快取</span>
-                    <button type="button" id="linkJsonFileBtn" class="btn-sync-file">連結 帳密.json 寫入</button>
-                    <button type="button" id="downloadJsonBtn" class="btn-download-json">下載 帳密.json</button>
+                    <span id="jsonSyncStatus" class="sync-badge">帳號資料：連線中</span>
+                    <button type="button" id="downloadJsonBtn" class="btn-download-json">下載帳號清單</button>
                 </div>
             </div>
 
@@ -76,6 +82,7 @@
                             <th>編號</th>
                             <th>姓名</th>
                             <th>學號</th>
+                            <th>系所</th>
                             <th>email</th>
                             <th>密碼</th>
                             <th>操作</th>
@@ -92,23 +99,9 @@
     </main>
 
     <script>
-        const STORAGE_KEY = 'ntunhs_accounts_json_data_v3';
-        const DEFAULT_ACCOUNTS = [
-            {
-                "編號": "1",
-                "username": "admin",
-                "password": "",
-                "email": "admin@ntunhs.edu.tw",
-                "name": "系統管理員",
-                "department": "電算中心／系統管理",
-                "role": "admin"
-            }
-        ];
-
         let accountsData = [];
         let editingIndex = null;
         let isAddingNew = false;
-        let jsonFileHandle = null;
 
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const sidebar = document.getElementById('sidebar');
@@ -119,7 +112,6 @@
 
         const accountTableBody = document.getElementById('accountTableBody');
         const addAccountBtn = document.getElementById('addAccountBtn');
-        const linkJsonFileBtn = document.getElementById('linkJsonFileBtn');
         const downloadJsonBtn = document.getElementById('downloadJsonBtn');
         const jsonSyncStatus = document.getElementById('jsonSyncStatus');
 
@@ -132,6 +124,7 @@
         sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
 
         logoutBtn.addEventListener('click', () => {
+            fetch('/api/logout', { method: 'POST', keepalive: true }).catch(() => {});
             sessionStorage.removeItem('ntunhs_active_user');
             window.location.href = '首頁.html';
         });
@@ -141,14 +134,12 @@
             const values = [
                 item["姓名"], item["name"],
                 item["學號"],
-                item["email"], item["Email"],
-                item["密碼"], item["password"]
+                item["email"], item["Email"]
             ];
             return values.every(v => String(v ?? '').trim() === '');
         }
 
         function normalizeAccountRecord(item, idx) {
-            const rawPassword = String(item["password"] ?? item["密碼"] ?? '').trim();
             const studentNo = String(item["username"] ?? item["學號"] ?? '').trim();
             const nameVal = String(item["姓名"] ?? item["name"] ?? '').trim();
             const emailVal = String(item["email"] ?? item["Email"] ?? '').trim();
@@ -161,127 +152,67 @@
                 "姓名": nameVal,
                 "學號": studentNo,
                 "email": emailVal,
-                "密碼": rawPassword,
-                "password": rawPassword,
-                "name": nameVal
+                "name": nameVal,
+                // 改學號時，伺服器靠這個欄位找到原本的帳號
+                "originalUsername": studentNo
             };
         }
 
-        async function loadAccountsFromJson() {
+        async function loadAccounts() {
             try {
                 const res = await fetch('/api/accounts', { cache: 'no-store' });
-                if (res.ok) {
-                    const payload = await res.json();
-                    const list = Array.isArray(payload) ? payload : (Array.isArray(payload?.accounts) ? payload.accounts : []);
-                    const validList = list.filter(item => !isEmptyRecord(item));
-                    if (validList.length > 0) {
-                        accountsData = validList.map((item, idx) => normalizeAccountRecord(item, idx));
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(accountsData, null, 2));
-                        renderTable();
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.warn('無法從伺服器載入帳密資料，改用瀏覽器快取:', e);
+                const payload = await res.json();
+                if (!res.ok || !payload.ok) throw new Error(payload.message || '讀取失敗');
+                applyServerAccounts(payload.accounts);
+                setSyncStatus(true, '帳號資料：已連線，修改會自動儲存');
+            } catch (err) {
+                console.error('讀取帳號資料失敗:', err);
+                setSyncStatus(false, `帳號資料：${err.message || '伺服器未連線'}`);
             }
-
-            const cached = localStorage.getItem(STORAGE_KEY);
-            if (cached) {
-                try {
-                    const parsed = JSON.parse(cached);
-                    const list = Array.isArray(parsed) ? parsed : parsed.users;
-                    if (Array.isArray(list) && list.length > 0) {
-                        const validList = list.filter(item => !isEmptyRecord(item));
-                        accountsData = validList.map((item, idx) => normalizeAccountRecord(item, idx));
-                        renderTable();
-                        return;
-                    }
-                } catch (e) {
-                    console.error('快取解析失敗:', e);
-                }
-            }
-
-            accountsData = DEFAULT_ACCOUNTS.map((item, idx) => normalizeAccountRecord(item, idx));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(accountsData, null, 2));
             renderTable();
         }
 
-        function exportJsonFile(autoDownload = false) {
-            const formattedJson = JSON.stringify(accountsData, null, 2);
-            if (autoDownload) {
-                const blob = new Blob([formattedJson], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = '帳密.json';
-                a.click();
-                URL.revokeObjectURL(url);
-            }
+        function applyServerAccounts(list) {
+            accountsData = list
+                .filter(item => !isEmptyRecord(item))
+                .map((item, idx) => normalizeAccountRecord(item, idx));
         }
 
-        async function syncAccountsToJson(options = {}) {
-            const { shouldExport = false } = options;
-            const formattedJson = JSON.stringify(accountsData, null, 2);
-            localStorage.setItem(STORAGE_KEY, formattedJson);
+        function setSyncStatus(ok, text) {
+            jsonSyncStatus.textContent = text;
+            jsonSyncStatus.classList.toggle('is-online', ok);
+            jsonSyncStatus.classList.toggle('is-offline', !ok);
+        }
 
+        // 把整份帳號清單送到伺服器儲存；失敗時重新讀取，畫面維持與伺服器一致
+        async function saveAccounts(nextAccounts) {
             try {
                 const res = await fetch('/api/accounts', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ accounts: accountsData })
+                    body: JSON.stringify({ accounts: nextAccounts })
                 });
                 const payload = await res.json();
-                if (!res.ok || !payload.ok) {
-                    throw new Error(payload.message || '伺服器同步失敗');
-                }
-                jsonSyncStatus.textContent = '帳密.json 同步狀態：已同步至伺服器';
+                if (!res.ok || !payload.ok) throw new Error(payload.message || '儲存失敗');
+                applyServerAccounts(payload.accounts);
+                setSyncStatus(true, `帳號資料：已儲存（${new Date().toLocaleTimeString()}）`);
+                return true;
             } catch (err) {
-                console.error('同步至伺服器失敗:', err);
-                jsonSyncStatus.textContent = '帳密.json 同步狀態：伺服器未連線，已存至快取';
-            }
-
-            if (jsonFileHandle) {
-                try {
-                    const writable = await jsonFileHandle.createWritable();
-                    await writable.write(formattedJson);
-                    await writable.close();
-                    jsonSyncStatus.textContent = `帳密.json 同步狀態：已寫入本機 (${jsonFileHandle.name})`;
-                } catch (err) {
-                    console.error('寫入本機 帳密.json 失敗:', err);
-                    jsonSyncStatus.textContent = '帳密.json 同步狀態：寫入失敗，已存至快取';
-                }
-            }
-
-            if (shouldExport) {
-                exportJsonFile(true);
+                alert(`儲存失敗：${err.message || '伺服器未連線'}`);
+                return false;
             }
         }
 
-        linkJsonFileBtn.addEventListener('click', async () => {
-            if (!window.showSaveFilePicker) {
-                alert('目前瀏覽器不支援直接寫入本機檔案，系統已自動存至瀏覽器快取，你也可隨時按「下載 帳密.json」更新檔案。');
-                return;
-            }
-            try {
-                jsonFileHandle = await window.showSaveFilePicker({
-                    suggestedName: '帳密.json',
-                    types: [{
-                        description: 'JSON 檔案',
-                        accept: { 'application/json': ['.json'] }
-                    }]
-                });
-                await syncAccountsToJson({ shouldExport: false });
-                alert(`已連結「${jsonFileHandle.name}」，之後新增、修改或刪除都會同步寫入該檔案！`);
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    console.error(err);
-                    alert('連結檔案失敗，請重試。');
-                }
-            }
-        });
-
+        // 下載的清單不含密碼
         downloadJsonBtn.addEventListener('click', () => {
-            exportJsonFile(true);
+            const list = accountsData.map(({ originalUsername, avatar, ...item }) => item);
+            const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '帳號清單.json';
+            a.click();
+            URL.revokeObjectURL(url);
         });
 
         function getNextSerialNumber() {
@@ -303,8 +234,9 @@
                         <td><input type="text" class="inline-input input-id" id="editIdInput" value="${escapeAttr(row['編號'])}"></td>
                         <td><input type="text" class="inline-input" id="editNameInput" value="${escapeAttr(row['姓名'])}"></td>
                         <td><input type="text" class="inline-input" id="editStudentIdInput" value="${escapeAttr(row['學號'])}"></td>
+                        <td class="dept-cell" id="editDeptCell">${escapeHtml(deptOfAccount(row))}</td>
                         <td><input type="email" class="inline-input" id="editEmailInput" value="${escapeAttr(row['email'])}"></td>
-                        <td><input type="text" class="inline-input" id="editPasswordInput" value="${escapeAttr(row['密碼'])}"></td>
+                        <td><input type="text" class="inline-input" id="editPasswordInput" placeholder="留空則不變更" autocomplete="off"></td>
                         <td class="action-cell">
                             <button type="button" class="btn-save" data-index="${index}">儲存</button>
                             <button type="button" class="btn-cancel" data-index="${index}">取消</button>
@@ -315,8 +247,9 @@
                         <td>${escapeHtml(row['編號'])}</td>
                         <td>${escapeHtml(row['姓名'])}</td>
                         <td>${escapeHtml(row['學號'])}</td>
+                        <td class="dept-cell">${escapeHtml(deptOfAccount(row))}</td>
                         <td>${escapeHtml(row['email'])}</td>
-                        <td>${escapeHtml(row['密碼'])}</td>
+                        <td>${row.resetRequestedAt ? '⚠️ 申請重設' : '••••••••'}</td>
                         <td class="action-cell">
                             <button type="button" class="btn-edit" data-index="${index}">修改</button>
                             <button type="button" class="btn-delete" data-index="${index}">刪除</button>
@@ -334,6 +267,7 @@
                     <td><input type="text" class="inline-input input-id" id="newIdInput" value="${escapeAttr(getNextSerialNumber())}"></td>
                     <td><input type="text" class="inline-input" id="newNameInput" placeholder="輸入姓名"></td>
                     <td><input type="text" class="inline-input" id="newStudentIdInput" placeholder="輸入學號"></td>
+                    <td class="dept-cell" id="newDeptCell">輸入學號後自動判斷</td>
                     <td><input type="email" class="inline-input" id="newEmailInput" placeholder="輸入 email"></td>
                     <td><input type="text" class="inline-input" id="newPasswordInput" placeholder="輸入密碼"></td>
                     <td class="action-cell">
@@ -347,7 +281,37 @@
             bindRowEvents();
         }
 
+        // 系所依學號第 3、4 碼自動判斷（對照表在 departments.js）；管理員等非學號帳號顯示原本填的系所
+        function deptFromStudentId(studentId) {
+            return window.NtunhsDept ? NtunhsDept.fromStudentId(studentId) : '';
+        }
+
+        function deptOfAccount(row) {
+            const id = String(row['學號'] ?? row.username ?? '').trim();
+            return deptFromStudentId(id) || String(row.department || row['系所'] || '').trim() || '（查無對應系所）';
+        }
+
+        function withDept(record) {
+            const dept = deptFromStudentId(record['學號'] || record.username);
+            return dept ? { ...record, department: dept, '系所': dept } : record;
+        }
+
+        function bindLiveDept(inputId, cellId) {
+            const input = document.getElementById(inputId);
+            const cell = document.getElementById(cellId);
+            if (!input || !cell) return;
+            const update = () => {
+                const value = input.value.trim();
+                cell.textContent = value ? (deptFromStudentId(value) || '（查無對應系所）') : '輸入學號後自動判斷';
+            };
+            input.addEventListener('input', update);
+            update();
+        }
+
         function bindRowEvents() {
+            bindLiveDept('editStudentIdInput', 'editDeptCell');
+            bindLiveDept('newStudentIdInput', 'newDeptCell');
+
             document.querySelectorAll('.btn-edit').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     isAddingNew = false;
@@ -361,15 +325,13 @@
                     const idx = Number(e.target.dataset.index);
                     const targetRow = accountsData[idx];
                     const label = targetRow?.['姓名'] || targetRow?.['編號'] || `第 ${idx + 1} 筆`;
-                    if (!confirm(`確定要刪除「${label}」的資料並匯出更新後的 帳密.json 嗎？`)) {
+                    if (!confirm(`確定要刪除「${label}」的帳號嗎？`)) {
                         return;
                     }
-                    accountsData.splice(idx, 1);
-                    if (editingIndex === idx) {
+                    if (await saveAccounts(accountsData.filter((_, i) => i !== idx))) {
                         editingIndex = null;
+                        renderTable();
                     }
-                    await syncAccountsToJson({ shouldExport: true });
-                    renderTable();
                 });
             });
 
@@ -383,8 +345,8 @@
                     const newEmail = document.getElementById('editEmailInput').value.trim();
                     const newPassword = document.getElementById('editPasswordInput').value.trim();
 
-                    if (!newName || !newStudentId || !newPassword) {
-                        alert('姓名、學號與密碼為必填欄位');
+                    if (!newName || !newStudentId) {
+                        alert('姓名與學號為必填欄位');
                         return;
                     }
                     if (accountsData.some((row, rowIndex) =>
@@ -394,7 +356,7 @@
                         return;
                     }
 
-                    accountsData[idx] = {
+                    const updated = withDept({
                         ...original,
                         "username": newStudentId,
                         "編號": newId,
@@ -402,13 +364,13 @@
                         "name": newName,
                         "學號": newStudentId,
                         "email": newEmail,
-                        "密碼": newPassword,
-                        "password": newPassword
-                    };
+                        ...(newPassword ? { "password": newPassword } : {})
+                    });
 
-                    editingIndex = null;
-                    await syncAccountsToJson({ shouldExport: false });
-                    renderTable();
+                    if (await saveAccounts(accountsData.map((row, i) => (i === idx ? updated : row)))) {
+                        editingIndex = null;
+                        renderTable();
+                    }
                 });
             });
 
@@ -443,19 +405,18 @@
 
                     const newRecord = {
                         "編號": newId,
-                        "username": newStudentId || newId,
-                        "password": newPassword || newStudentId,
+                        "username": newStudentId,
+                        "password": newPassword,
                         "email": newEmail,
                         "name": newName,
                         "姓名": newName,
-                        "學號": newStudentId,
-                        "密碼": newPassword
+                        "學號": newStudentId
                     };
 
-                    accountsData.push(newRecord);
-                    isAddingNew = false;
-                    await syncAccountsToJson({ shouldExport: false });
-                    renderTable();
+                    if (await saveAccounts([...accountsData, withDept(newRecord)])) {
+                        isAddingNew = false;
+                        renderTable();
+                    }
                 });
             }
 
@@ -497,7 +458,7 @@
                         : sessionUser.name;
                 }
             } catch (e) {}
-            loadAccountsFromJson();
+            loadAccounts();
         });
     </script>
     <script src="portal-user-profile.js"></script>

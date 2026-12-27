@@ -9,16 +9,18 @@
   <style>
     /* 查詢結果彈窗：淡入與淡出特效 */
   </style>
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
 </head>
 <body>
-  <!-- 左側漢堡選單按鈕（圖一） -->
+  <!-- 左側漢堡選單按鈕 -->
   <button type="button" class="hamburger-btn" id="openMenuBtn" aria-label="開啟功能選單">
     <span></span>
     <span></span>
     <span></span>
   </button>
 
-  <!-- 左側滑出式漢堡選單（圖三，已移除「課程管理」、「所有個人帳號管理」與「變更密碼」） -->
+  <!-- 左側滑出式漢堡選單 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="side-drawer" id="sideDrawer" aria-hidden="true" inert>
     <button type="button" class="drawer-close-btn" id="closeMenuBtn" aria-label="關閉選單">
@@ -49,11 +51,10 @@
         <span class="drawer-icon">📁</span>
         <span>預選課程</span>
       </button>
-      
     </nav>
   </aside>
 
-  <!-- 左下角快捷按鈕區（圖一） -->
+  <!-- 左下角快捷按鈕區 -->
   <div class="bottom-left-tools">
     <button type="button" class="tool-icon-btn" title="篩選/設定" id="quickFilterBtn">🎛️</button>
     <button type="button" class="tool-icon-btn" title="登出返回首頁" id="logoutBtn">🚪</button>
@@ -61,7 +62,7 @@
 
   <!-- 主要版面容器 -->
   <main class="page-layout">
-    <!-- 中央課程查詢條件卡片（圖一） -->
+    <!-- 中央課程查詢條件卡片 -->
     <section class="query-card" aria-labelledby="queryTitle">
       <header class="query-header">
         <h1 id="queryTitle">課程查詢條件</h1>
@@ -85,7 +86,6 @@
                 學期多選
               </button>
             </div>
-            <!-- 學期多選展開面板 -->
             <div class="multi-semester-panel hidden" id="multiSemesterPanel">
               <label><input type="checkbox" name="multiSemester" value="1151" checked /> 1151</label>
               <label><input type="checkbox" name="multiSemester" value="1152" /> 1152</label>
@@ -111,30 +111,7 @@
           </div>
         </div>
 
-        <!-- 第二列：部別 & 學程 -->
-        <div class="form-grid-top">
-          <div class="field-group">
-            <span class="field-label">部別：</span>
-            <div class="checkbox-wrap">
-              <label><input type="checkbox" name="division" value="日間部" /> 日間部</label>
-              <label><input type="checkbox" name="division" value="進修部日間班" /> 進修部日間班</label>
-              <label><input type="checkbox" name="division" value="進修部夜間班" /> 進修部夜間班</label>
-              <label><input type="checkbox" name="division" value="專班" /> 專班</label>
-              <label><input type="checkbox" name="division" value="國際生" /> 國際生</label>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="programSelect">學程：</label>
-            <select id="programSelect" class="form-select">
-              <option value="">選擇學業學程</option>
-              <option value="醫療資訊學程" selected>醫療資訊學程</option>
-              <option value="人工智慧應用學程">人工智慧應用學程</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 第三列：學制 & 年級 -->
+        <!-- 第二列：學制 & (學程 + 年級) -->
         <div class="form-grid-top">
           <div class="field-group">
             <span class="field-label">學制：</span>
@@ -151,21 +128,30 @@
             </div>
           </div>
 
-          <div class="field-group">
-            <span class="field-label">年級：</span>
-            <div class="checkbox-wrap">
-              <label><input type="checkbox" name="grade" value="1年級" /> 1年級</label>
-              <label><input type="checkbox" name="grade" value="2年級" /> 2年級</label>
-              <label><input type="checkbox" name="grade" value="3年級" /> 3年級</label>
-              <label><input type="checkbox" name="grade" value="4年級" /> 4年級</label>
-              <label><input type="checkbox" name="grade" value="5年級" /> 5年級</label>
-              <label><input type="checkbox" name="grade" value="6年級" /> 6年級</label>
-              <label><input type="checkbox" name="grade" value="7年級" /> 7年級</label>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="field-group">
+              <label class="field-label" for="programSelect">學程：</label>
+              <select id="programSelect" class="form-select">
+                <option value="">選擇學業學程</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">年級：</span>
+              <div class="checkbox-wrap">
+                <label><input type="checkbox" name="grade" value="1年級" /> 1年級</label>
+                <label><input type="checkbox" name="grade" value="2年級" /> 2年級</label>
+                <label><input type="checkbox" name="grade" value="3年級" /> 3年級</label>
+                <label><input type="checkbox" name="grade" value="4年級" /> 4年級</label>
+                <label><input type="checkbox" name="grade" value="5年級" /> 5年級</label>
+                <label><input type="checkbox" name="grade" value="6年級" /> 6年級</label>
+                <label><input type="checkbox" name="grade" value="7年級" /> 7年級</label>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 第四列：課別 & 星期 -->
+        <!-- 第三列：課別 & 星期 -->
         <div class="form-grid-top">
           <div class="field-group">
             <span class="field-label">課別：</span>
@@ -191,7 +177,7 @@
           </div>
         </div>
 
-        <!-- 第五列：節次（全寬） -->
+        <!-- 第四列：節次 -->
         <div class="field-group full-row">
           <span class="field-label">節次：</span>
           <div class="checkbox-wrap period-list">
@@ -212,7 +198,7 @@
           </div>
         </div>
 
-        <!-- 第六列：課程內容分類（全寬） -->
+        <!-- 第五列：課程內容分類 -->
         <div class="field-group full-row">
           <span class="field-label">課程內容分類：</span>
           <div class="checkbox-wrap">
@@ -228,7 +214,7 @@
           </div>
         </div>
 
-        <!-- 第七列：教師 & 課程 -->
+        <!-- 第六列：教師 & 課程 -->
         <div class="form-grid-top">
           <div class="field-group">
             <span class="field-label">教師：</span>
@@ -251,7 +237,7 @@
           </div>
         </div>
 
-        <!-- 第八列：班級 & 教室 -->
+        <!-- 第七列：班級 & 教室 -->
         <div class="form-grid-top">
           <div class="field-group">
             <span class="field-label">班級：</span>
@@ -271,7 +257,7 @@
           </div>
         </div>
 
-        <!-- 第九列：人數 & 是否排除衝堂 -->
+        <!-- 第八列：人數 & 是否排除衝堂 -->
         <div class="form-grid-top">
           <div class="field-group">
             <label class="field-label" for="capacityOperator">人數：</label>
@@ -302,7 +288,7 @@
       </form>
     </section>
 
-    <!-- 右側使用者資訊側欄（圖一） -->
+    <!-- 右側使用者資訊側欄 -->
     <aside class="user-sidebar portal-user-widget">
       <div class="top-utility-icons portal-user-actions">
         <button type="button" class="icon-circle-btn" id="notifyBtn" title="系統通知">🔔</button>
@@ -328,7 +314,7 @@
     </aside>
   </main>
 
-  <!-- 點選「查詢」跳出的課程資料視窗（圖四） -->
+  <!-- 點選「查詢」跳出的課程資料視窗 -->
   <div class="result-modal-backdrop hidden" id="resultModalBackdrop">
     <div class="result-modal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
       <div class="result-modal-top">
@@ -367,11 +353,57 @@
     const SAVED_COURSES_KEY = "ntunhs_saved_courses";
     const SAVED_COURSE_ITEMS_KEY = "ntunhs_saved_course_items";
     const SHARED_COURSES_KEY = "ntunhs_courses_shared";
+    const ADMIN_COURSES_KEY = "ntunhs_admin_courses_v7";
     const PRESELECT_COURSES_KEY = "ntunhs_preselect_courses";
     const PROGRAM_JSON_URL = "學程.json";
     const SAVED_PAGE_URL = "已收藏課程.html";
     const PRESELECT_PAGE_URL = "預選課程.html";
     const CREDIT_PAGE_URL = "學分查詢.html";
+
+    // 系所別名正規化：把幼保系 / 幼兒保育系 / 嬰幼兒保育系 / 嬰幼兒保護系統一對應
+    const DEPT_ALIAS_MAP = {
+      "幼保系": "幼保系",
+      "幼兒保育系": "幼保系",
+      "嬰幼兒保育系": "幼保系",
+      "嬰幼兒保護系": "幼保系",
+      "資管系": "資訊管理系",
+      "資訊管理學系": "資訊管理系",
+      "資訊管理系": "資訊管理系",
+      "健管系": "健康事業管理系",
+      "健康事業管理學系": "健康事業管理系",
+      "健康事業管理系": "健康事業管理系"
+    };
+
+    const DEPT_EQUIVALENTS = {
+      "幼保系": ["幼保系", "幼兒保育系", "嬰幼兒保育系", "嬰幼兒保護系"],
+      "資訊管理系": ["資訊管理系", "資訊管理學系", "資管系"],
+      "健康事業管理系": ["健康事業管理系", "健康事業管理學系", "健管系"]
+    };
+
+    function normalizeDeptName(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (DEPT_ALIAS_MAP[s]) return DEPT_ALIAS_MAP[s];
+      if (window.NtunhsDept && typeof window.NtunhsDept.normalize === "function") {
+        const n = window.NtunhsDept.normalize(s);
+        if (DEPT_ALIAS_MAP[n]) return DEPT_ALIAS_MAP[n];
+        return n;
+      }
+      return s;
+    }
+
+    function deptMatchesFilter(courseDept, filterDept) {
+      if (!filterDept || filterDept === "全部" || filterDept === "全部系所" || filterDept === "不限") {
+        return true;
+      }
+      const cNorm = normalizeDeptName(courseDept);
+      const fNorm = normalizeDeptName(filterDept);
+      if (!cNorm) return false;
+      if (cNorm === fNorm) return true;
+
+      const eqList = DEPT_EQUIVALENTS[fNorm] || [fNorm];
+      return eqList.some((alias) => cNorm === alias || cNorm.includes(alias) || alias.includes(cNorm));
+    }
 
     const FALLBACK_PROGRAM_DATA = {
       departments: {
@@ -389,40 +421,27 @@
               courses: [
                 "統計學", "研究概論", "R語言統計", "經濟學", "健康照護資料分析與決策",
                 "統計套裝軟體", "資料倉儲", "健康照護資料處理", "人工智慧", "LINUX系統實務",
-                "LINUX 系統實務", "統計應用與資料分析", "品質分析統計應用", "SAS基礎資料處理",
-                "SAS 基礎資料處理", "SAS應用資料處理", "SAS 應用資料處理", "商業智慧",
-                "巨量資料分析工具與應用", "雲端運算研討", "健康照護物聯網導論", "Python程式設計",
-                "Python 程式設計", "產業經營績效之大數據分析", "機器學習程式設計"
+                "統計應用與資料分析", "商業智慧", "巨量資料分析工具與應用", "Python程式設計",
+                "機器學習程式設計"
               ]
             }
           }
         },
         "健康事業管理系": {
           programs: {
-            "健康保險": {
+            "健康保險": { courses: ["疾病分類規則", "傳染病學", "病歷管理", "健康保險", "衛生統計", "疾病分類實務"] },
+            "人工智慧與營運決策": { courses: ["健康照護行銷管理學", "統計應用與資料分析", "營運智慧概論", "統計套裝軟體"] },
+            "健康照護品質管理": { courses: ["顧客關係管理", "健康照護品質管理學", "品質分析統計應用"] },
+            "醫藥行銷": { courses: ["解剖生理學", "藥理學", "醫藥行銷學", "藥事法規與醫藥倫理"] },
+            "醫療資訊管理": { courses: ["資料庫系統", "程式設計", "系統分析與決策", "醫療資訊概論"] }
+          }
+        },
+        "幼保系": {
+          programs: {
+            "嬰幼兒保育與教保學程": {
               courses: [
-                "疾病分類規則", "傳染病學", "病歷管理", "健康保險", "衛生統計", "疾病分類實務"
-              ]
-            },
-            "人工智慧與營運決策": {
-              courses: [
-                "健康照護行銷管理學", "統計應用與資料分析", "營運智慧概論", "統計套裝軟體", "健康照護分析與決策"
-              ]
-            },
-            "健康照護品質管理": {
-              courses: [
-                "顧客關係管理", "健康照護品質管理學", "品質分析統計應用", "創意品質專題研討", "健康事業管理專題研討"
-              ]
-            },
-            "醫藥行銷": {
-              courses: [
-                "解剖生理學", "藥理學", "醫藥行銷學", "藥事法規與醫藥倫理"
-              ]
-            },
-            "醫療資訊管理": {
-              courses: [
-                "資料庫系統", "程式設計", "系統分析與決策", "醫療資訊概論", "資訊管理實務專題",
-                "健康照護資料分析與決策", "國際醫療資訊標準:FHIR", "國際醫療資訊標準：FHIR", "國際醫療資訊標準"
+                "嬰幼兒發展", "教保概論", "兒童福利", "幼兒園教保活動課程設計",
+                "嬰幼兒照護實務", "親職教育", "兒童文學", "幼兒遊戲與玩具"
               ]
             }
           }
@@ -440,8 +459,9 @@
       const nextCourseMap = {};
 
       Object.entries(deptMap).forEach(([deptName, deptInfo]) => {
+        const normDept = normalizeDeptName(deptName);
         const progEntries = deptInfo && deptInfo.programs ? Object.entries(deptInfo.programs) : [];
-        nextByDept[deptName] = progEntries.map(([progName]) => progName);
+        nextByDept[normDept] = progEntries.map(([progName]) => progName);
         progEntries.forEach(([progName, progInfo]) => {
           const courseList = Array.isArray(progInfo)
             ? progInfo
@@ -482,7 +502,6 @@
     function parsePeriodsFromText(text, targetSet) {
       const clean = String(text || "").replace(/節/g, "").trim();
       if (!clean) return;
-
       const rangeMatches = [...clean.matchAll(/(\d{1,2})\s*[-~～至]\s*(\d{1,2})/g)];
       if (rangeMatches.length > 0) {
         rangeMatches.forEach((m) => {
@@ -494,13 +513,9 @@
         });
         return;
       }
-
-      const parts = clean.split(/[\s,、/]+/).filter(Boolean);
-      parts.forEach((part) => {
+      clean.split(/[\s,、/]+/).filter(Boolean).forEach((part) => {
         const num = Number(part);
-        if (Number.isInteger(num) && num >= 1 && num <= 14) {
-          targetSet.add(num);
-        }
+        if (Number.isInteger(num) && num >= 1 && num <= 14) targetSet.add(num);
       });
     }
 
@@ -525,44 +540,21 @@
         }
       }
 
-      if (periods.size === 0 && periodField) {
-        parsePeriodsFromText(periodField, periods);
-      }
+      if (periods.size === 0 && periodField) parsePeriodsFromText(periodField, periods);
 
       if (!dayKey || periods.size === 0) {
         const chineseDayMatch = locTime.match(/(?:禮拜|星期|週)([一二三四五六日天1-7])\s*(.*)$/);
         if (chineseDayMatch) {
           if (!dayKey) dayKey = toWeekdayKey(chineseDayMatch[1]);
-          if (periods.size === 0 && chineseDayMatch[2]) {
-            parsePeriodsFromText(chineseDayMatch[2], periods);
-          }
-        } else {
-          const tokens = locTime
-            .split(/\s+/)
-            .filter((tok) => tok && !/^[A-Za-z]+\d*/.test(tok));
-
-          if (tokens.length >= 2) {
-            if (!dayKey) dayKey = toWeekdayKey(tokens[0]);
-            if (periods.size === 0) {
-              parsePeriodsFromText(tokens.slice(1).join(" "), periods);
-            }
-          } else if (tokens.length === 1) {
-            if (!dayKey && toWeekdayKey(tokens[0])) {
-              dayKey = toWeekdayKey(tokens[0]);
-            } else if (periods.size === 0) {
-              parsePeriodsFromText(tokens[0], periods);
-            }
-          }
+          if (periods.size === 0 && chineseDayMatch[2]) parsePeriodsFromText(chineseDayMatch[2], periods);
         }
       }
-
       return { dayKey, periods };
     }
 
     function getPreselectedCourses() {
       try {
-        const raw = localStorage.getItem(PRESELECT_COURSES_KEY);
-        const list = raw ? JSON.parse(raw) : [];
+        const list = JSON.parse(localStorage.getItem(PRESELECT_COURSES_KEY) || "[]");
         return Array.isArray(list) ? list : [];
       } catch {
         return [];
@@ -571,19 +563,13 @@
 
     function hasConflictWithPreselect(candidateCourse, preselectList) {
       if (!Array.isArray(preselectList) || preselectList.length === 0) return false;
-
       const candSlot = extractCourseTimeSlots(candidateCourse);
       if (!candSlot.dayKey || candSlot.periods.size === 0) return false;
-
       return preselectList.some((preCourse) => {
         const preSlot = extractCourseTimeSlots(preCourse);
-        if (!preSlot.dayKey || preSlot.periods.size === 0) return false;
-        if (preSlot.dayKey !== candSlot.dayKey) return false;
-
+        if (!preSlot.dayKey || preSlot.periods.size === 0 || preSlot.dayKey !== candSlot.dayKey) return false;
         for (const p of candSlot.periods) {
-          if (preSlot.periods.has(p)) {
-            return true;
-          }
+          if (preSlot.periods.has(p)) return true;
         }
         return false;
       });
@@ -592,50 +578,33 @@
     function courseMatchesWeekday(course, selectedWeekday) {
       const dayKey = toWeekdayKey(selectedWeekday);
       if (!dayKey) return false;
-
       const slot = extractCourseTimeSlots(course);
       if (slot.dayKey === dayKey) return true;
-
       const rawDay = String(course.weekday || "").trim();
       const locTime = String(course.locationTime || "").trim();
-
-      if (rawDay) {
-        const parts = rawDay.split(/[\s,、/]+/).filter(Boolean);
-        if (parts.some((p) => toWeekdayKey(p) === dayKey)) return true;
-      }
-
-      const tokens = locTime.split(/\s+/).filter(Boolean);
-      if (tokens.length >= 2 && toWeekdayKey(tokens[1]) === dayKey) {
-        return true;
-      }
-
-      const variants = WEEKDAY_VARIANTS[dayKey] || [];
-      return variants.some((v) => {
-        if (/^[1-7]$/.test(v)) {
-          return new RegExp(`(?:^|\\s|週|禮拜|星期)${v}(?=\\s|$|[,、])`).test(locTime);
-        }
-        return locTime.includes(v);
-      });
+      if (rawDay && rawDay.split(/[\s,、/]+/).some((p) => toWeekdayKey(p) === dayKey)) return true;
+      return (WEEKDAY_VARIANTS[dayKey] || []).some((v) => locTime.includes(v));
     }
 
     function normalizeMatchText(str) {
-      return String(str || "")
-        .replace(/\s+/g, "")
-        .replace(/[／/]/g, "/")
-        .replace(/[:：]/g, ":")
-        .toLowerCase();
+      return String(str || "").replace(/\s+/g, "").replace(/[／/]/g, "/").replace(/[:：]/g, ":").toLowerCase();
     }
 
-    function isCourseInProgram(course, targetProgram) {
+    // 只有當「學程對照表」真的有設定該學程課程時才嚴格比對，避免幼保系因缺學程清單而查不到課
+    function isCourseInProgram(course, targetProgram, targetDept) {
       if (!targetProgram) return true;
       const cleanTargetProg = normalizeMatchText(targetProgram);
       const courseProg = normalizeMatchText(course.program);
       const courseName = normalizeMatchText(course.courseName || course.name);
 
-      if (courseProg && courseProg.includes(cleanTargetProg)) {
-        return true;
+      if (courseProg && courseProg.includes(cleanTargetProg)) return true;
+
+      const allowedCourses = PROGRAM_COURSE_MAP[targetProgram];
+      if (!Array.isArray(allowedCourses) || allowedCourses.length === 0) {
+        const normDept = normalizeDeptName(targetDept);
+        return deptMatchesFilter(course.department, normDept);
       }
-      const allowedCourses = PROGRAM_COURSE_MAP[targetProgram] || [];
+
       return allowedCourses.some((item) => {
         const cleanItem = normalizeMatchText(item);
         return cleanItem && (courseName === cleanItem || courseName.includes(cleanItem));
@@ -645,56 +614,64 @@
     function buildUniqueCourseKey(course) {
       return [
         String(course.semester || "").trim(),
-        String(course.department || "").trim(),
+        normalizeDeptName(course.department || ""),
         String(course.displayNo || course.id || "").trim(),
         String(course.courseName || course.name || "").trim(),
         String(course.locationTime || "").trim()
       ].join("::");
     }
 
+    function mapRawCourses(courses) {
+      return courses.map((course, index) => {
+        const displayNo = String(course["編號"] || course.code || course.id || index + 1).trim();
+        const semester = String(course.semester || course["學期"] || "").replace(/[^0-9]/g, "");
+        const rawDept = String(course.department || course["系所"] || "").trim();
+        const department = normalizeDeptName(rawDept);
+        const courseName = String(course.courseName || course.name || course["科目名稱"] || "").trim();
+        const locationTime = String(
+          course.locationTime ||
+            course.timeLocation ||
+            [course["地點"], course["星期"], course["節次"]].filter(Boolean).join(" ")
+        ).trim();
+        const rawEnrolled = course.enrolledCount ?? course["上課人數"] ?? course.enrolled ?? "";
+        const rawCapacity = course.capacity ?? course["人數上限"] ?? course["上限人數"] ?? "";
+
+        const mapped = {
+          id: "",
+          displayNo,
+          semester,
+          department,
+          deptShort: department,
+          program: String(course.program || course["學程"] || ""),
+          teacher: String(course.teacher || course["教師姓名"] || course["教師"] || ""),
+          grade: String(course.grade || course["年級"] || ""),
+          category: String(course.category || course.courseType || course["課別"] || ""),
+          courseName,
+          code: String(course.code || course["科目代號"] || ""),
+          name: courseName,
+          weekday: String(course["星期"] || course.weekday || ""),
+          period: String(course["節次"] || course.period || ""),
+          room: String(course["地點"] || course.room || ""),
+          enrolledCount: Number.isFinite(Number(rawEnrolled)) && rawEnrolled !== "" ? Number(rawEnrolled) : null,
+          capacity: Number.isFinite(Number(rawCapacity)) && rawCapacity !== "" ? Number(rawCapacity) : null,
+          locationTime
+        };
+        mapped.id = buildUniqueCourseKey(mapped);
+        return mapped;
+      });
+    }
+
     function loadSharedCourses() {
       try {
-        const savedCourses = localStorage.getItem(SHARED_COURSES_KEY);
-        if (!savedCourses) return [];
-        const courses = JSON.parse(savedCourses);
-        if (!Array.isArray(courses)) return [];
-
-        return courses.map((course, index) => {
-          const displayNo = String(course["編號"] || course.code || course.id || index + 1).trim();
-          const semester = String(course.semester || course["學期"] || "").replace(/[^0-9]/g, "");
-          const department = String(course.department || course["系所"] || "").trim();
-          const courseName = String(course.courseName || course.name || course["科目名稱"] || "").trim();
-          const locationTime = String(
-            course.locationTime ||
-              course.timeLocation ||
-              [course["地點"], course["星期"], course["節次"]].filter(Boolean).join(" ")
-          ).trim();
-          const rawEnrolled = course.enrolledCount ?? course["上課人數"] ?? course.enrolled ?? "";
-          const rawCapacity = course.capacity ?? course["人數上限"] ?? course["上限人數"] ?? "";
-
-          const mapped = {
-            id: `${semester || "ALL"}::${department || "DEPT"}::${displayNo}::${courseName}::${locationTime}`,
-            displayNo,
-            semester,
-            department,
-            deptShort: String(course.deptShort || department || ""),
-            program: String(course.program || course["學程"] || ""),
-            teacher: String(course.teacher || course["教師姓名"] || course["教師"] || ""),
-            grade: String(course.grade || course["年級"] || ""),
-            category: String(course.category || course.courseType || course["課別"] || ""),
-            courseName,
-            code: String(course.code || course["科目代號"] || ""),
-            name: courseName,
-            weekday: String(course["星期"] || course.weekday || ""),
-            period: String(course["節次"] || course.period || ""),
-            room: String(course["地點"] || course.room || ""),
-            enrolledCount: Number.isFinite(Number(rawEnrolled)) && rawEnrolled !== "" ? Number(rawEnrolled) : null,
-            capacity: Number.isFinite(Number(rawCapacity)) && rawCapacity !== "" ? Number(rawCapacity) : null,
-            locationTime
-          };
-          mapped.id = buildUniqueCourseKey(mapped);
-          return mapped;
-        });
+        const sharedRaw = localStorage.getItem(SHARED_COURSES_KEY);
+        const sharedList = sharedRaw ? JSON.parse(sharedRaw) : [];
+        if (Array.isArray(sharedList) && sharedList.length > 0) {
+          return mapRawCourses(sharedList);
+        }
+        // 若共用快取為空，退回讀取後台匯入快取
+        const adminRaw = localStorage.getItem(ADMIN_COURSES_KEY);
+        const adminList = adminRaw ? JSON.parse(adminRaw) : [];
+        return Array.isArray(adminList) ? mapRawCourses(adminList) : [];
       } catch (error) {
         console.error("讀取共用課程資料失敗:", error);
         return [];
@@ -707,7 +684,7 @@
       try {
         const items = JSON.parse(localStorage.getItem(SAVED_COURSE_ITEMS_KEY) || "[]");
         return Array.isArray(items) ? items : [];
-      } catch (e) {
+      } catch {
         return [];
       }
     }
@@ -718,8 +695,7 @@
     function syncSavedStorage(items) {
       savedCourseItems = items;
       localStorage.setItem(SAVED_COURSE_ITEMS_KEY, JSON.stringify(savedCourseItems));
-      const legacyIds = savedCourseItems.map((c) => String(c.id));
-      localStorage.setItem(SAVED_COURSES_KEY, JSON.stringify(legacyIds));
+      localStorage.setItem(SAVED_COURSES_KEY, JSON.stringify(savedCourseItems.map((c) => String(c.id))));
       savedCountBadge.textContent = savedCourseItems.length;
     }
 
@@ -729,7 +705,7 @@
     }
 
     window.addEventListener("storage", (event) => {
-      if (event.key === SHARED_COURSES_KEY) {
+      if (event.key === SHARED_COURSES_KEY || event.key === ADMIN_COURSES_KEY) {
         COURSE_DATABASE = loadSharedCourses();
         updateSavedBadge();
         showToast("已同步最新的課程資料");
@@ -762,23 +738,13 @@
       const capacityValue = filters.capacityValue !== "" && filters.capacityValue !== undefined
         ? Number(filters.capacityValue)
         : null;
-      const keywords = String(filters.keyword || "")
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean);
+      const keywords = String(filters.keyword || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
 
       return COURSE_DATABASE.filter((course) => {
-        if (targetSems.length > 0 && !targetSems.includes(course.semester)) return false;
-        if (targetDept && targetDept !== "全部" && targetDept !== "不限") {
-          const matchDept =
-            course.department === targetDept ||
-            course.deptShort === targetDept ||
-            course.department.includes(targetDept) ||
-            targetDept.includes(course.department);
-          if (!matchDept) return false;
-        }
-        if (targetProgram && !isCourseInProgram(course, targetProgram)) return false;
+        if (targetSems.length > 0 && course.semester && !targetSems.includes(course.semester)) return false;
+        if (!deptMatchesFilter(course.department, targetDept)) return false;
+        if (targetProgram && !isCourseInProgram(course, targetProgram, targetDept)) return false;
+
         if (grades.length > 0) {
           const gDigits = grades.map((g) => String(g).replace(/[^0-9]/g, "")).filter(Boolean);
           if (gDigits.length > 0 && !gDigits.some((d) => String(course.grade || "").includes(d))) return false;
@@ -789,22 +755,22 @@
           );
           if (!matchCat) return false;
         }
-        if (weekdays.length > 0) {
-          if (!weekdays.some((w) => courseMatchesWeekday(course, w))) return false;
-        }
+        if (weekdays.length > 0 && !weekdays.some((w) => courseMatchesWeekday(course, w))) return false;
+
         if (periods.length > 0) {
           const slot = extractCourseTimeSlots(course);
           const matchPeriod = periods.some((p) => {
             const pNum = Number(String(p).replace(/[^0-9]/g, ""));
-            if (pNum && slot.periods.has(pNum)) return true;
-            return false;
+            return pNum && slot.periods.has(pNum);
           });
           if (!matchPeriod) return false;
         }
+
         if (classroom) {
           const roomHaystack = `${course.room} ${course.locationTime}`.toLowerCase();
           if (!roomHaystack.includes(classroom)) return false;
         }
+
         if (capacityOperator) {
           if (capacityOperator === "available") {
             if (course.enrolledCount !== null && course.capacity !== null && course.enrolledCount >= course.capacity) {
@@ -817,13 +783,13 @@
             if (capacityOperator === "lte" && !(countVal <= capacityValue)) return false;
           }
         }
+
         if (keywords.length > 0) {
           const haystack = `${course.code} ${course.name} ${course.teacher} ${course.department} ${course.program}`.toLowerCase();
           if (!keywords.every((keyword) => haystack.includes(keyword))) return false;
         }
-        if (filters.excludeConflict && hasConflictWithPreselect(course, preselectList)) {
-          return false;
-        }
+
+        if (filters.excludeConflict && hasConflictWithPreselect(course, preselectList)) return false;
         return true;
       });
     }
@@ -837,20 +803,22 @@
 
     function updateProgramOptionsByDepartment(deptValue) {
       const prevSelected = programSelect.value;
+      const normDept = normalizeDeptName(deptValue);
       programSelect.innerHTML = "";
+
       const defaultOpt = document.createElement("option");
       defaultOpt.value = "";
-      defaultOpt.textContent = "選擇學業學程";
+      defaultOpt.textContent = "選擇學業學程（不限）";
       programSelect.appendChild(defaultOpt);
 
-      const progList = PROGRAM_BY_DEPT[deptValue] || [];
+      const progList = PROGRAM_BY_DEPT[normDept] || [];
       progList.forEach((prog, index) => {
         const opt = document.createElement("option");
         opt.value = prog;
         opt.textContent = prog;
         if (prevSelected && prevSelected === prog) {
           opt.selected = true;
-        } else if (!prevSelected && deptValue === "資訊管理系" && index === 0) {
+        } else if (!prevSelected && normDept === "資訊管理系" && index === 0) {
           opt.selected = true;
         }
         programSelect.appendChild(opt);
@@ -876,21 +844,10 @@
 
     if (activeUser) {
       displayUserName.textContent = activeUser.name || activeUser["姓名"] || activeUser.username || activeUser["學號"] || "使用者";
-
-      let normalizedDept = activeUser.department || "資訊管理系";
-      if (activeUser.isHSM || normalizedDept === "健康事業管理系" || normalizedDept === "健管系") {
-        normalizedDept = "健康事業管理系";
-      } else if (normalizedDept === "資訊管理學系" || activeUser.isIM) {
-        normalizedDept = "資訊管理系";
-      }
-
+      const normalizedDept = normalizeDeptName(activeUser.department || "資訊管理系");
       displayUserDept.textContent = normalizedDept;
-      const optionExists = Array.from(departmentSelect.options).some(
-        (opt) => opt.value === normalizedDept
-      );
-      if (optionExists) {
-        departmentSelect.value = normalizedDept;
-      }
+      const optionExists = Array.from(departmentSelect.options).some((opt) => opt.value === normalizedDept);
+      if (optionExists) departmentSelect.value = normalizedDept;
     } else {
       departmentSelect.value = "資訊管理系";
     }
@@ -904,9 +861,7 @@
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2400);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
     }
 
     function goToSavedCoursesPage() {
@@ -923,17 +878,13 @@
       sideDrawer.setAttribute("aria-hidden", "false");
       sideDrawer.classList.add("open");
       drawerBackdrop.classList.add("open");
-      if (closeMenuBtn) {
-        closeMenuBtn.focus();
-      }
+      if (closeMenuBtn) closeMenuBtn.focus();
     }
 
     function closeDrawer() {
       if (sideDrawer.contains(document.activeElement)) {
         document.activeElement.blur();
-        if (openMenuBtn) {
-          openMenuBtn.focus();
-        }
+        if (openMenuBtn) openMenuBtn.focus();
       }
       sideDrawer.classList.remove("open");
       drawerBackdrop.classList.remove("open");
@@ -950,40 +901,14 @@
         const target = btn.dataset.target;
         const action = btn.dataset.action;
         closeDrawer();
-
-        if (target) {
-          window.location.href = target;
-          return;
-        }
-
-        if (action === "已收藏課程") {
-          goToSavedCoursesPage();
-          return;
-        }
-
-        if (action === "預選課程") {
-          window.location.href = PRESELECT_PAGE_URL;
-          return;
-        }
-
-        if (action === "學分查詢") {
-          window.location.href = CREDIT_PAGE_URL;
-          return;
-        }
-
-        if (action === "學程查詢") {
-          window.location.href = "學程查詢.html";
-          return;
-        }
-
+        if (target) return (window.location.href = target);
+        if (action === "已收藏課程") return goToSavedCoursesPage();
+        if (action === "預選課程") return (window.location.href = PRESELECT_PAGE_URL);
+        if (action === "學分查詢") return (window.location.href = CREDIT_PAGE_URL);
+        if (action === "學程查詢") return (window.location.href = "學程查詢.html");
         document.querySelectorAll(".drawer-item").forEach((el) => el.classList.remove("active"));
         btn.classList.add("active");
-
-        if (action === "查詢") {
-          showToast("目前位於「課程查詢」畫面");
-        } else {
-          showToast(`已切換至「${action}」功能`);
-        }
+        showToast(action === "查詢" ? "目前位於「課程查詢」畫面" : `已切換至「${action}」功能`);
       });
     });
 
@@ -1008,19 +933,22 @@
     function openResultModal() {
       clearTimeout(closeModalTimer);
       resultModalBackdrop.classList.remove("hidden");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          resultModalBackdrop.classList.add("is-open");
-        });
-      });
+      requestAnimationFrame(() => requestAnimationFrame(() => resultModalBackdrop.classList.add("is-open")));
     }
 
     function closeResultModal() {
       resultModalBackdrop.classList.remove("is-open");
       clearTimeout(closeModalTimer);
-      closeModalTimer = setTimeout(() => {
-        resultModalBackdrop.classList.add("hidden");
-      }, 280);
+      closeModalTimer = setTimeout(() => resultModalBackdrop.classList.add("hidden"), 280);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function renderResultTable(courses, customTitle) {
@@ -1029,23 +957,21 @@
       courseTableBody.innerHTML = "";
 
       if (!courses || courses.length === 0) {
-        const emptyRow = document.createElement("tr");
-        emptyRow.innerHTML = `<td colspan="9" class="empty-cell">目前沒有資料</td>`;
-        courseTableBody.appendChild(emptyRow);
+        courseTableBody.innerHTML = `<tr><td colspan="9" class="empty-cell">目前沒有資料（請確認「課程管理」是否已匯入該系所課程或學期是否相符）</td></tr>`;
       } else {
         courses.forEach((course) => {
           const cid = String(course.id);
           const isSaved = savedCourseItems.some((item) => String(item.id) === cid);
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td>${course.displayNo || course.id || ""}</td>
-            <td>${course.semester || ""}</td>
-            <td>${course.department || ""}</td>
-            <td>${course.teacher || ""}</td>
-            <td>${course.grade || ""}</td>
-            <td>${course.category || ""}</td>
-            <td>${course.courseName || ""}</td>
-            <td>${course.locationTime || ""}</td>
+            <td>${escapeHtml(course.displayNo || course.id)}</td>
+            <td>${escapeHtml(course.semester)}</td>
+            <td>${escapeHtml(course.department)}</td>
+            <td>${escapeHtml(course.teacher)}</td>
+            <td>${escapeHtml(course.grade)}</td>
+            <td>${escapeHtml(course.category)}</td>
+            <td>${escapeHtml(course.courseName)}</td>
+            <td>${escapeHtml(course.locationTime)}</td>
             <td>
               <button type="button" class="fav-btn ${isSaved ? "saved" : ""}" data-id="${encodeURIComponent(cid)}">
                 ${isSaved ? "★ 已收藏" : "☆ 收藏"}
@@ -1060,15 +986,10 @@
             const id = decodeURIComponent(String(btn.dataset.id || ""));
             const targetCourse = courses.find((c) => String(c.id) === id);
             if (!targetCourse) return;
-
             const exists = savedCourseItems.some((item) => String(item.id) === id);
-            let nextItems;
-            if (exists) {
-              nextItems = savedCourseItems.filter((item) => String(item.id) !== id);
-            } else {
-              nextItems = [...savedCourseItems, targetCourse];
-            }
-
+            const nextItems = exists
+              ? savedCourseItems.filter((item) => String(item.id) !== id)
+              : [...savedCourseItems, targetCourse];
             syncSavedStorage(nextItems);
             const active = !exists;
             btn.classList.toggle("saved", active);
@@ -1082,9 +1003,7 @@
     }
 
     function getCheckedValues(name) {
-      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(
-        (el) => el.value
-      );
+      return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
     }
 
     courseQueryForm.addEventListener("submit", (e) => {
@@ -1098,9 +1017,7 @@
         document.getElementById("teacherName").value,
         document.getElementById("classCode").value,
         document.getElementById("className").value
-      ]
-        .filter(Boolean)
-        .join(" ");
+      ].filter(Boolean).join(" ");
 
       const filteredCourses = querySharedCourses({
         semester: document.getElementById("semesterSelect").value,
@@ -1126,33 +1043,19 @@
     });
 
     courseQueryForm.addEventListener("reset", () => {
-      setTimeout(() => {
-        updateProgramOptionsByDepartment(departmentSelect.value);
-      }, 0);
+      setTimeout(() => updateProgramOptionsByDepartment(departmentSelect.value), 0);
     });
 
     closeResultModalBtn.addEventListener("click", closeResultModal);
-
     resultModalBackdrop.addEventListener("click", (e) => {
-      if (e.target === resultModalBackdrop) {
-        closeResultModal();
-      }
+      if (e.target === resultModalBackdrop) closeResultModal();
     });
 
     document.getElementById("openSavedCoursesBtn").addEventListener("click", goToSavedCoursesPage);
-
-    document.getElementById("notifyBtn").addEventListener("click", () => {
-      showToast("目前沒有新的選課系統通知");
-    });
-      document.getElementById("settingsBtn").addEventListener("click", () => {
-        window.location.href = "個人帳號管理.html";
-      });
-    document.getElementById("quickFilterBtn").addEventListener("click", () => {
-      showToast("已切換快速檢視模式");
-    });
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      window.location.href = "首頁.html";
-    });
+    document.getElementById("notifyBtn").addEventListener("click", () => showToast("目前沒有新的選課系統通知"));
+    document.getElementById("settingsBtn").addEventListener("click", () => (window.location.href = "個人帳號管理.html"));
+    document.getElementById("quickFilterBtn").addEventListener("click", () => showToast("已切換快速檢視模式"));
+    document.getElementById("logoutBtn").addEventListener("click", () => (window.location.href = "首頁.html"));
   </script>
   <script src="portal-user-profile.js"></script>
 </body>

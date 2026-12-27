@@ -6,6 +6,8 @@
   <title>已收藏課程 - 選課系統</title>
   <link rel="stylesheet" href="css/已收藏課程.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
 </head>
 <body>
   <!-- 左側漢堡選單按鈕 -->
@@ -187,7 +189,9 @@
     if (activeUser) {
       displayUserName.textContent = activeUser.name || activeUser["姓名"] || activeUser.username || activeUser["學號"] || "使用者";
       let dept = activeUser.department || "資訊管理系";
-      if (activeUser.isHSM || dept === "健管系") dept = "健康事業管理系";
+      if (window.NtunhsDept) {
+        dept = NtunhsDept.fromStudentId(activeUser.username) || NtunhsDept.normalize(dept) || dept;
+      } else if (activeUser.isHSM || dept === "健管系") dept = "健康事業管理系";
       else if (dept === "資訊管理學系" || activeUser.isIM) dept = "資訊管理系";
       displayUserDept.textContent = dept;
     }

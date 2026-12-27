@@ -1,0 +1,475 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow-x: hidden;
+    /* 將下方圖片路徑換成你自己的背景圖，例如 url('my-bg.jpg') */
+    background: url('../img/北護.jpg') no-repeat center center / cover fixed;
+    background-color: #dce8f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 半透明背景遮罩 */
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(225, 240, 255, 0.55) 0%,
+        rgba(235, 242, 248, 0.62) 60%,
+        rgba(220, 235, 225, 0.52) 100%
+    );
+    backdrop-filter: blur(1.5px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ================= 左上角漢堡選單 ================= */
+.hamburger-btn {
+    position: fixed;
+    top: 28px;
+    left: 34px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #0b0b0b;
+    border: none;
+    cursor: pointer;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4.5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hamburger-btn:hover {
+    transform: scale(1.06);
+    background-color: #222;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background-color: #ffffff;
+    border-radius: 2px;
+}
+
+/* ================= 左側滑出式側邊欄 ================= */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -270px;
+    width: 260px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12);
+    z-index: 1001;
+    transition: left 0.28s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 20px;
+    border-bottom: 1px solid #e5ebf2;
+    color: #2c3e50;
+}
+
+.close-sidebar {
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    color: #666;
+}
+
+.sidebar-nav {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover {
+    background-color: #eef5fc;
+    color: #1d4ed8;
+}
+
+.nav-item.active {
+    background-color: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    display: none;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+/* ================= 右上角通知、使用者資訊與齒輪 ================= */
+.top-right-header {
+    position: fixed;
+    top: 20px;
+    right: 28px;
+    z-index: 999;
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+}
+
+.bell-btn {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 6px;
+    margin-top: 2px;
+    transition: transform 0.2s ease;
+}
+
+.bell-btn:hover {
+    transform: scale(1.1);
+}
+
+.user-profile-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.user-avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #64748b;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.user-name-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.top-gear-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #9f86c0;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.top-gear-btn:hover,
+.top-gear-btn.active {
+    background-color: #ffffff;
+    transform: rotate(30deg);
+}
+
+/* ================= 左下角快捷按鈕 ================= */
+.bottom-left-actions {
+    position: fixed;
+    bottom: 24px;
+    left: 28px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.circle-btn,
+.avatar-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.9);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: #475569;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.circle-btn:hover {
+    transform: scale(1.08);
+    background-color: #ffffff;
+}
+
+.avatar-circle {
+    cursor: default;
+    color: #64748b;
+}
+
+/* ================= 中央個人帳號資料表單 ================= */
+.main-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 780px;
+    padding: 40px 24px;
+}
+
+.profile-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.section-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    margin-bottom: 28px;
+    padding-left: 24px;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-left: 64px;
+}
+
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+}
+
+.field-label {
+    width: 70px;
+    text-align: right;
+    font-size: 22px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+}
+
+.avatar-upload-group {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.profile-avatar-large {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.profile-avatar-large.editable-avatar {
+    cursor: pointer;
+    outline: 3px dashed #7cc4fa;
+}
+
+.default-user-svg {
+    width: 76%;
+    height: 76%;
+    fill: #cbd5e1;
+    margin-top: 10px;
+}
+
+#avatarImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-change-avatar {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+    background-color: rgba(255, 255, 255, 0.94);
+    color: #1e40af;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-change-avatar:hover {
+    background-color: #eff6ff;
+}
+
+.field-input {
+    width: 340px;
+    max-width: 100%;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-color: rgba(255, 255, 255, 0.88);
+    font-size: 20px;
+    font-weight: 500;
+    color: #1e293b;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+}
+
+.field-input.editable {
+    background-color: #ffffff;
+    border-color: #7cc4fa;
+    box-shadow: 0 0 0 4px rgba(124, 196, 250, 0.28);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    padding-right: 20px;
+}
+
+.btn-edit-primary,
+.btn-save-primary,
+.btn-cancel-secondary {
+    min-width: 112px;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: 10px;
+    border: none;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-edit-primary {
+    background-color: #82c4f8;
+    color: #0f172a;
+    box-shadow: 0 3px 10px rgba(130, 196, 248, 0.45);
+}
+
+.btn-edit-primary:hover {
+    background-color: #6ab7f5;
+    transform: translateY(-1px);
+}
+
+.btn-save-primary {
+    background-color: #4ade80;
+    color: #064e3b;
+    box-shadow: 0 3px 10px rgba(74, 222, 128, 0.4);
+}
+
+.btn-save-primary:hover {
+    background-color: #22c55e;
+    transform: translateY(-1px);
+}
+
+.btn-cancel-secondary {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #475569;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-cancel-secondary:hover {
+    background-color: #f1f5f9;
+}
+
+/* ================= 響應式調整 ================= */
+@media (max-width: 768px) {
+    .section-title {
+        padding-left: 0;
+        text-align: center;
+    }
+
+    .profile-form {
+        padding-left: 0;
+        gap: 22px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .field-label {
+        width: auto;
+        text-align: left;
+        font-size: 18px;
+    }
+
+    .field-input {
+        width: 100%;
+    }
+
+    .form-actions {
+        justify-content: center;
+        padding-right: 0;
+    }
+}

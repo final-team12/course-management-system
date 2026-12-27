@@ -1,0 +1,685 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f3efe6 0%, #e6dfd3 100%);
+    color: #333;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.bg-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(#c5b9a5 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ================= 左側漢堡選單 ================= */
+.hamburger-btn {
+    position: fixed;
+    top: 22px;
+    left: 24px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: #2c2a29;
+    border: none;
+    cursor: pointer;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.hamburger-btn:hover {
+    background-color: #4a4542;
+    transform: scale(1.05);
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 20px;
+    height: 2.5px;
+    background-color: #ffffff;
+    border-radius: 2px;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -280px;
+    width: 270px;
+    height: 100vh;
+    background-color: #ffffff;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 200;
+    transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 22px;
+    background-color: #6b533b;
+    color: #fff;
+}
+
+.sidebar-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.close-sidebar {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 26px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.sidebar-nav {
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    text-decoration: none;
+    color: #3d352e;
+    font-size: 15.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.nav-item:hover {
+    background-color: #f5efe8;
+    color: #6b533b;
+}
+
+.nav-item.active {
+    background-color: #6b533b;
+    color: #ffffff;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 150;
+    display: none;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+/* ================= 左下角快捷功能按鈕（改為直向排列） ================= */
+.bottom-left-actions {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 90;
+}
+
+.circle-btn, .avatar-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 1px solid #d8cfc4;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.circle-btn:hover {
+    background-color: #f4ece1;
+    transform: translateY(-2px);
+}
+
+.avatar-circle {
+    background-color: #6b533b;
+    color: #fff;
+    cursor: default;
+}
+
+/* ================= 右側「上傳課程檔案」懸浮按鈕 ================= */
+.right-floating-actions {
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    z-index: 95;
+}
+
+.upload-trigger-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    background: linear-gradient(135deg, #2b6cb0 0%, #1e4e8c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(30, 78, 140, 0.35);
+    transition: all 0.25s ease;
+}
+
+.upload-trigger-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(30, 78, 140, 0.45);
+    background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+}
+
+/* ================= 中央主要面板（縮小寬度與內距） ================= */
+.main-container {
+    position: relative;
+    z-index: 10;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 64px 20px 72px;
+}
+
+.course-panel {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(60, 45, 30, 0.12);
+    border: 1px solid #dfd6c9;
+    overflow: hidden;
+}
+
+.panel-header {
+    background-color: #6b533b;
+    color: #ffffff;
+    padding: 14px 20px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-badge {
+    font-size: 13px;
+    font-weight: 500;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.filter-table {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: 88px 1fr 88px 1fr;
+    border: 1px solid #e2d9ce;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #fff;
+}
+
+.filter-label {
+    background-color: #f6f1ea;
+    color: #4a3b2c;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+    border-right: 1px solid #e2d9ce;
+}
+
+.filter-cell {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 13px;
+    border-right: 1px solid #e2d9ce;
+}
+
+.filter-cell:last-child {
+    border-right: none;
+}
+
+.filter-cell.full-span {
+    grid-column: 2 / 5;
+}
+
+.checkbox-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkbox-group input[type="checkbox"] {
+    accent-color: #6b533b;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.form-select {
+    padding: 6px 10px;
+    border: 1px solid #cbbba8;
+    border-radius: 5px;
+    font-size: 13px;
+    background-color: #fff;
+    color: #333;
+}
+
+.inline-inputs span {
+    color: #5a4a3a;
+    font-weight: 500;
+}
+
+.input-sm, .input-md {
+    padding: 6px 10px;
+    border: 1px solid #cbbba8;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+.input-sm {
+    width: 84px;
+}
+
+.input-md {
+    width: 140px;
+}
+
+.btn-blue {
+    background-color: #3182ce;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-blue:hover {
+    background-color: #2b6cb0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 10px;
+}
+
+.btn-outline {
+    padding: 8px 24px;
+    border: 1.5px solid #8c735b;
+    background-color: #fff;
+    color: #6b533b;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-outline:hover {
+    background-color: #f6f1ea;
+}
+
+.btn-brown {
+    padding: 8px 28px;
+    border: none;
+    background-color: #6b533b;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-brown:hover:not(:disabled) {
+    background-color: #54402c;
+}
+
+.btn-brown:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ================= 課程資料顯示表格區 ================= */
+.result-section {
+    border-top: 2px solid #e2d9ce;
+    padding: 16px 20px;
+    background-color: #fcfaf7;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.result-header h4 {
+    font-size: 15.5px;
+    color: #4a3b2c;
+}
+
+.result-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm-secondary {
+    padding: 6px 12px;
+    background-color: #edf2f7;
+    color: #2d3748;
+    border: 1px solid #cbd5e0;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-sm-secondary:hover {
+    background-color: #e2e8f0;
+}
+
+.btn-sm-danger {
+    padding: 6px 12px;
+    background-color: #fff5f5;
+    color: #c53030;
+    border: 1px solid #feb2b2;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-sm-danger:hover {
+    background-color: #fed7d7;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    max-height: 420px;
+    border: 1px solid #dfd6c9;
+    border-radius: 8px;
+    background: #fff;
+}
+
+#courseDataTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+#courseDataTable thead {
+    position: sticky;
+    top: 0;
+    background-color: #e6e2dc;
+    color: #3a322c;
+    z-index: 5;
+}
+
+#courseDataTable th, #courseDataTable td {
+    padding: 8px 8px;
+    border: 1px solid #dcd4c8;
+    white-space: nowrap;
+}
+
+/* 多位教師逐行置中顯示（無編號） */
+#courseDataTable td.teacher-list-cell {
+    white-space: pre-line;
+    line-height: 1.45;
+    text-align: center;
+    padding: 6px 10px;
+    min-width: 96px;
+}
+
+#courseDataTable tbody tr:nth-child(even) {
+    background-color: #faf7f2;
+}
+
+#courseDataTable tbody tr:hover {
+    background-color: #f1e9de;
+}
+
+.empty-row {
+    text-align: center !important;
+    color: #888;
+    padding: 24px !important;
+}
+
+/* ================= 圖二：上傳課程檔案彈出視窗 ================= */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 300;
+    padding: 20px;
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.upload-modal {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 14px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: modalPop 0.22s ease-out;
+}
+
+@keyframes modalPop {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-header {
+    padding: 16px 22px;
+    background-color: #f6f1ea;
+    border-bottom: 1px solid #e2d9ce;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 17px;
+    color: #4a3b2c;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #666;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.drop-zone {
+    border: 2px dashed #b8a692;
+    border-radius: 12px;
+    background-color: #faf7f2;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+    border-color: #2b6cb0;
+    background-color: #ebf4ff;
+}
+
+.drop-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.drop-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #3d352e;
+    margin-bottom: 6px;
+}
+
+.drop-subtitle {
+    font-size: 13px;
+    color: #7a6e63;
+    margin-bottom: 16px;
+}
+
+.btn-select-file {
+    padding: 8px 20px;
+    background-color: #2b6cb0;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-select-file:hover {
+    background-color: #1e4e8c;
+}
+
+.upload-file-info {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background-color: #f0f7ff;
+    border: 1px solid #bee3f8;
+    border-radius: 8px;
+}
+
+.upload-file-info.hidden {
+    display: none;
+}
+
+.file-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.file-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2b6cb0;
+    word-break: break-all;
+}
+
+.row-badge {
+    font-size: 12.5px;
+    background-color: #2f855a;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.sheet-selector {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #bee3f8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+}
+
+.sheet-selector.hidden {
+    display: none;
+}
+
+.modal-footer {
+    padding: 14px 22px;
+    background-color: #f9f7f4;
+    border-top: 1px solid #e2d9ce;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+@media (max-width: 900px) {
+    .filter-row {
+        grid-template-columns: 100px 1fr;
+    }
+    .filter-cell.full-span {
+        grid-column: 2 / 3;
+    }
+    .right-floating-actions {
+        top: 22px;
+        right: 16px;
+    }
+}

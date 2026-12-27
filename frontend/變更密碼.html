@@ -124,15 +124,6 @@
         const result = await res.json();
 
         if (res.ok && result.ok) {
-          // 若原本有記住密碼且是同一組帳號，也同步更新 localStorage
-          const saved = JSON.parse(localStorage.getItem("ntunhs_remembered_user") || "null");
-          if (saved && saved.username === username) {
-            localStorage.setItem(
-              "ntunhs_remembered_user",
-              JSON.stringify({ username, password: newPassword })
-            );
-          }
-
           statusMessage.textContent = result.message;
           statusMessage.className = "status-message success";
           currentPasswordInput.value = "";
@@ -144,7 +135,7 @@
         }
       } catch (err) {
         statusMessage.textContent =
-          "無法連線至 Node.js 伺服器，請先在終端機執行 node server.js 再透過 http://localhost:3000 開啟。";
+          "無法連線伺服器，請確認伺服器已啟動。";
         statusMessage.className = "status-message error";
       }
     });

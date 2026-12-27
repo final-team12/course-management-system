@@ -6,6 +6,8 @@
     <title>個人帳號管理-學生</title>
     <link rel="stylesheet" href="css/個人帳號管理.css">
     <link rel="stylesheet" href="css/portal-theme.css">
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
 </head>
 <body>
     <!-- 半透明背景遮罩 -->
@@ -216,6 +218,7 @@
 
         // 登出系統
         logoutBtn.addEventListener('click', () => {
+            fetch('/api/logout', { method: 'POST', keepalive: true }).catch(() => {});
             sessionStorage.removeItem(SESSION_KEY);
             window.location.href = '首頁.html';
         });
@@ -244,17 +247,22 @@
                 avatarImg.style.display = 'block';
                 defaultUserSvg.style.display = 'none';
 
-                const imgHtml = `<img src="${escapeAttr(currentAvatarDataUrl)}" alt="個人頭像" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-                if (topUserAvatar) topUserAvatar.innerHTML = imgHtml;
-                if (bottomUserAvatar) bottomUserAvatar.innerHTML = imgHtml;
+                [topUserAvatar, bottomUserAvatar].forEach((el) => {
+                    if (!el) return;
+                    const img = document.createElement('img');
+                    img.src = currentAvatarDataUrl;
+                    img.alt = '個人頭像';
+                    img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%;';
+                    el.replaceChildren(img);
+                });
             } else {
                 avatarImg.removeAttribute('src');
                 avatarImg.hidden = true;
                 avatarImg.style.display = 'none';
                 defaultUserSvg.style.display = 'block';
 
-                if (topUserAvatar) topUserAvatar.innerHTML = '👤';
-                if (bottomUserAvatar) bottomUserAvatar.innerHTML = '👤';
+                if (topUserAvatar) topUserAvatar.textContent = '👤';
+                if (bottomUserAvatar) bottomUserAvatar.textContent = '👤';
             }
         }
 
@@ -281,53 +289,21 @@
                 console.error('讀取登入階段失敗:', e);
             }
 
-            let allAccounts = [];
-            for (const key of STORAGE_KEYS) {
-                const cached = localStorage.getItem(key);
-                if (cached) {
-                    try {
-                        const parsed = JSON.parse(cached);
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            allAccounts = parsed;
-                            break;
-                        }
-                    } catch (e) {
-                        console.error('快取解析失敗:', key, e);
-                    }
-                }
-            }
-
-            if (allAccounts.length === 0) {
-                try {
-                    const res = await fetch('帳密.json', { cache: 'no-store' });
-                    if (res.ok) {
-                        const data = await res.json();
-                        allAccounts = Array.isArray(data) ? data : (data.accounts || []);
-                    }
-                } catch (e) {
-                    console.warn('無法讀取 帳密.json，改用目前階段資料');
-                }
-            }
-
+            // 向伺服器讀取自己的最新資料（只會拿到目前登入者本人的資料，不含密碼）
             let matched = null;
-            if (activeUser && Array.isArray(allAccounts) && allAccounts.length > 0) {
-                const activeId = String(activeUser['學號'] || activeUser.studentId || activeUser.password || '').trim();
-                const activeUsername = String(activeUser.username || activeUser['帳號'] || '').trim().toLowerCase();
-                const activeEmail = String(activeUser.email || activeUser.Email || '').trim().toLowerCase();
-
-                matched = allAccounts.find(acc => {
-                    const accId = String(acc['學號'] || acc.studentId || acc.password || '').trim();
-                    const accUsername = String(acc.username || acc['帳號'] || '').trim().toLowerCase();
-                    const accEmail = String(acc.email || acc.Email || '').trim().toLowerCase();
-
-                    if (activeId && accId && activeId === accId) return true;
-                    if (activeUsername && accUsername && activeUsername === accUsername) return true;
-                    if (activeEmail && accEmail && activeEmail === accEmail) return true;
-                    return false;
-                }) || null;
+            try {
+                const res = await fetch('/api/me', { cache: 'no-store' });
+                if (res.ok) matched = (await res.json()).account;
+            } catch (e) {
+                console.warn('無法連線伺服器，改用登入時的資料');
             }
 
-            currentLoginUserObj = { ...(matched || {}), ...(activeUser || {}) };
+            // 伺服器的資料最新，覆蓋在登入時的階段資料之上
+            currentLoginUserObj = { ...(activeUser || {}), ...(matched || {}) };
+            if (matched) {
+                currentLoginUserObj.role = activeUser?.role || matched.role;
+                currentLoginUserObj.isSystem = activeUser?.isSystem;
+            }
 
             renderSidebarByRole(checkIsSystemUser(currentLoginUserObj));
 
@@ -337,12 +313,12 @@
                 '使用者名字';
 
             const studentId =
+                currentLoginUserObj?.username ||
                 currentLoginUserObj?.['學號'] ||
-                currentLoginUserObj?.studentId ||
-                currentLoginUserObj?.password ||
-                '123456789';
+                '';
 
             const department =
+                (window.NtunhsDept && NtunhsDept.fromStudentId(studentId)) ||
                 currentLoginUserObj?.['系所'] ||
                 currentLoginUserObj?.department ||
                 '';
@@ -362,22 +338,35 @@
         }
 
         // 切換編輯模式
-        function setEditMode(enable) {
-            isEditing = enable;
-            studentIdInput.readOnly = !enable;
-            departmentInput.readOnly = !enable;
-            emailInput.readOnly = !enable;
+function setEditMode(enable) {
+    isEditing = enable;
 
-            studentIdInput.classList.toggle('editable', enable);
-            departmentInput.classList.toggle('editable', enable);
-            emailInput.classList.toggle('editable', enable);
+    // 學號與系所維持鎖定，不可編輯
+    studentIdInput.readOnly = true;
+    departmentInput.readOnly = true;
+    studentIdInput.disabled = true;
+    departmentInput.disabled = true;
+    studentIdInput.classList.remove('editable');
+    departmentInput.classList.remove('editable');
 
-            editProfileBtn.hidden = enable;
-            saveProfileBtn.hidden = !enable;
-            cancelEditBtn.hidden = !enable;
-            changeAvatarBtn.hidden = !enable;
-            profileAvatarPreview.classList.toggle('editable-avatar', enable);
-        }
+    // 僅開放 email 與頭像編輯
+    emailInput.readOnly = !enable;
+    emailInput.disabled = !enable;
+    emailInput.classList.toggle('editable', enable);
+
+    editProfileBtn.hidden = enable;
+    saveProfileBtn.hidden = !enable;
+    cancelEditBtn.hidden = !enable;
+    changeAvatarBtn.hidden = !enable;
+    profileAvatarPreview.classList.toggle('editable-avatar', enable);
+}
+
+        // 編輯學號時，系所依學號第 3、4 碼自動帶入（對照表在 departments.js）
+        studentIdInput.addEventListener('input', () => {
+            if (!isEditing || !window.NtunhsDept) return;
+            const dept = NtunhsDept.fromStudentId(studentIdInput.value.trim());
+            if (dept) departmentInput.value = dept;
+        });
 
         editProfileBtn.addEventListener('click', () => {
             originalSnapshot = {
@@ -413,23 +402,36 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
-                syncAllAvatars(reader.result);
-                syncUserNameDisplay();
+                // 先把照片縮成 256px，避免檔案太大塞爆 帳密.json 與瀏覽器暫存
+                const img = new Image();
+                img.onload = () => {
+                    const size = 256;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const side = Math.min(img.width, img.height);
+                    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+                    syncAllAvatars(canvas.toDataURL('image/jpeg', 0.85));
+                    syncUserNameDisplay();
+                };
+                img.onerror = () => alert('無法讀取這張圖片，請換一張試試');
+                img.src = reader.result;
             };
             reader.readAsDataURL(file);
         });
 
-        // 儲存個人資料並同步更新至 sessionStorage 與 localStorage（保留原有姓名）
-        profileForm.addEventListener('submit', (e) => {
+        // 儲存個人資料：寫入 帳密.json（學號就是登入帳號，會一起改），再同步 sessionStorage 與各頁右上角的個人資訊
+        profileForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const updatedStudentId = studentIdInput.value.trim();
             const updatedDepartment = departmentInput.value.trim();
             const updatedEmail = emailInput.value.trim();
-            const preservedName =
-                currentLoginUserObj?.['姓名'] ||
-                currentLoginUserObj?.name ||
-                currentUserNameText;
+            if (!updatedStudentId) {
+                alert('學號不可為空');
+                return;
+            }
 
             let activeUser = {};
             try {
@@ -437,79 +439,68 @@
             } catch (err) {
                 activeUser = {};
             }
+            const oldStudentId = String(activeUser.username || originalSnapshot.studentId || '').trim();
 
-            const oldStudentId = String(
-                activeUser['學號'] || activeUser.studentId || originalSnapshot.studentId || ''
-            ).trim();
+            saveProfileBtn.disabled = true;
+            try {
+                const res = await fetch('/api/update-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: updatedEmail,
+                        avatar: currentAvatarDataUrl
+                    })
+                });
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok || !payload.ok) {
+                    alert(payload.message || '儲存失敗，請稍後再試。');
+                    return;
+                }
+            } catch (err) {
+                alert('無法連線伺服器，資料沒有儲存。');
+                return;
+            } finally {
+                saveProfileBtn.disabled = false;
+            }
 
+            const preservedName = currentLoginUserObj?.['姓名'] || currentLoginUserObj?.name || currentUserNameText;
             activeUser = {
-                ...currentLoginUserObj,
                 ...activeUser,
-                '姓名': preservedName,
-                name: preservedName,
+                username: updatedStudentId,
                 '學號': updatedStudentId,
                 studentId: updatedStudentId,
-                '系所': updatedDepartment,
+                name: preservedName,
+                '姓名': preservedName,
                 department: updatedDepartment,
+                '系所': updatedDepartment,
                 email: updatedEmail,
                 avatar: currentAvatarDataUrl
             };
-            currentLoginUserObj = activeUser;
+            currentLoginUserObj = { ...currentLoginUserObj, ...activeUser };
             currentUserNameText = preservedName;
             sessionStorage.setItem(SESSION_KEY, JSON.stringify(activeUser));
 
-            for (const key of STORAGE_KEYS) {
-                try {
-                    const cached = localStorage.getItem(key);
-                    if (!cached) continue;
-                    const list = JSON.parse(cached);
-                    if (!Array.isArray(list)) continue;
-
-                    const targetIdx = list.findIndex(item => {
-                        const itemId = String(item['學號'] || item.studentId || item.password || '').trim();
-                        const itemUser = String(item.username || item['帳號'] || '').trim().toLowerCase();
-                        const activeUserStr = String(activeUser.username || activeUser['帳號'] || '').trim().toLowerCase();
-
-                        if (oldStudentId && itemId && itemId === oldStudentId) return true;
-                        if (updatedStudentId && itemId && itemId === updatedStudentId) return true;
-                        if (activeUserStr && itemUser && itemUser === activeUserStr) return true;
-                        return false;
-                    });
-
-                    if (targetIdx !== -1) {
-                        const existingItem = list[targetIdx];
-                        list[targetIdx] = {
-                            ...existingItem,
-                            '姓名': existingItem['姓名'] || existingItem.name || preservedName,
-                            name: existingItem.name || existingItem['姓名'] || preservedName,
-                            '學號': updatedStudentId,
-                            '系所': updatedDepartment,
-                            department: updatedDepartment,
-                            email: updatedEmail,
-                            avatar: currentAvatarDataUrl
-                        };
-                        localStorage.setItem(key, JSON.stringify(list, null, 2));
-                    }
-                } catch (err) {
-                    console.error('同步更新快取資料失敗:', key, err);
+            // 若「記住我」記的是舊學號，一起換成新學號
+            try {
+                const remembered = JSON.parse(localStorage.getItem('ntunhs_remembered_user') || 'null');
+                if (remembered && remembered.username === oldStudentId) {
+                    remembered.username = updatedStudentId;
+                    localStorage.setItem('ntunhs_remembered_user', JSON.stringify(remembered));
                 }
-            }
+            } catch (err) {}
+
+            // 清掉舊的帳號快取，之後各頁都會重新從 帳密.json 讀
+            STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
 
             syncUserNameDisplay();
             syncAllAvatars(currentAvatarDataUrl);
+            if (window.PortalLayout) window.PortalLayout.refresh();
             avatarInput.value = '';
             setEditMode(false);
-            alert('個人資料已儲存！');
+            alert(oldStudentId !== updatedStudentId
+                ? `個人資料已儲存！登入帳號已改為新學號 ${updatedStudentId}（密碼不變）。`
+                : '個人資料已儲存！');
         });
-
-        function escapeAttr(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
 
         window.addEventListener('DOMContentLoaded', async () => {
             await loadCurrentUserProfile();

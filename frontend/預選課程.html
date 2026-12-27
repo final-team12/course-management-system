@@ -6,6 +6,116 @@
   <title>預選課程 - 選課系統</title>
   <link rel="stylesheet" href="css/預選課程.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <style id="timetable-redesign">
+    /* ===== 預選課表美化：圓角白色卡片、柔和格線、課程色塊 ===== */
+    body .timetable-stage { padding: 28px 264px 48px 96px; justify-content: flex-start; }
+    body .timetable-wrapper {
+      max-width: 1120px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+    body .timetable-toolbar {
+      border: none;
+      background: transparent;
+      padding: 20px 24px 16px;
+      align-items: flex-end;
+    }
+    .toolbar-title h1 { margin: 0 0 4px; font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: 1px; }
+    body .course-count-hint { font-size: 14px; font-weight: 600; color: #64748b; }
+    body .toolbar-actions { gap: 10px; }
+    body .reapply-required-btn,
+    body .add-preselect-btn {
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    body .reapply-required-btn { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    body .reapply-required-btn:hover { background: #d1fae5; }
+    body .add-preselect-btn { background: #2563eb; color: #fff; border: 1px solid #2563eb; }
+    body .add-preselect-btn:hover { background: #1d4ed8; color: #fff; transform: translateY(-1px); }
+
+    body .timetable-frame {
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      padding: 0 20px 20px;
+    }
+    body .timetable-grid {
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 900px;
+      border: 1px solid #e5eaf1;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    body .timetable-grid th,
+    body .timetable-grid td {
+      border: none;
+      border-right: 1px solid #eef2f7;
+      border-bottom: 1px solid #eef2f7;
+    }
+    body .timetable-grid tr > :last-child { border-right: none; }
+    body .timetable-grid tbody tr:last-child > * { border-bottom: none; }
+    body .timetable-grid thead th {
+      background: #f5f8fc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px 8px;
+      border-bottom: 1px solid #e5eaf1;
+    }
+    body .timetable-grid thead th.corner-cell { width: 108px; font-size: 13px; color: #94a3b8; }
+    body .timetable-grid thead th.is-weekend { color: #94a3b8; }
+    body .timetable-grid tbody th.period-cell {
+      width: 108px;
+      background: #fafcff;
+      text-align: center;
+      padding: 6px 4px;
+    }
+    .period-no { display: block; font-size: 14px; font-weight: 700; color: #334155; }
+    .period-time { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: #94a3b8; }
+    body .timetable-grid tbody td.slot-cell { height: 54px; padding: 4px; background: #fff; vertical-align: top; }
+    body .timetable-grid tbody td.slot-cell.is-weekend { background: #fbfcfe; }
+    body .timetable-grid tbody tr.after-lunch > * { border-top: 2px dashed #e2e8f0; }
+
+    body .course-chip {
+      --chip-bg: #e8f0fe; --chip-fg: #1e40af; --chip-bar: #3b82f6;
+      height: 100%;
+      min-height: 46px;
+      border-radius: 10px;
+      border-left: 4px solid var(--chip-bar);
+      background: var(--chip-bg);
+      color: var(--chip-fg);
+      padding: 6px 22px 6px 10px;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    body .course-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12); }
+    body .course-chip .chip-title { font-size: 13.5px; font-weight: 800; padding-right: 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    body .course-chip .chip-meta { font-size: 11.5px; font-weight: 600; opacity: 0.8; }
+    body .course-chip .chip-remove-btn { opacity: 0; transition: opacity 0.15s ease; }
+    body .course-chip:hover .chip-remove-btn { opacity: 0.8; }
+    body .course-chip.chip-color-0 { --chip-bg: #e7f7ee; --chip-fg: #166534; --chip-bar: #22c55e; }
+    body .course-chip.chip-color-1 { --chip-bg: #e8f0fe; --chip-fg: #1e40af; --chip-bar: #3b82f6; }
+    body .course-chip.chip-color-2 { --chip-bg: #f3ecff; --chip-fg: #5b21b6; --chip-bar: #8b5cf6; }
+    body .course-chip.chip-color-3 { --chip-bg: #fff4e5; --chip-fg: #9a3412; --chip-bar: #f59e0b; }
+    body .course-chip.chip-color-4 { --chip-bg: #e6f7f7; --chip-fg: #115e59; --chip-bar: #14b8a6; }
+    body .course-chip.chip-color-5 { --chip-bg: #fdecf3; --chip-fg: #9d174d; --chip-bar: #ec4899; }
+
+    @media (max-width: 1200px) {
+      body .timetable-stage { padding: 280px 16px 100px 16px; }
+    }
+  </style>
+  <script src="departments.js"></script>
 </head>
 <body>
   <!-- 半透明校園背景圖層 -->
@@ -93,7 +203,10 @@
   <main class="timetable-stage">
     <div class="timetable-wrapper">
       <div class="timetable-toolbar">
-        <span class="course-count-hint" id="preselectSummary">已預選 0 門課程</span>
+        <div class="toolbar-title">
+          <h1>我的預選課表</h1>
+          <span class="course-count-hint" id="preselectSummary">已預選 0 門課程</span>
+        </div>
         <div class="toolbar-actions">
           <button type="button" class="reapply-required-btn" id="reapplyRequiredBtn">
             重新帶入本年級必修
@@ -108,17 +221,14 @@
         <table class="timetable-grid" aria-label="學生預選課程表">
           <thead>
             <tr>
-              <th class="corner-cell">
-                <span>星期</span>
-                <span>堂數</span>
-              </th>
-              <th>禮拜一</th>
-              <th>禮拜二</th>
-              <th>禮拜三</th>
-              <th>禮拜四</th>
-              <th>禮拜五</th>
-              <th>禮拜六</th>
-              <th>禮拜日</th>
+              <th class="corner-cell">節次</th>
+              <th>星期一</th>
+              <th>星期二</th>
+              <th>星期三</th>
+              <th>星期四</th>
+              <th>星期五</th>
+              <th class="is-weekend">星期六</th>
+              <th class="is-weekend">星期日</th>
             </tr>
           </thead>
           <tbody id="timetableBody"></tbody>
@@ -202,10 +312,45 @@
   <script>
     const ACTIVE_USER_KEY = "ntunhs_active_user";
     const SHARED_COURSES_KEY = "ntunhs_courses_shared";
-    const ADMIN_COURSES_KEY = "ntunhs_admin_courses_v6";
+    const ADMIN_COURSES_KEY = "ntunhs_admin_courses_v7";
     const SAVED_COURSE_ITEMS_KEY = "ntunhs_saved_course_items";
     const PRESELECT_COURSES_KEY = "ntunhs_preselect_courses";
-    const AUTO_REQUIRED_APPLIED_KEY = "ntunhs_auto_required_applied_v10";
+    const CURRENT_SEMESTER = "1151";
+    const AUTO_REQUIRED_APPLIED_KEY = "ntunhs_auto_required_applied_v1151_v1";
+
+    // 系所代碼對照規則（越精準的前綴排越前面）
+    const DEPT_CODE_RULES = [
+      { regex: /^111[0-9A-Z]{2}$/, name: "護理系" },
+      { regex: /^331[0-9A-Z]{2}$/, name: "生死與健康心理諮商系" },
+      { regex: /^1C[0-9A-Z]{3}$/, name: "護理助產及婦女健康系" },
+      { regex: /^22[0-9A-Z]{3}$/, name: "資訊管理系" },
+      { regex: /^31[0-9A-Z]{3}$/, name: "嬰幼兒保護系" },
+      { regex: /^13[0-9A-Z]{3}$/, name: "高齡健康照護系" },
+      { regex: /^23[0-9A-Z]{3}$/, name: "休閒產業與健康促進系" },
+      { regex: /^24[0-9A-Z]{3}$/, name: "長期照護系" },
+      { regex: /^25[0-9A-Z]{3}$/, name: "語言治療與聽力學系" },
+      { regex: /^32[0-9A-Z]{3}$/, name: "運動保健系" },
+      { regex: /^33[0-9A-Z]{3}$/, name: "生死與健康心理諮商系" },
+      { regex: /^21[0-9A-Z]{3}$/, name: "健康事業管理系" }
+    ];
+
+    function cleanCourseCode(value = "") {
+      return String(value || "").trim().toUpperCase().replace(/[^0-9A-Z]/g, "");
+    }
+
+    function isMasterCourseCode(code = "") {
+      const cleaned = cleanCourseCode(code);
+      return /^[0-9A-Z]{3}6[0-9A-Z]$/.test(cleaned);
+    }
+
+    function matchDeptCodeRule(value = "") {
+      const cleaned = cleanCourseCode(value);
+      if (!cleaned) return "";
+      for (const rule of DEPT_CODE_RULES) {
+        if (rule.regex.test(cleaned)) return rule.name;
+      }
+      return "";
+    }
 
     const MAX_PERIOD = 10;
 
@@ -245,13 +390,17 @@
         .replace(/"/g, "&quot;");
     }
 
-    function normalizeDeptName(rawDept = "") {
+    function normalizeDeptName(rawDept = "", codeCandidate = "") {
+      const byRule = matchDeptCodeRule(codeCandidate) || matchDeptCodeRule(rawDept);
+      if (byRule) return byRule;
+
       const d = String(rawDept || "").trim();
       if (d.includes("進修部") || d.includes("夜間班") || d.includes("二技")) {
         if (d.includes("健康事業管理") || d.includes("健管")) return "健康事業管理系進修部";
         if (d.includes("資訊管理") || d.includes("資管")) return "資訊管理系進修部";
         return d;
       }
+      if (window.NtunhsDept) return NtunhsDept.normalize(d);
       if (d === "資管系" || d.includes("資管") || d.includes("資訊管理")) return "資訊管理系";
       if (d === "健管系" || d.includes("健管") || d.includes("健康事業管理")) return "健康事業管理系";
       return d;
@@ -288,8 +437,12 @@
         classLabel = "B0班";
       }
 
-      let dept = normalizeDeptName(activeUser?.department || activeUser?.dept || "");
-      if (activeUser?.isHSM || dept.startsWith("健康事業管理系")) {
+      // 依學號第 3、4 碼判斷系所（departments.js），查不到才用登入資料的系所
+      const deptFromId = window.NtunhsDept ? NtunhsDept.fromStudentId(username) : "";
+      let dept = deptFromId || normalizeDeptName(activeUser?.department || activeUser?.dept || "");
+      if (deptFromId) {
+        // 已由學號判斷
+      } else if (activeUser?.isHSM || dept.startsWith("健康事業管理系")) {
         dept = "健康事業管理系";
       } else if (activeUser?.isIM || dept.startsWith("資訊管理系")) {
         dept = "資訊管理系";
@@ -311,6 +464,12 @@
 
     const studentInfo = resolveStudentGradeInfo();
     let draftCourses = [];
+
+    // 依學號分開存放預選課表，避免不同系所/學生互相覆蓋或殘留舊必修
+    function getPreselectStorageKey() {
+      const id = studentInfo.username || "guest";
+      return `${PRESELECT_COURSES_KEY}_${id}`;
+    }
 
     function initUserHeader() {
       let activeUser = null;
@@ -344,9 +503,9 @@
         return "B";
       }
 
-      const combined = `${courseName} ${category}`;
-      if (/(?:^|[\s(（【\-_])A0?班?(?:[\s)）】\-_]|$)/.test(combined)) return "A";
-      if (/(?:^|[\s(（【\-_])B0?班?(?:[\s)）】\-_]|$)/.test(combined)) return "B";
+      const combined = `${courseName} ${category} ${String(item?.section || "")} ${String(item?.["班組"] || "")} ${String(item?.["班別"] || "")}`;
+      if (/(?:^|[\s(（【\-_])A0?班?(?:[\s)）】\-_]|$)/.test(combined) || /A0?班/.test(combined)) return "A";
+      if (/(?:^|[\s(（【\-_])B0?班?(?:[\s)）】\-_]|$)/.test(combined) || /B0?班/.test(combined)) return "B";
 
       return "";
     }
@@ -459,17 +618,31 @@
           item.semester || item["學期"] || item["學年期"] || ""
         ).replace(/[^0-9]/g, "");
 
+        const codeCandidate = String(
+          item["_系所代碼"] ||
+            item["_課程代碼"] ||
+            item.deptCode ||
+            item["系所代碼"] ||
+            item["系所代號"] ||
+            item["單位代碼"] ||
+            item["科目代號"] ||
+            item["課程代碼"] ||
+            displayNo ||
+            ""
+        ).trim();
+
         const rawDeptText = String(
           item.department || item["系所"] || item.deptShort || ""
         ).trim();
+
+        const isMaster = Boolean(item["_是否碩士碼"]) || isMasterCourseCode(codeCandidate);
+
         const hasNightOrContinuing =
           rawDeptText.includes("進修部") ||
           rawDeptText.includes("夜間班") ||
           rawDeptText.includes("二技");
-        const isDayFourYear =
-          !hasNightOrContinuing &&
-          (rawDeptText.includes("日間部") || rawDeptText.includes("四技") || rawDeptText !== "");
-        const department = normalizeDeptName(rawDeptText);
+        const isDayFourYear = !hasNightOrContinuing && !isMaster;
+        const department = normalizeDeptName(rawDeptText, codeCandidate);
 
         const teacher = String(
           item.teacher || item["教師姓名"] || item["教師"] || ""
@@ -517,6 +690,7 @@
           semester,
           department,
           rawDeptText,
+          isMaster,
           isDayFourYear,
           teacher,
           grade,
@@ -562,7 +736,7 @@
 
     function getPreselectedCourses() {
       try {
-        const raw = localStorage.getItem(PRESELECT_COURSES_KEY);
+        const raw = localStorage.getItem(getPreselectStorageKey());
         const list = raw ? JSON.parse(raw) : [];
         return Array.isArray(list) ? list : [];
       } catch {
@@ -571,7 +745,7 @@
     }
 
     function setPreselectedCourses(list) {
-      localStorage.setItem(PRESELECT_COURSES_KEY, JSON.stringify(list));
+      localStorage.setItem(getPreselectStorageKey(), JSON.stringify(list));
     }
 
     function hasTimeConflict(existingList, day, periods) {
@@ -582,13 +756,16 @@
     }
 
     function applyRequiredCoursesForStudent(force = false) {
-      const markerKey = `${AUTO_REQUIRED_APPLIED_KEY}_${studentInfo.username || "guest"}_${studentInfo.department || "ALL"}_${studentInfo.gradeNum}_${studentInfo.classGroup || "ALL"}`;
+      const markerKey = `${AUTO_REQUIRED_APPLIED_KEY}_${CURRENT_SEMESTER}_${studentInfo.username || "guest"}_${studentInfo.department || "ALL"}_${studentInfo.gradeNum}_${studentInfo.classGroup || "ALL"}`;
       if (!force && sessionStorage.getItem(markerKey) === "1") {
         return 0;
       }
 
       const catalog = getAllCatalogCourses();
-      const baseRequired = catalog.filter((c) => {
+      const semesterCatalog = catalog.some((c) => c.semester === CURRENT_SEMESTER)
+        ? catalog.filter((c) => c.semester === CURRENT_SEMESTER)
+        : catalog;
+      const baseRequired = semesterCatalog.filter((c) => {
         const sameGrade = c.gradeNum === studentInfo.gradeNum;
         const isReq = isRequiredCategory(c.category);
         const sameDept = !studentInfo.department || c.department === studentInfo.department;
@@ -603,21 +780,30 @@
         const exactClassCourses = withoutOppositeClass.filter(
           (c) => c.classGroup === studentInfo.classGroup
         );
+        const sharedClassCourses = withoutOppositeClass.filter((c) => !c.classGroup);
         if (exactClassCourses.length > 0) {
-          matchedRequired = exactClassCourses;
+          matchedRequired = [...exactClassCourses, ...sharedClassCourses];
         } else {
-          const hasAnyClassTag = withoutOppositeClass.some(
-            (c) => c.classGroup === "A" || c.classGroup === "B"
-          );
-          matchedRequired = hasAnyClassTag ? [] : withoutOppositeClass;
+          matchedRequired = withoutOppositeClass;
         }
       }
 
+      // 預設只保留非必修（手動加選）或完全符合目前「系所＋年級＋班級」的必修課
       const manualOrSelected = getPreselectedCourses().filter((item) => {
         if (!item.isRequired) return true;
+        const itemDept = normalizeDeptName(item.department || "");
+        const sameDept = !studentInfo.department || itemDept === studentInfo.department;
+        const itemGradeNum = Number(String(item.grade || "").replace(/[^0-9]/g, "")) || 0;
+        const sameGrade = !studentInfo.gradeNum || itemGradeNum === studentInfo.gradeNum;
+        if (!sameDept || !sameGrade) return false;
         if (!studentInfo.classGroup) return true;
         const oppositeClass = studentInfo.classGroup === "A" ? "B" : "A";
-        return item.classGroup !== oppositeClass;
+        if (item.classGroup === oppositeClass) return false;
+        const hasExactInCatalog = matchedRequired.some((c) => c.classGroup === studentInfo.classGroup);
+        if (hasExactInCatalog && item.classGroup && item.classGroup !== studentInfo.classGroup) {
+          return false;
+        }
+        return true;
       });
 
       let addedCount = 0;
@@ -633,7 +819,7 @@
         if (hasTimeConflict(manualOrSelected, course.day, course.periods)) return;
 
         manualOrSelected.push({
-          uid: `req_${course.id}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          uid: `req_${course.id}_${Date.now()}_${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`,
           sourceId: course.id,
           displayNo: course.displayNo,
           courseName: course.courseName,
@@ -641,6 +827,7 @@
           timeText: course.timeText,
           location: course.locationTime,
           category: course.category,
+          semester: course.semester || CURRENT_SEMESTER,
           grade: course.grade,
           department: course.department,
           classGroup: course.classGroup,
@@ -661,51 +848,59 @@
 
     function renderMainTimetable() {
       const courses = getPreselectedCourses();
-      const deptShort =
-        studentInfo.department === "健康事業管理系"
-          ? "健管系"
-          : studentInfo.department === "資訊管理系"
-          ? "資管系"
-          : studentInfo.department;
+      const deptShort = window.NtunhsDept
+        ? NtunhsDept.shortName(studentInfo.department)
+        : studentInfo.department;
       const metaParts = [studentInfo.gradeLabel, deptShort, studentInfo.classLabel].filter(Boolean);
       preselectSummary.textContent = `已預選 ${courses.length} 門課程（${metaParts.join("・")}）`;
       timetableBody.innerHTML = "";
 
+      // 同一門課連續的節次合併成一個區塊（rowspan），每門課用不同柔和色系，課表比較清楚、不突兀
+      const PERIOD_TIMES = [
+        "08:10–09:00", "09:10–10:00", "10:10–11:00", "11:10–12:00", "12:40–13:30",
+        "13:40–14:30", "14:40–15:30", "15:40–16:30", "16:40–17:30", "17:40–18:30"
+      ];
+      const colorOf = (course) => {
+        if (course.isRequired) return 0;
+        const key = String(course.courseName || course.uid || "");
+        let hash = 0;
+        for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+        return 1 + (hash % 5);
+      };
+      const covered = {};
+
       for (let period = 1; period <= MAX_PERIOD; period++) {
         const tr = document.createElement("tr");
+        if (period === 5) tr.classList.add("after-lunch");
         const th = document.createElement("th");
         th.scope = "row";
         th.className = "period-cell";
-        th.textContent = MAIN_PERIOD_LABELS[period - 1];
+        th.innerHTML = `<span class="period-no">第 ${period} 節</span><span class="period-time">${PERIOD_TIMES[period - 1] || ""}</span>`;
         tr.appendChild(th);
 
         for (let day = 1; day <= 7; day++) {
+          if (covered[`${day}-${period}`]) continue;
           const td = document.createElement("td");
-          td.className = "slot-cell";
+          td.className = "slot-cell" + (day >= 6 ? " is-weekend" : "");
 
           const matched = courses.find(
             (c) => Number(c.day) === day && courseOccupiesPeriod(c, period)
           );
 
           if (matched) {
-            const isFirst =
-              Number(period) ===
-              Number(
-                Array.isArray(matched.periods) && matched.periods.length > 0
-                  ? Math.min(...matched.periods)
-                  : matched.startPeriod
-              );
-            const dayOnlyLabel = MODAL_DAY_LABELS[Number(matched.day)] || matched.timeText || "";
+            let span = 1;
+            while (period + span <= MAX_PERIOD && courseOccupiesPeriod(matched, period + span)) {
+              covered[`${day}-${period + span}`] = true;
+              span++;
+            }
+            td.rowSpan = span;
+            td.classList.add("has-course");
+            const endPeriod = period + span - 1;
+            const periodText = span > 1 ? `第 ${period}–${endPeriod} 節` : `第 ${period} 節`;
             td.innerHTML = `
-              <div class="course-chip ${matched.isRequired ? "is-required" : ""}">
-                <div class="chip-title">${escapeHtml(matched.courseName)}</div>
-                ${
-                  isFirst
-                    ? `<div class="chip-meta">${escapeHtml(
-                        [matched.isRequired ? "必修" : "", dayOnlyLabel].filter(Boolean).join("・")
-                      )}</div>`
-                    : ""
-                }
+              <div class="course-chip chip-color-${colorOf(matched)} ${matched.isRequired ? "is-required" : ""}">
+                <div class="chip-title" title="${escapeHtml(matched.courseName)}">${escapeHtml(matched.courseName)}</div>
+                <div class="chip-meta">${escapeHtml([matched.isRequired ? "必修" : "選修", periodText].join("・"))}</div>
                 <button type="button" class="chip-remove-btn" data-uid="${escapeHtml(
                   matched.uid
                 )}" title="移除課程">✕</button>
@@ -780,7 +975,7 @@
           return "";
         }).filter(Boolean)));
 
-        selectEl.innerHTML = `<option value="">${placeholder}</option>`;
+        selectEl.innerHTML = `<option value="">${escapeHtml(placeholder)}</option>`;
         unique.forEach((v) => {
           const opt = document.createElement("option");
           opt.value = v;
@@ -900,7 +1095,7 @@
           }
 
           draftCourses.push({
-            uid: `draft_${target.id}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            uid: `draft_${target.id}_${Date.now()}_${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`,
             sourceId: target.id,
             displayNo: target.displayNo,
             courseName: target.courseName,
@@ -926,6 +1121,23 @@
     }
 
     function openPickerModal() {
+      syncPickerFilterOptions();
+      if (!filterSelects.semester.value && CURRENT_SEMESTER) {
+        const hasSem = Array.from(filterSelects.semester.options).some((o) => o.value === CURRENT_SEMESTER);
+        if (hasSem) filterSelects.semester.value = CURRENT_SEMESTER;
+      }
+      if (!filterSelects.dept.value && studentInfo.department) {
+        const hasDept = Array.from(filterSelects.dept.options).some((o) => o.value === studentInfo.department);
+        if (hasDept) filterSelects.dept.value = studentInfo.department;
+      }
+      if (!filterSelects.grade.value && studentInfo.gradeLabel) {
+        const hasGrade = Array.from(filterSelects.grade.options).some((o) => o.value === studentInfo.gradeLabel);
+        if (hasGrade) filterSelects.grade.value = studentInfo.gradeLabel;
+      }
+      if (!filterSelects.category.value) {
+        const reqOpt = Array.from(filterSelects.category.options).find((o) => o.value.includes("必修"));
+        if (reqOpt) filterSelects.category.value = reqOpt.value;
+      }
       syncPickerFilterOptions();
       draftCourses = getPreselectedCourses().map((item) => ({ ...item }));
       renderPickerTimetable();

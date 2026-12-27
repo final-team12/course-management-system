@@ -6,6 +6,8 @@
   <title>學分查詢 - 學生</title>
   <link rel="stylesheet" href="css/學分查詢.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
+  <link rel="stylesheet" href="css/portal-layout.css">
+  <script src="departments.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -69,20 +71,27 @@
 
     <!-- 主要內容區 -->
     <main class="main-content">
+      <header class="page-head">
+        <h1 class="page-title">學分查詢</h1>
+        <p class="page-sub" id="creditSub">依你的修課紀錄自動計算</p>
+      </header>
+
       <!-- 上排三張統計卡片 -->
       <section class="summary-grid" aria-label="學分總覽">
         <article class="stat-card">
-          <h2 class="card-title">目前已修學分</h2>
-          <div class="stat-value" id="earnedCredits">0</div>
+          <div class="stat-label">目前已修學分</div>
+          <div class="stat-value"><span id="earnedCredits">0</span><small>學分</small></div>
+          <div class="stat-foot" id="earnedFoot">共 0 門課</div>
         </article>
 
         <article class="stat-card">
-          <h2 class="card-title">還需要的學分數</h2>
-          <div class="stat-value" id="remainingCredits">0</div>
+          <div class="stat-label">還需要的學分數</div>
+          <div class="stat-value"><span id="remainingCredits">0</span><small>學分</small></div>
+          <div class="stat-foot" id="totalFoot">畢業門檻 0 學分</div>
         </article>
 
         <article class="stat-card">
-          <h2 class="card-title">目前進度</h2>
+          <div class="stat-label">目前進度</div>
           <div class="ring-wrapper">
             <svg class="progress-ring" viewBox="0 0 140 140">
               <circle class="ring-bg" cx="70" cy="70" r="56"></circle>
@@ -93,46 +102,42 @@
         </article>
       </section>
 
-      <!-- 下方大卡片：各類別已/未修進度 -->
-      <section class="category-card" aria-label="各類別學分進度">
-        <div class="category-header">
-          <span class="col-category">類別</span>
-          <span class="col-status">已/未修</span>
+      <!-- 各類別已修進度 -->
+      <section class="panel" aria-label="各類別學分進度">
+        <div class="panel-head">
+          <h2>各類別學分</h2>
         </div>
-
-        <div class="category-list" id="categoryList">
-          <div class="category-row">
-            <span class="cat-name">專業選修</span>
-            <div class="bar-track">
-              <div class="bar-fill bar-red" style="width: 0%;"></div>
-            </div>
-            <span class="cat-ratio text-red">0/0</span>
-          </div>
-
-          <div class="category-row">
-            <span class="cat-name">專業必修</span>
-            <div class="bar-track">
-              <div class="bar-fill bar-red" style="width: 0%;"></div>
-            </div>
-            <span class="cat-ratio text-red">0/0</span>
-          </div>
-
-          <div class="category-row">
-            <span class="cat-name">跨系或跨領域課程</span>
-            <div class="bar-track">
-              <div class="bar-fill bar-blue" style="width: 0%;"></div>
-            </div>
-            <span class="cat-ratio text-blue">0/0</span>
-          </div>
-
-          <div class="category-row">
-            <span class="cat-name">通識必修</span>
-            <div class="bar-track">
-              <div class="bar-fill bar-red" style="width: 0%;"></div>
-            </div>
-            <span class="cat-ratio text-red">0/0</span>
-          </div>
+        <div class="category-row category-row-head">
+          <span>類別</span>
+          <span>進度</span>
+          <span class="align-right">已修 / 門檻</span>
         </div>
+        <div class="category-list" id="categoryList"></div>
+      </section>
+
+      <!-- 已修課程明細 -->
+      <section class="panel" aria-label="已修課程明細">
+        <div class="panel-head">
+          <h2>已修課程明細</h2>
+          <span class="panel-hint" id="courseCountHint"></span>
+        </div>
+        <div class="course-table-wrap">
+          <table class="course-table">
+            <thead>
+              <tr>
+                <th>學期</th>
+                <th>課程名稱</th>
+                <th>類別</th>
+                <th class="align-right">學分</th>
+                <th class="align-right">成績</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody">
+              <tr><td colspan="5" class="empty-cell">讀取中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="source-note" id="sourceNote">※ 資料來源：已修課程.json（修課紀錄）、畢業門檻.json（各系門檻）</p>
       </section>
     </main>
 
@@ -227,78 +232,127 @@
     document.getElementById("menuCloseBtn").addEventListener("click", closeMenu);
     drawerBackdrop.addEventListener("click", closeMenu);
 
-    const defaultCreditData = {
-      earned: 0,
-      remaining: 0,
-      categories: [
-        { name: "專業選修", earned: 0, required: 0, color: "red" },
-        { name: "專業必修", earned: 0, required: 0, color: "red" },
-        { name: "跨系或跨領域課程", earned: 0, required: 0, color: "blue" },
-        { name: "通識必修", earned: 0, required: 0, color: "red" }
-      ]
-    };
+    const CATEGORY_ORDER = ["專業必修", "專業選修", "跨系或跨領域課程", "通識必修"];
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 56;
 
-    function renderCreditDashboard(data) {
-      let activeUser = null;
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function readActiveUser() {
       try {
-        activeUser = JSON.parse(sessionStorage.getItem("ntunhs_active_user") || "null");
-      } catch (error) {
-        console.error("讀取登入者資料失敗：", error);
+        return JSON.parse(sessionStorage.getItem("ntunhs_active_user") || "null") || {};
+      } catch (e) {
+        return {};
       }
-      const activeName = activeUser?.name || activeUser?.["姓名"];
-      const activeId = activeUser?.username || activeUser?.studentId || activeUser?.["學號"];
-      const savedUser = activeName
-        ? `${activeName}${activeId ? `（${activeId}）` : ""}`
-        : localStorage.getItem("studentName") || localStorage.getItem("userName");
-      if (savedUser) {
-        document.getElementById("userNameDisplay").textContent = savedUser;
-      }
+    }
 
-      const earned = Number(data.earned) || 0;
-      const remaining = Number(data.remaining) || 0;
-      const total = earned + remaining;
+    function normalizeDept(dept) {
+      const d = String(dept || "").trim();
+      if (!d) return "";
+      if (window.NtunhsDept) return NtunhsDept.normalize(d);
+      return d;
+    }
+
+    function resolveUserDepartment(user) {
+      const username = String(user.username || user["學號"] || "").trim();
+      const rawDept = user.department || user["系所"] || "";
+      const fromId = window.NtunhsDept ? NtunhsDept.fromStudentId(username) : "";
+      return fromId || normalizeDept(rawDept);
+    }
+
+    async function fetchJson(url, fallback) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        console.warn("讀取失敗：", url, err);
+        return fallback;
+      }
+    }
+
+    function renderCreditPage(user, dept, thresholds, courses, isSampleFallback) {
+      const rule = (thresholds.departments && thresholds.departments[dept]) || thresholds.default || { total: 128, categories: {} };
+      const total = Number(rule.total) || 0;
+
+      const earned = courses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0);
+      const remaining = Math.max(0, total - earned);
       const percent = total > 0 ? Math.min(100, (earned / total) * 100) : 0;
 
+      document.getElementById("creditSub").textContent =
+        `${dept || "系所未設定"}・畢業門檻 ${total} 學分・依你的修課紀錄自動計算`;
       document.getElementById("earnedCredits").textContent = earned;
       document.getElementById("remainingCredits").textContent = remaining;
+      document.getElementById("earnedFoot").textContent = `共 ${courses.length} 門課`;
+      document.getElementById("totalFoot").textContent = remaining > 0 ? `畢業門檻 ${total} 學分` : "已達畢業學分門檻 🎉";
       document.getElementById("overallPercent").textContent = `${percent.toFixed(1)}%`;
 
       const ring = document.getElementById("overallRing");
-      const circumference = 2 * Math.PI * 56;
-      ring.style.strokeDasharray = `${circumference}`;
-      ring.style.strokeDashoffset = `${circumference * (1 - percent / 100)}`;
+      ring.style.strokeDasharray = `${RING_CIRCUMFERENCE}`;
+      ring.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - percent / 100)}`;
+      ring.classList.toggle("is-done", percent >= 100);
 
-      const listEl = document.getElementById("categoryList");
-      listEl.innerHTML = data.categories.map((cat) => {
-        const catEarned = Number(cat.earned) || 0;
-        const catReq = Number(cat.required) || 0;
-        const barPct = catReq > 0 ? Math.min(100, (catEarned / catReq) * 100) : 0;
-        const colorClass = cat.color === "blue" ? "blue" : "red";
-
+      const byType = {};
+      courses.forEach((c) => {
+        const type = c.type || "專業選修";
+        byType[type] = (byType[type] || 0) + (Number(c.credits) || 0);
+      });
+      const categoryNames = [...CATEGORY_ORDER, ...Object.keys(rule.categories || {}).filter((n) => !CATEGORY_ORDER.includes(n))];
+      document.getElementById("categoryList").innerHTML = categoryNames.map((name) => {
+        const req = Number((rule.categories || {})[name]) || 0;
+        const got = byType[name] || 0;
+        const pct = req > 0 ? Math.min(100, (got / req) * 100) : 0;
+        const done = req > 0 && got >= req;
         return `
-          <div class="category-row">
-            <span class="cat-name">${cat.name}</span>
-            <div class="bar-track">
-              <div class="bar-fill bar-${colorClass}" style="width: ${barPct}%;"></div>
-            </div>
-            <span class="cat-ratio text-${colorClass}">${catEarned}/${catReq}</span>
+          <div class="category-row${done ? " is-done" : ""}">
+            <span class="cat-name">${escapeHtml(name)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+            <span class="cat-ratio align-right"><strong>${got}</strong> / ${req}</span>
           </div>
         `;
       }).join("");
+
+      const sorted = [...courses].sort((a, b) => String(a.semester).localeCompare(String(b.semester)) || String(a.name).localeCompare(String(b.name), "zh-Hant"));
+      document.getElementById("courseCountHint").textContent = `共 ${courses.length} 門・${earned} 學分`;
+      document.getElementById("courseTableBody").innerHTML = sorted.length
+        ? sorted.map((c) => `
+            <tr>
+              <td>${escapeHtml(c.semester || "-")}</td>
+              <td class="course-name-cell">${escapeHtml(c.name)}</td>
+              <td><span class="type-tag type-${CATEGORY_ORDER.indexOf(c.type || "專業選修")}">${escapeHtml(c.type || "專業選修")}</span></td>
+              <td class="align-right">${escapeHtml(c.credits ?? "-")}</td>
+              <td class="align-right">${escapeHtml(c.score ?? "-")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" class="empty-cell">目前沒有修課紀錄</td></tr>`;
+
+      document.getElementById("sourceNote").textContent = isSampleFallback
+        ? `※ 目前無後端修課紀錄，已套用「${dept || "未指定系所"}」對應科系範例課程（departments.js）`
+        : "※ 資料來源：已修課程.json（修課紀錄）、畢業門檻.json（各系門檻）";
     }
 
-    let currentData = defaultCreditData;
-    try {
-      const stored = JSON.parse(localStorage.getItem("studentCreditSummary"));
-      if (stored && Array.isArray(stored.categories)) {
-        currentData = stored;
-      }
-    } catch (e) {}
+    async function initCreditPage() {
+      const user = readActiveUser();
+      const username = String(user.username || user["學號"] || "").trim();
+      const dept = resolveUserDepartment(user);
 
-    renderCreditDashboard(currentData);
-    document.getElementById("settingsBtn").addEventListener("click", () => {
-      window.location.href = "個人帳號管理.html";
-    });
+      const [thresholds, completed] = await Promise.all([
+        fetchJson(`畢業門檻.json?t=${Date.now()}`, { departments: {}, default: { total: 128, categories: {} } }),
+        fetchJson(`/api/completed-courses?username=${encodeURIComponent(username)}&t=${Date.now()}`, { courses: [] })
+      ]);
+
+      const apiCourses = Array.isArray(completed.courses) ? completed.courses : [];
+      const fallbackCourses = window.NtunhsDept ? NtunhsDept.sampleCoursesFor(dept || username) : [];
+      const useFallback = apiCourses.length === 0 && fallbackCourses.length > 0;
+      const finalCourses = useFallback ? fallbackCourses : apiCourses;
+
+      renderCreditPage(user, dept, thresholds, finalCourses, useFallback);
+    }
+
+    initCreditPage();
   </script>
   <script src="portal-user-profile.js"></script>
 </body>

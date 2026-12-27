@@ -15,9 +15,10 @@ flowchart LR
         A[課程管理 / 帳號管理<br/>（管理者）]
     end
 
-    subgraph Server["Node.js 伺服器（backend/server.js）"]
-        ST[靜態檔案服務]
-        API[REST API<br/>/api/accounts<br/>/api/change-password<br/>/api/course-folder-files<br/>/api/save-course-excel]
+    subgraph Server["Node.js 伺服器（backend/）"]
+        ST[靜態檔案白名單<br/>lib/static.js]
+        API[REST API 與權限檢查<br/>lib/api.js]
+        AUTH[登入狀態與密碼雜湊<br/>lib/sessions.js、password.js]
     end
 
     subgraph Data["資料（database/）"]
@@ -29,6 +30,8 @@ flowchart LR
     L & S & Q & A -->|HTTP GET| ST
     L & A -->|fetch JSON| API
     ST --> PRG
+    ST --> AUTH
+    API --> AUTH
     API --> ACC
     API --> XLS
 ```
@@ -65,7 +68,7 @@ course-management-system/
 git clone https://github.com/final-team12/course-management-system.git
 cd course-management-system
 
-# 2. 進入後端資料夾（後端沒有外部相依套件，npm install 只會建立空的 node_modules）
+# 2. 進入後端資料夾並安裝套件（xlsx，用於讀寫課程 Excel 檔）
 cd backend
 npm install
 
@@ -74,7 +77,9 @@ cp ../.env.example ../.env
 
 # 4. 建立帳號資料檔（實際帳號不可提交到 GitHub）
 cp ../database/帳密.example.json ../database/帳密.json
-# 編輯 database/帳密.json，自行設定帳號密碼
+cp ../database/已修課程.example.json ../database/已修課程.json
+# 編輯 database/帳密.json，在 password 欄位設定密碼
+# 伺服器啟動時會自動把密碼轉成雜湊，檔案裡不會留下明文
 
 # 5. 啟動伺服器
 npm start
@@ -94,7 +99,9 @@ npm start
 
 - 不得提交 `.env`、API Key、密碼、私鑰或正式環境憑證
 - 實際帳號資料 `database/帳密.json` 已列入 `.gitignore`，只提交範本 `帳密.example.json`
-- 每次 push 會由 GitHub Actions 自動執行 CodeQL、npm audit、gitleaks，報告整理於 [security/](security/)
+- 密碼以 scrypt 雜湊儲存，登入與權限都由後端檢查
+- 執行資安測試：`cd backend && npm test`
+- 每次 push 會由 GitHub Actions 自動執行 CodeQL、npm audit、gitleaks 與資安測試，報告整理於 [security/](security/)
 
 ## 開發規範
 

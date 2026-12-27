@@ -10,6 +10,9 @@ node_modules/
 database/帳密.json
 帳密.json
 
+# 學生修課紀錄（含學號與成績，只提交 database/已修課程.example.json）
+已修課程.json
+
 # 系統與編輯器產生的檔案
 .DS_Store
 Thumbs.db

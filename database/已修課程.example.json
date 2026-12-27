@@ -1,0 +1,50 @@
+{
+  "source": "已修課程.json",
+  "note": "學生已修課程紀錄（範例資料）。type 是課程類別（專業必修／專業選修／跨系或跨領域課程／通識必修），學分查詢頁依此分類計算。目前無法直接連到學校 e-portfolio / iClass，先用這個檔案模擬學校的修課紀錄；之後若能從學校匯出成績單，照同樣格式填入即可。",
+  "students": {
+    "student001": [
+      {
+        "name": "醫療資訊概論",
+        "credits": 3,
+        "semester": "1131",
+        "score": 76,
+        "type": "專業必修"
+      },
+      {
+        "name": "健康經濟學",
+        "credits": 2,
+        "semester": "1132",
+        "score": 80,
+        "type": "跨系或跨領域課程"
+      },
+      {
+        "name": "統計學",
+        "credits": 2,
+        "semester": "1131",
+        "score": 78,
+        "type": "專業必修"
+      },
+      {
+        "name": "R語言統計",
+        "credits": 2,
+        "semester": "1141",
+        "score": 83,
+        "type": "專業選修"
+      },
+      {
+        "name": "大學國文",
+        "credits": 2,
+        "semester": "1131",
+        "score": 78,
+        "type": "通識必修"
+      },
+      {
+        "name": "計算機概論",
+        "credits": 3,
+        "semester": "1131",
+        "score": 84,
+        "type": "專業必修"
+      }
+    ]
+  }
+}

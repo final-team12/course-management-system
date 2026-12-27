@@ -6,10 +6,8 @@
     <title>課程管理 - 系統管理後台</title>
     <link rel="stylesheet" href="css/課程管理.css">
     <link rel="stylesheet" href="css/portal-theme.css">
-    <!-- 引入 SheetJS 用於讀取與解析 Excel (.xlsx, .xls, .csv) -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="vendor/xlsx.full.min.js"></script>
     <style>
-        /* 「請移至我」按鈕：平時咖啡底白字，滑鼠移入白底咖啡字（比照「查詢」按鈕設計） */
         .remark-link-btn {
             display: inline-block;
             padding: 5px 12px;
@@ -23,22 +21,34 @@
             cursor: pointer;
             transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-
         .remark-link-btn:hover,
         .remark-link-btn:focus-visible {
             background-color: #ffffff;
             color: #634932;
             border-color: #634932;
         }
-
-        /* 學年欄最右側查詢方格 */
+        .row-delete-btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: #c53030;
+            border: 1.5px solid #c53030;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .row-delete-btn:hover,
+        .row-delete-btn:focus-visible {
+            background-color: #c53030;
+            color: #ffffff;
+        }
         .semester-row-right {
             margin-left: auto;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
-
         .academic-year-search-input {
             width: 170px;
             padding: 6px 10px;
@@ -46,8 +56,6 @@
             border-radius: 5px;
             font-size: 13.5px;
         }
-
-        /* 顯示全部旁的「修改」與「儲存」按鈕 */
         .btn-sm-edit {
             padding: 6px 12px;
             background-color: #ed8936;
@@ -58,11 +66,6 @@
             font-weight: 600;
             cursor: pointer;
         }
-
-        .btn-sm-edit:hover {
-            background-color: #dd6b20;
-        }
-
         .btn-sm-save {
             padding: 6px 12px;
             background-color: #2f855a;
@@ -73,26 +76,56 @@
             font-weight: 600;
             cursor: pointer;
         }
-
-        .btn-sm-save:hover {
-            background-color: #276749;
-        }
-
         .row-inline-input {
-            width: 95px;
+            width: 100%;
+            min-width: 64px;
+            box-sizing: border-box;
             padding: 4px 6px;
             border: 1px solid #8c735b;
             border-radius: 4px;
             font-size: 12.5px;
+            background: #fffdf8;
         }
-
-        .sidebar-nav {
-            flex: 1;
+        .edit-mode-hint {
+            margin: 0 0 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #fff4e5;
+            border: 1px solid #f6ad55;
+            color: #7b341e;
+            font-size: 13px;
+        }
+        .pagination-bar {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 13px;
         }
-
-        /* 側邊欄最下方登出按鈕：紅框白底、無圖示、滑鼠移入淡紅底 */
+        .pagination-bar button {
+            padding: 5px 12px;
+            border: 1px solid #8c735b;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .pagination-bar button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        #courseDataTable.pick-mode tbody tr:not(.editing-row) { cursor: pointer; }
+        #courseDataTable.pick-mode tbody tr:not(.editing-row):hover {
+            background-color: #fde9cf;
+            outline: 2px solid #ed8936;
+            outline-offset: -2px;
+        }
+        #courseDataTable tbody tr.editing-row {
+            background-color: #fff7ec;
+            outline: 2px solid #2f855a;
+            outline-offset: -2px;
+        }
+        .sidebar-nav { flex: 1; display: flex; flex-direction: column; }
         .sidebar-logout-btn {
             margin-top: auto;
             width: 100%;
@@ -107,16 +140,7 @@
             font-weight: 600;
             border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.2s ease, color 0.2s ease;
         }
-
-        .sidebar-logout-btn:hover,
-        .sidebar-logout-btn:focus-visible {
-            background-color: #fff5f5;
-            color: #b91c1c;
-        }
-
-        /* 登出確認彈窗 */
         .logout-confirm-backdrop {
             position: fixed;
             inset: 0;
@@ -126,88 +150,50 @@
             align-items: center;
             z-index: 400;
         }
-
-        .logout-confirm-backdrop.hidden {
-            display: none;
-        }
-
+        .logout-confirm-backdrop.hidden { display: none; }
         .logout-confirm-box {
             background-color: #d9d9d9;
             border-radius: 8px;
             padding: 20px 32px 24px;
             min-width: 260px;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
         }
-
-        .logout-confirm-title {
-            font-size: 17px;
-            font-weight: 600;
-            color: #111111;
-            margin-bottom: 18px;
-        }
-
-        .logout-confirm-actions {
-            display: flex;
-            justify-content: center;
-            gap: 28px;
-        }
-
+        .logout-confirm-title { font-size: 17px; font-weight: 600; margin-bottom: 18px; }
+        .logout-confirm-actions { display: flex; justify-content: center; gap: 28px; }
         .logout-choice-btn {
             min-width: 78px;
             padding: 7px 18px;
             background-color: #ffffff;
-            color: #111111;
             border: 1px solid #bdbdbd;
             border-radius: 8px;
-            font-size: 16px;
-            font-weight: 500;
             cursor: pointer;
-            transition: background-color 0.15s ease, transform 0.15s ease;
-        }
-
-        .logout-choice-btn:hover {
-            background-color: #f2f2f2;
-            transform: translateY(-1px);
         }
     </style>
+    <link rel="stylesheet" href="css/portal-layout.css">
+    <script src="departments.js"></script>
 </head>
 <body>
     <div class="bg-overlay"></div>
-
-    <!-- 左側漢堡選單按鈕 -->
-    <button id="hamburgerBtn" class="hamburger-btn" title="開啟選單">
-        <span></span>
-        <span></span>
-        <span></span>
-    </button>
-
-    <!-- 左側滑出式側邊欄 -->
+    <button id="hamburgerBtn" class="hamburger-btn" title="開啟選單"><span></span><span></span><span></span></button>
     <aside id="sidebar" class="sidebar">
         <div class="sidebar-header">
             <h3>系統管理選單</h3>
             <button id="closeSidebarBtn" class="close-sidebar" title="關閉選單">&times;</button>
         </div>
         <nav class="sidebar-nav">
-            <a href="課程管理.html" class="nav-item active" data-page="course">
-                <span class="nav-icon">📚</span> 課程管理
-            </a>
-            <a href="所有個人帳號管理.html" class="nav-item" data-page="account">
-                <span class="nav-icon">👥</span> 所有個人帳號管理
-            </a>
+            <a href="課程管理.html" class="nav-item active" data-page="course"><span class="nav-icon">📚</span> 課程管理</a>
+            <a href="所有個人帳號管理.html" class="nav-item" data-page="account"><span class="nav-icon">👥</span> 所有個人帳號管理</a>
             <button type="button" id="sidebarLogoutBtn" class="sidebar-logout-btn" data-page="logout">登出</button>
         </nav>
     </aside>
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <!-- 左下角功能按鈕區 -->
     <div class="bottom-left-actions">
         <button class="circle-btn" title="系統設定">⚙️</button>
         <button id="logoutBtn" class="circle-btn" title="登出系統">🚪</button>
         <div class="avatar-circle" title="系統管理員">👤</div>
     </div>
 
-    <!-- 右側懸浮操作區：上傳課程檔案 -->
     <div class="right-floating-actions">
         <div class="portal-admin-profile portal-user-widget">
             <div class="portal-admin-icons portal-user-actions">
@@ -227,9 +213,7 @@
         </button>
     </div>
 
-    <!-- 主要內容版面 -->
     <main class="main-container">
-        <!-- 中央課程管理查詢面板 -->
         <section class="course-panel">
             <div class="panel-header">
                 <span>課程管理</span>
@@ -237,7 +221,6 @@
             </div>
 
             <form id="searchForm" class="filter-table">
-                <!-- 第一列：學年期 & 學年最右側查詢方格 -->
                 <div class="filter-row">
                     <div class="filter-label">學年期：</div>
                     <div class="filter-cell full-span flex-row">
@@ -252,39 +235,22 @@
                         </select>
                         <button type="button" id="openSemesterBtn" class="btn-blue">開課系統</button>
                         <div class="semester-row-right">
-                            <label for="academicYearSearchInput">學年</label>
-                            <input type="text" id="academicYearSearchInput" class="academic-year-search-input" placeholder="輸入學年或關鍵字搜尋...">
+                            <label for="academicYearSearchInput">搜尋</label>
+                            <input type="text" id="academicYearSearchInput" class="academic-year-search-input" placeholder="輸入關鍵字搜尋...">
                         </div>
                     </div>
                 </div>
 
-                <!-- 第二列：學制 & 系所 -->
                 <div class="filter-row">
-                    <div class="filter-label">學制：</div>
-                    <div class="filter-cell checkbox-group">
-                        <label><input type="checkbox" name="eduSystem" value="日間部"> 日間部</label>
-                        <label><input type="checkbox" name="eduSystem" value="進修推廣部"> 進修推廣部</label>
-                        <label><input type="checkbox" name="eduSystem" value="產學攜手專班"> 產學攜手專班</label>
-                        <label><input type="checkbox" name="eduSystem" value="專科"> 專科</label>
-                        <label><input type="checkbox" name="eduSystem" value="博士生"> 博士生</label>
-                    </div>
+                    
                     <div class="filter-label">系所：</div>
                     <div class="filter-cell">
                         <select id="departmentSelect" class="form-select">
                             <option value="">全部系所</option>
-                            <option value="資訊管理系">資訊管理系</option>
-                            <option value="護理系">護理系</option>
-                            <option value="幼保系">幼保系</option>
-                            <option value="高齡健康照護系">高齡健康照護系</option>
-                            <option value="生死與健康心理諮商系">生死與健康心理諮商系</option>
-                            <option value="運動保健系">運動保健系</option>
-                            <option value="健康事業管理系">健康事業管理系</option>
-                            <option value="通識教育中心">通識教育中心</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- 第三列：部別 & 年級 -->
                 <div class="filter-row">
                     <div class="filter-label">部別：</div>
                     <div class="filter-cell checkbox-group">
@@ -310,7 +276,6 @@
                     </div>
                 </div>
 
-                <!-- 第四列：課別 & 星期 -->
                 <div class="filter-row">
                     <div class="filter-label">課別：</div>
                     <div class="filter-cell checkbox-group">
@@ -331,7 +296,6 @@
                     </div>
                 </div>
 
-                <!-- 第五列：節次 -->
                 <div class="filter-row">
                     <div class="filter-label">節次：</div>
                     <div class="filter-cell full-span checkbox-group">
@@ -352,7 +316,6 @@
                     </div>
                 </div>
 
-                <!-- 第六列：課程類型註記 & 學程 -->
                 <div class="filter-row">
                     <div class="filter-label">課程類型<br>註記：</div>
                     <div class="filter-cell checkbox-group">
@@ -374,7 +337,6 @@
                     </div>
                 </div>
 
-                <!-- 第七列：課程 & 教師 -->
                 <div class="filter-row">
                     <div class="filter-label">課程：</div>
                     <div class="filter-cell inline-inputs">
@@ -388,7 +350,6 @@
                     </div>
                 </div>
 
-                <!-- 第八列：編號 & 地點/備註 -->
                 <div class="filter-row">
                     <div class="filter-label">編號：</div>
                     <div class="filter-cell inline-inputs">
@@ -400,14 +361,12 @@
                     </div>
                 </div>
 
-                <!-- 底部按鈕列 -->
                 <div class="form-actions">
                     <button type="submit" id="searchBtn" class="btn-brown">查詢</button>
                     <button type="button" id="resetBtn" class="btn-outline">清除</button>
                 </div>
             </form>
 
-            <!-- 課程資料顯示表格區（固定 14 欄） -->
             <div id="courseResultSection" class="result-section">
                 <div class="result-header">
                     <h4>課程資料列表（顯示 <span id="courseCount">0</span> 筆）</h4>
@@ -415,44 +374,39 @@
                         <button type="button" id="showAllDataBtn" class="btn-sm-secondary">顯示全部</button>
                         <button type="button" id="headerEditBtn" class="btn-sm-edit">修改</button>
                         <button type="button" id="headerSaveBtn" class="btn-sm-save" style="display: none;">儲存</button>
+                        <button type="button" id="headerCancelBtn" class="btn-sm-secondary" style="display: none;">取消</button>
                         <button type="button" id="clearDataBtn" class="btn-sm-danger">清空匯入資料</button>
                     </div>
                 </div>
-                <div class="table-wrapper">
+                <div id="editModeHint" class="edit-mode-hint" hidden>✏️ 修改模式：請直接點選要修改的那一列課程，改完按「儲存」。</div>
+                <div class="table-wrapper" id="courseTableWrapper">
                     <table id="courseDataTable">
                         <thead>
                             <tr>
-                                <th>編號</th>
-                                <th>學期</th>
-                                <th>系所</th>
-                                <th>年級</th>
-                                <th>班組</th>
-                                <th>科目名稱</th>
-                                <th>教師姓名</th>
-                                <th>上課人數</th>
-                                <th>學分數</th>
-                                <th>課別</th>
-                                <th>地點</th>
-                                <th>星期</th>
-                                <th>節次</th>
-                                <th>備註</th>
+                                <th>編號</th><th>學期</th><th>系所</th><th>年級</th><th>班組</th>
+                                <th>科目名稱</th><th>教師姓名</th><th>上課人數</th><th>學分數</th>
+                                <th>課別</th><th>地點</th><th>星期</th><th>節次</th><th>備註</th><th>刪除</th>
                             </tr>
                         </thead>
                         <tbody id="courseTableBody">
                             <tr>
-                                <td colspan="14" class="empty-row">目前尚無課程資料，請點擊右側「上傳課程檔案」匯入 Excel</td>
+                                <td colspan="15" class="empty-row">正在載入課程資料...</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="pagination-bar" id="paginationBar">
+                    <button type="button" id="prevPageBtn">上一頁</button>
+                    <span id="pageInfoText">第 1 / 1 頁</span>
+                    <button type="button" id="nextPageBtn">下一頁</button>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- 是否要登出確認彈窗 -->
-    <div id="logoutConfirmBackdrop" class="logout-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="logoutConfirmTitle">
+    <div id="logoutConfirmBackdrop" class="logout-confirm-backdrop hidden" role="dialog" aria-modal="true">
         <div class="logout-confirm-box">
-            <div id="logoutConfirmTitle" class="logout-confirm-title">是否要登出</div>
+            <div class="logout-confirm-title">是否要登出</div>
             <div class="logout-confirm-actions">
                 <button type="button" id="confirmLogoutYesBtn" class="logout-choice-btn">是</button>
                 <button type="button" id="confirmLogoutNoBtn" class="logout-choice-btn">否</button>
@@ -460,7 +414,6 @@
         </div>
     </div>
 
-    <!-- 圖二：上傳課程檔案彈出視窗 (Modal) -->
     <div id="uploadModalBackdrop" class="modal-backdrop hidden">
         <div class="upload-modal">
             <div class="modal-header">
@@ -471,12 +424,10 @@
                 <div id="dropZone" class="drop-zone">
                     <div class="drop-icon">📊</div>
                     <p class="drop-title">將一個或多個 Excel 檔案拖曳至此處，或點擊選擇檔案</p>
-                    <p class="drop-subtitle">支援格式：.xlsx、.xls、.csv（可按 Ctrl / Shift 一次選多個檔案）</p>
+                    <p class="drop-subtitle">支援格式：.xlsx、.xls、.csv</p>
                     <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" multiple hidden>
                     <button type="button" id="selectFileBtn" class="btn-select-file">選擇檔案</button>
                 </div>
-
-                <!-- 檔案讀取狀態與預覽資訊 -->
                 <div id="uploadFileInfo" class="upload-file-info hidden">
                     <div class="file-meta">
                         <span id="selectedFileName" class="file-name">尚未選擇檔案</span>
@@ -495,7 +446,6 @@
         </div>
     </div>
 
-    <!-- 課表備註與課程中文摘要彈出視窗 -->
     <div id="remarkModalBackdrop" class="modal-backdrop hidden">
         <div class="upload-modal remark-modal">
             <div class="modal-header">
@@ -545,455 +495,240 @@
 
         const SCHEDULE_REMARK_ALIASES = ['課表備註', '備註', 'schedule_remark', 'remark'];
         const CHINESE_ABSTRACT_ALIASES = ['課程中文摘要', '中文摘要', '課程摘要', '摘要', 'abstract'];
-        const DEPT_CODE_ALIASES = ['系所代碼', '系所代號', '開課系所代碼', '單位代碼', '單位代號', 'deptcode', 'departmentcode'];
+        const DEPT_CODE_ALIASES = [
+            '系所代碼', '系所代號', '開課系所代碼', '單位代碼', '單位代號',
+            '課程代碼', '科目代號', '課號', '開課序號', 'deptcode', 'departmentcode'
+        ];
 
         const SHARED_COURSES_KEY = "ntunhs_courses_shared";
+        const ADMIN_CACHE_KEY = "ntunhs_admin_courses_v7";
         const COURSE_FOLDER_NAME = "所有課程";
         const COURSE_FOLDER_API = "/api/course-folder-files";
+        const STARTUP_SYNC_TIMEOUT_MS = 4500;
+        const PAGE_SIZE = 100;
 
-        function canonicalDepartmentName(rawDept = "", deptCode = "", fallbackText = "") {
-            const cleanCode = String(deptCode || "").replace(/\s+/g, "").trim();
-            const prefix2 = cleanCode.slice(0, 2);
-            if (prefix2 === "22") return "資訊管理系";
-            if (prefix2 === "21") return "健康事業管理系";
-
-            const dept = String(rawDept || "").trim();
-            if (dept === "資管系" || dept === "資訊管理系" || dept.includes("資管") || dept.startsWith("22")) {
-                return "資訊管理系";
-            }
-            if (dept === "健管系" || dept === "健康事業管理系" || dept.includes("健管") || dept.startsWith("21")) {
-                return "健康事業管理系";
-            }
-
-            const extra = String(fallbackText || "").trim();
-            if (extra.includes("資管") || /\b22\d*/.test(extra)) {
-                return "資訊管理系";
-            }
-            if (extra.includes("健管") || /\b21\d*/.test(extra)) {
-                return "健康事業管理系";
-            }
-
-            return dept;
-        }
-
-        function normalizeCourseItem(raw = {}, index = 0) {
-            const extraHint = [
-                raw["班組"], raw["上課班組"], raw["開課單位"], raw["單位"], raw["系所別"], raw["科目名稱"], raw["課程名稱"]
-            ].filter(Boolean).join(" ");
-
-            const normalizedDept = canonicalDepartmentName(
-                raw.department || raw["系所"] || "",
-                raw.deptCode || raw["系所代碼"] || raw["系所代號"] || raw["單位代碼"] || "",
-                extraHint
-            );
-
-            const normalizedSemester = String(
-                raw.semester || raw["學期"] || raw["學年期"] || ""
-            )
-                .replace(/[^0-9]/g, "")
-                .slice(0, 4);
-
-            const timeLocation = [
-                raw["地點"],
-                raw["星期"],
-                raw["節次"]
-            ].filter(Boolean).join(" ");
-
-            return {
-                id: raw.id || raw["課程代碼"] || raw["編號"] || `CRS-${Date.now()}-${index}`,
-                semester: normalizedSemester,
-                department: normalizedDept,
-                deptShort: normalizedDept === "資訊管理系" ? "資訊管理系" : normalizedDept,
-                program: String(raw.program || raw["學程"] || raw["_課表備註"] || "").trim(),
-                courseType: String(raw.courseType || raw["課別"] || raw["課別名稱"] || "").trim(),
-                name: String(raw.name || raw["課程名稱"] || raw["科目中文名稱"] || raw["科目名稱"] || "").trim(),
-                teacher: String(raw.teacher || raw["教師"] || raw["授課教師姓名"] || raw["教師姓名"] || "").trim(),
-                grade: String(raw.grade || raw["年級"] || "").trim(),
-                timeLocation: String(
-                    raw.timeLocation || raw["地點與時間"] || raw["上課時間地點"] || timeLocation || raw["上課班組"] || ""
-                ).trim(),
-                note: String(raw.note || raw["_課表備註"] || raw["課表備註"] || "").trim(),
-                summary: String(raw.summary || raw["_課程中文摘要"] || raw["課程中文摘要"] || "").trim(),
-                raw
-            };
-        }
-
-        function saveSharedCourses(courses) {
-            const normalized = (Array.isArray(courses) ? courses : []).map(normalizeCourseItem);
-            localStorage.setItem(SHARED_COURSES_KEY, JSON.stringify(normalized));
-            return normalized;
-        }
-
-        function onCoursesImported(coursesFromExcel) {
-            saveSharedCourses(coursesFromExcel);
-        }
+        const DEPT_CODE_RULES = [
+            { regex: /^111[0-9A-Z]{2}$/, name: '護理系' },
+            { regex: /^331[0-9A-Z]{2}$/, name: '生死與健康心理諮商系' },
+            { regex: /^1C[0-9A-Z]{3}$/, name: '護理助產及婦女健康系' },
+            { regex: /^22[0-9A-Z]{3}$/, name: '資訊管理系' },
+            { regex: /^31[0-9A-Z]{3}$/, name: '幼保系' },
+            { regex: /^13[0-9A-Z]{3}$/, name: '高齡健康照護系' },
+            { regex: /^23[0-9A-Z]{3}$/, name: '休閒產業與健康促進系' },
+            { regex: /^24[0-9A-Z]{3}$/, name: '長期照護系' },
+            { regex: /^25[0-9A-Z]{3}$/, name: '語言治療與聽力學系' },
+            { regex: /^32[0-9A-Z]{3}$/, name: '運動保健系' },
+            { regex: /^33[0-9A-Z]{3}$/, name: '生死與健康心理諮商系' },
+            { regex: /^21[0-9A-Z]{3}$/, name: '健康事業管理系' }
+        ];
 
         const PROGRAM_BY_DEPT = {
             '資訊管理系': ['醫療資訊學程', '人工智慧應用學程'],
-            '健康事業管理系': [
-                '健康保險',
-                '人工智慧與營運決策',
-                '健康照護品質管理',
-                '醫藥行銷',
-                '醫療資訊管理'
-            ]
+            '健康事業管理系': ['健康保險', '人工智慧與營運決策', '健康照護品質管理', '醫藥行銷', '醫療資訊管理'],
+            '幼保系': ['嬰幼兒保育與教保學程']
         };
 
         let importedCourses = [];
         let pendingWorkbooks = [];
         let pendingSheetData = [];
         let editingRowIndex = null;
+        let isEditMode = false;
+        let lastRenderedList = [];
+        let lastEmptyMessage = '查無符合條件的課程資料';
+        let currentPage = 1;
+        let lastFolderFingerprint = '';
 
-        const hamburgerBtn = document.getElementById('hamburgerBtn');
-        const sidebar = document.getElementById('sidebar');
-        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
-        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
-        const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const logoutConfirmBackdrop = document.getElementById('logoutConfirmBackdrop');
-        const confirmLogoutYesBtn = document.getElementById('confirmLogoutYesBtn');
-        const confirmLogoutNoBtn = document.getElementById('confirmLogoutNoBtn');
-
+        const dataStatusBadge = document.getElementById('dataStatusBadge');
+        const courseTableBody = document.getElementById('courseTableBody');
+        const courseCount = document.getElementById('courseCount');
+        const courseTableWrapper = document.getElementById('courseTableWrapper');
+        const courseDataTable = document.getElementById('courseDataTable');
         const departmentSelect = document.getElementById('departmentSelect');
         const programSelect = document.getElementById('programSelect');
         const academicYearSearchInput = document.getElementById('academicYearSearchInput');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const pageInfoText = document.getElementById('pageInfoText');
 
-        const openUploadModalBtn = document.getElementById('openUploadModalBtn');
-        const uploadModalBackdrop = document.getElementById('uploadModalBackdrop');
-        const closeUploadModalBtn = document.getElementById('closeUploadModalBtn');
-        const cancelUploadBtn = document.getElementById('cancelUploadBtn');
-        const dropZone = document.getElementById('dropZone');
-        const selectFileBtn = document.getElementById('selectFileBtn');
-        const excelFileInput = document.getElementById('excelFileInput');
-        const uploadFileInfo = document.getElementById('uploadFileInfo');
-        const selectedFileName = document.getElementById('selectedFileName');
-        const parsedRowCount = document.getElementById('parsedRowCount');
-        const sheetSelectorBox = document.getElementById('sheetSelectorBox');
-        const sheetSelect = document.getElementById('sheetSelect');
-        const confirmImportBtn = document.getElementById('confirmImportBtn');
+        function cleanCourseCode(value = '') {
+            return String(value || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+        }
+        function isMasterCourseCode(code = '') {
+            return /^[0-9A-Z]{3}6[0-9A-Z]$/.test(cleanCourseCode(code));
+        }
+        function matchDeptCodeRule(value = '') {
+            const cleaned = cleanCourseCode(value);
+            if (!cleaned) return '';
+            for (const rule of DEPT_CODE_RULES) {
+                if (rule.regex.test(cleaned)) return rule.name;
+            }
+            return '';
+        }
+        function formatTeacherDisplay(rawTeacher = '') {
+            const text = String(rawTeacher || '').trim();
+            if (!text) return '';
+            const parts = text.split(/[\r\n、,，/／;；]+/)
+                .map(s => s.replace(/^\s*\d+\s*[.、．)）\-:]\s*/, '').trim())
+                .filter(Boolean);
+            return parts.length <= 1 ? (parts[0] || text) : parts.join('\n');
+        }
+        function canonicalDepartmentName(rawDept = "", deptCode = "", fallbackText = "") {
+            const rawTrim = String(rawDept || "").trim();
+            if (rawTrim === "幼保系" || rawTrim === "幼兒保育系" || rawTrim === "嬰幼兒保育系" || rawTrim === "嬰幼兒保護系") {
+                return "幼保系";
+            }
+            const byRule = matchDeptCodeRule(deptCode) || matchDeptCodeRule(rawDept);
+            if (byRule) return byRule;
+            const Dept = window.NtunhsDept;
+            const byCode = Dept ? Dept.fromCourseCode(deptCode) : "";
+            if (byCode) return byCode === "嬰幼兒保護系" ? "幼保系" : byCode;
+            if (rawTrim && Dept) {
+                const normalized = Dept.normalize(rawTrim);
+                if (normalized === "嬰幼兒保護系") return "幼保系";
+                if (Dept.names().includes(normalized)) return normalized;
+            }
+            const extra = String(fallbackText || "").trim();
+            if (extra.includes("幼保") || extra.includes("嬰幼兒")) return "幼保系";
+            if (extra.includes("資管")) return "資訊管理系";
+            if (extra.includes("健管")) return "健康事業管理系";
+            return rawTrim;
+        }
 
-        const remarkModalBackdrop = document.getElementById('remarkModalBackdrop');
-        const closeRemarkModalBtn = document.getElementById('closeRemarkModalBtn');
-        const okRemarkModalBtn = document.getElementById('okRemarkModalBtn');
-        const remarkModalTitle = document.getElementById('remarkModalTitle');
-        const remarkCourseMeta = document.getElementById('remarkCourseMeta');
-        const modalScheduleRemark = document.getElementById('modalScheduleRemark');
-        const modalChineseAbstract = document.getElementById('modalChineseAbstract');
+        // 解析年級欄位：支援 "1"、"1年級"、"一"、"1,3"、"1~3"，避免字串 includes 誤判
+        const CHINESE_GRADE_MAP = { '一': '1', '二': '2', '三': '3', '四': '4', '五': '5', '六': '6', '七': '7' };
+        function extractGrades(rawGrade = '') {
+            const text = String(rawGrade || '').trim();
+            if (!text) return [];
+            const set = new Set();
 
-        const searchForm = document.getElementById('searchForm');
-        const resetBtn = document.getElementById('resetBtn');
-        const courseTableBody = document.getElementById('courseTableBody');
-        const courseCount = document.getElementById('courseCount');
-        const dataStatusBadge = document.getElementById('dataStatusBadge');
-        const showAllDataBtn = document.getElementById('showAllDataBtn');
-        const headerEditBtn = document.getElementById('headerEditBtn');
-        const headerSaveBtn = document.getElementById('headerSaveBtn');
-        const clearDataBtn = document.getElementById('clearDataBtn');
+            const rangeRegex = /([1-7])\s*(?:~|-|～|至)\s*([1-7])/g;
+            let m;
+            while ((m = rangeRegex.exec(text)) !== null) {
+                const s = parseInt(m[1], 10);
+                const e = parseInt(m[2], 10);
+                for (let g = Math.min(s, e); g <= Math.max(s, e); g++) set.add(String(g));
+            }
+
+            (text.match(/[1-7]/g) || []).forEach(d => set.add(d));
+
+            (text.match(/[一二三四五六七]/g) || []).forEach(ch => {
+                if (CHINESE_GRADE_MAP[ch]) set.add(CHINESE_GRADE_MAP[ch]);
+            });
+
+            return Array.from(set);
+        }
+
+        const WEEKDAY_TOKEN_MAP = {
+            '1': '一', '一': '一', '週一': '一', '周一': '一', '星期一': '一',
+            '2': '二', '二': '二', '週二': '二', '周二': '二', '星期二': '二',
+            '3': '三', '三': '三', '週三': '三', '周三': '三', '星期三': '三',
+            '4': '四', '四': '四', '週四': '四', '周四': '四', '星期四': '四',
+            '5': '五', '五': '五', '週五': '五', '周五': '五', '星期五': '五',
+            '6': '六', '六': '六', '週六': '六', '周六': '六', '星期六': '六',
+            '7': '日', '0': '日', '日': '日', '天': '日', '週日': '日', '周日': '日', '星期日': '日'
+        };
+        function normalizeWeekdays(rawWeekday = '') {
+            const text = String(rawWeekday || '').trim().toUpperCase();
+            if (!text) return [];
+            const tokens = text.match(/(?:星期|週|周)?[一二三四五六日天0-7]/g) || [];
+            const set = new Set();
+            tokens.forEach(tok => { if (WEEKDAY_TOKEN_MAP[tok]) set.add(WEEKDAY_TOKEN_MAP[tok]); });
+            return Array.from(set);
+        }
+        function extractPeriods(rawPeriod = '') {
+            const text = String(rawPeriod || '').trim();
+            if (!text) return [];
+            const set = new Set();
+            const rangeRegex = /(\d{1,2})\s*(?:~|-|～|至)\s*(\d{1,2})/g;
+            let match;
+            while ((match = rangeRegex.exec(text)) !== null) {
+                const start = parseInt(match[1], 10);
+                const end = parseInt(match[2], 10);
+                if (start <= end && end - start <= 20) {
+                    for (let n = start; n <= end; n++) set.add(String(n));
+                }
+            }
+            (text.match(/\d{1,2}/g) || []).forEach(n => set.add(String(parseInt(n, 10))));
+            return Array.from(set);
+        }
+
+        function normalizeCourseItem(raw = {}, index = 0) {
+            const extraHint = [raw["班組"], raw["上課班組"], raw["開課單位"], raw["科目名稱"], raw["課程名稱"]].filter(Boolean).join(" ");
+            const codeCandidate = raw.deptCode || raw["系所代碼"] || raw["系所代號"] || raw["_系所代碼"] || raw["_課程代碼"] || raw["編號"] || "";
+            const normalizedDept = canonicalDepartmentName(raw.department || raw["系所"] || "", codeCandidate, extraHint);
+            const normalizedSemester = String(raw.semester || raw["學期"] || raw["學年期"] || "").replace(/[^0-9]/g, "").slice(0, 4);
+            const timeLocation = [raw["地點"], raw["星期"], raw["節次"]].filter(Boolean).join(" ");
+            return {
+                id: raw.id || raw["課程代碼"] || raw["編號"] || `CRS-${Date.now()}-${index}`,
+                semester: normalizedSemester,
+                department: normalizedDept,
+                deptShort: normalizedDept,
+                program: String(raw.program || raw["學程"] || raw["_課表備註"] || "").trim(),
+                courseType: String(raw.courseType || raw["課別"] || raw["課別名稱"] || "").trim(),
+                name: String(raw.name || raw["課程名稱"] || raw["科目中文名稱"] || raw["科目名稱"] || "").trim(),
+                teacher: String(raw.teacher || raw["教師"] || raw["授課教師姓名"] || raw["教師姓名"] || "").trim(),
+                grade: String(raw.grade || raw["年級"] || "").trim(),
+                timeLocation: String(raw.timeLocation || raw["地點與時間"] || timeLocation || "").trim(),
+                note: String(raw.note || raw["_課表備註"] || raw["課表備註"] || "").trim(),
+                summary: String(raw.summary || raw["_課程中文摘要"] || raw["課程中文摘要"] || "").trim()
+            };
+        }
+        function safeSetLocalStorage(key, value) {
+            try { localStorage.setItem(key, value); return true; } catch { return false; }
+        }
+        function persistAdminCourses(courses) {
+            const list = Array.isArray(courses) ? courses : [];
+            const fullJson = JSON.stringify(list.map(c => { const copy = { ...c }; delete copy.raw; return copy; }));
+            if (safeSetLocalStorage(ADMIN_CACHE_KEY, fullJson)) return true;
+            const slimJson = JSON.stringify(list.map(c => ({ ...c, raw: undefined, _課程中文摘要: '', summary: '' })));
+            return safeSetLocalStorage(ADMIN_CACHE_KEY, slimJson);
+        }
+        function saveSharedCourses(courses) {
+            const normalized = (Array.isArray(courses) ? courses : []).map((item, idx) => {
+                const norm = normalizeCourseItem(item, idx);
+                delete norm.raw;
+                return norm;
+            });
+            safeSetLocalStorage(SHARED_COURSES_KEY, JSON.stringify(normalized));
+            return normalized;
+        }
+        function updateDataStatus(elapsedMs = null) {
+            const suffix = elapsedMs !== null ? `（${(elapsedMs / 1000).toFixed(2)}s）` : '';
+            dataStatusBadge.textContent = `目前載入：${importedCourses.length} 筆課程${suffix}`;
+        }
 
         function updateProgramOptions(deptName) {
             programSelect.innerHTML = '<option value="">全部學程</option>';
             const canonicalDept = canonicalDepartmentName(deptName);
-            const programs = PROGRAM_BY_DEPT[canonicalDept] || [];
-            programs.forEach(prog => {
+            (PROGRAM_BY_DEPT[canonicalDept] || []).forEach(prog => {
                 const opt = document.createElement('option');
-                opt.value = prog;
-                opt.textContent = prog;
+                opt.value = prog; opt.textContent = prog;
                 programSelect.appendChild(opt);
             });
         }
-
-        departmentSelect.addEventListener('change', (e) => {
-            updateProgramOptions(e.target.value);
-        });
-
-        function parseSheetRowsToCourses(rows2D) {
-            if (!rows2D || rows2D.length === 0) return [];
-            const headerIdx = detectHeaderRowIndex(rows2D);
-            const headersRow = rows2D[headerIdx];
-            const dataRows = rows2D.slice(headerIdx + 1).filter(r =>
-                Array.isArray(r) && r.some(cell => String(cell || '').trim() !== '')
-            );
-            return dataRows.map((r, idx) => normalizeRowFromHeaders(headersRow, r, idx));
-        }
-
-        function mergeUniqueCourses(baseList, extraList) {
-            const map = new Map();
-            [...baseList, ...extraList].forEach((item) => {
-                const key = [
-                    item['學期'] || '',
-                    canonicalDepartmentName(item['系所'] || '', item['_系所代碼'] || '', item['班組'] || ''),
-                    item['年級'] || '',
-                    item['班組'] || '',
-                    item['科目名稱'] || '',
-                    item['教師姓名'] || '',
-                    item['星期'] || '',
-                    item['節次'] || ''
-                ].join('|');
-                map.set(key, item);
+        if (window.NtunhsDept) {
+            NtunhsDept.DEPARTMENTS.forEach((d) => {
+                const opt = document.createElement('option');
+                const label = d.name === '嬰幼兒保護系' ? '幼保系' : d.name;
+                opt.value = label; opt.textContent = label;
+                departmentSelect.appendChild(opt);
             });
-            return Array.from(map.values());
-        }
-
-        async function syncCoursesFromFolder() {
-            try {
-                let files = [];
-                const listRes = await fetch(`${COURSE_FOLDER_API}?t=${Date.now()}`);
-                if (listRes.ok) {
-                    const payload = await listRes.json();
-                    files = Array.isArray(payload.files) ? payload.files : [];
-                } else {
-                    const manifestRes = await fetch(`/${encodeURIComponent(COURSE_FOLDER_NAME)}/files.json?t=${Date.now()}`);
-                    if (manifestRes.ok) {
-                        const mData = await manifestRes.json();
-                        files = Array.isArray(mData) ? mData : (Array.isArray(mData.files) ? mData.files : []);
-                    }
-                }
-
-                if (files.length === 0) return false;
-
-                const folderRows = [];
-                for (const fileName of files) {
-                    if (!/\.(xlsx|xls|csv)$/i.test(fileName)) continue;
-                    const fileUrl = `/${encodeURIComponent(COURSE_FOLDER_NAME)}/${encodeURIComponent(fileName)}?t=${Date.now()}`;
-                    const fileRes = await fetch(fileUrl);
-                    if (!fileRes.ok) continue;
-
-                    const buf = await fileRes.arrayBuffer();
-                    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-                    wb.SheetNames.forEach((sName) => {
-                        const sheet = wb.Sheets[sName];
-                        const rows2D = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-                        folderRows.push(...parseSheetRowsToCourses(rows2D));
-                    });
-                }
-
-                if (folderRows.length > 0) {
-                    importedCourses = mergeUniqueCourses(importedCourses, folderRows);
-                    localStorage.setItem('ntunhs_admin_courses_v6', JSON.stringify(importedCourses));
-                    onCoursesImported(importedCourses);
-                    updateDataStatus();
-                    renderCourseTable(importedCourses);
-                    return true;
-                }
-                return false;
-            } catch (err) {
-                console.warn('自動讀取「所有課程」資料夾失敗:', err);
-                return false;
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            updateProgramOptions(departmentSelect.value);
-            const savedData = localStorage.getItem('ntunhs_admin_courses_v6');
-            if (savedData) {
-                try {
-                    const parsed = JSON.parse(savedData);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        importedCourses = parsed.map((row) => ({
-                            ...row,
-                            '系所': canonicalDepartmentName(row['系所'] || '', row['_系所代碼'] || '', row['班組'] || '')
-                        }));
-                        saveSharedCourses(importedCourses);
-                        updateDataStatus();
-                        renderCourseTable(importedCourses);
-                    }
-                } catch (e) {
-                    console.error('讀取已儲存課程資料失敗:', e);
-                }
-            }
-            await syncCoursesFromFolder();
-        });
-
-        function toggleSidebar(open) {
-            sidebar.classList.toggle('open', open);
-            sidebarBackdrop.classList.toggle('show', open);
-        }
-        hamburgerBtn.addEventListener('click', () => toggleSidebar(true));
-        closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
-        sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
-
-        function openLogoutConfirm() {
-            logoutConfirmBackdrop.classList.remove('hidden');
-        }
-
-        function closeLogoutConfirm() {
-            logoutConfirmBackdrop.classList.add('hidden');
-        }
-
-        sidebarLogoutBtn.addEventListener('click', () => {
-            toggleSidebar(false);
-            openLogoutConfirm();
-        });
-
-        logoutBtn.addEventListener('click', openLogoutConfirm);
-
-        confirmLogoutYesBtn.addEventListener('click', () => {
-            sessionStorage.removeItem('ntunhs_active_user');
-            window.location.href = '首頁.html';
-        });
-
-        confirmLogoutNoBtn.addEventListener('click', closeLogoutConfirm);
-
-        logoutConfirmBackdrop.addEventListener('click', (e) => {
-            if (e.target === logoutConfirmBackdrop) closeLogoutConfirm();
-        });
-
-        function openUploadModal() {
-            resetModalState();
-            uploadModalBackdrop.classList.remove('hidden');
-        }
-        function closeUploadModal() {
-            uploadModalBackdrop.classList.add('hidden');
-        }
-        function resetModalState() {
-            pendingWorkbooks = [];
-            pendingSheetData = [];
-            excelFileInput.value = '';
-            uploadFileInfo.classList.add('hidden');
-            sheetSelectorBox.classList.add('hidden');
-            confirmImportBtn.disabled = true;
-        }
-
-        openUploadModalBtn.addEventListener('click', openUploadModal);
-        closeUploadModalBtn.addEventListener('click', closeUploadModal);
-        cancelUploadBtn.addEventListener('click', closeUploadModal);
-        uploadModalBackdrop.addEventListener('click', (e) => {
-            if (e.target === uploadModalBackdrop) closeUploadModal();
-        });
-
-        function openRemarkModal(rowData) {
-            const name = rowData['科目名稱'] || '未命名科目';
-            const teacher = rowData['教師姓名'] || '';
-            remarkModalTitle.textContent = `課表備註與課程中文摘要 — ${name}`;
-            remarkCourseMeta.textContent = [
-                rowData['系所'] ? `系所：${rowData['系所']}` : '',
-                teacher ? `授課教師：${teacher}` : ''
-            ].filter(Boolean).join(' | ');
-
-            const schedText = String(rowData['_課表備註'] || '').trim();
-            const absText = String(rowData['_課程中文摘要'] || '').trim();
-
-            modalScheduleRemark.textContent = schedText || '（無課表備註）';
-            modalChineseAbstract.textContent = absText || '（無課程中文摘要）';
-            remarkModalBackdrop.classList.remove('hidden');
-        }
-
-        function closeRemarkModal() {
-            remarkModalBackdrop.classList.add('hidden');
-        }
-
-        closeRemarkModalBtn.addEventListener('click', closeRemarkModal);
-        okRemarkModalBtn.addEventListener('click', closeRemarkModal);
-        remarkModalBackdrop.addEventListener('click', (e) => {
-            if (e.target === remarkModalBackdrop) closeRemarkModal();
-        });
-
-        selectFileBtn.addEventListener('click', () => excelFileInput.click());
-        dropZone.addEventListener('click', (e) => {
-            if (e.target !== selectFileBtn) excelFileInput.click();
-        });
-
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('drag-over');
-        });
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('drag-over');
-        });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('drag-over');
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                handleExcelFiles(e.dataTransfer.files);
-            }
-        });
-
-        excelFileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
-                handleExcelFiles(e.target.files);
-            }
-        });
-
-        function readSingleFileAsWorkbook(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    try {
-                        const data = new Uint8Array(e.target.result);
-                        const wb = XLSX.read(data, { type: 'array' });
-                        resolve({ fileName: file.name, workbook: wb });
-                    } catch (err) {
-                        reject(err);
-                    }
-                };
-                reader.onerror = () => reject(reader.error || new Error('讀取檔案失敗'));
-                reader.readAsArrayBuffer(file);
+            NtunhsDept.EXTRA_UNITS.forEach((name) => {
+                const opt = document.createElement('option');
+                opt.value = name; opt.textContent = name;
+                departmentSelect.appendChild(opt);
             });
         }
-
-        async function handleExcelFiles(fileList) {
-            const validExts = ['.xlsx', '.xls', '.csv'];
-            const files = Array.from(fileList).filter((file) =>
-                validExts.some((ext) => file.name.toLowerCase().endsWith(ext))
-            );
-
-            if (files.length === 0) {
-                alert('請上傳有效的 Excel 檔案 (.xlsx, .xls, .csv)');
-                return;
-            }
-
-            try {
-                const results = await Promise.all(files.map(readSingleFileAsWorkbook));
-                pendingWorkbooks = results;
-
-                selectedFileName.textContent = files.length === 1
-                    ? `📄 ${files[0].name}`
-                    : `📄 已選 ${files.length} 個檔案：${files.map((f) => f.name).join('、')}`;
-                uploadFileInfo.classList.remove('hidden');
-
-                if (results.length === 1) {
-                    const sheetNames = results[0].workbook.SheetNames;
-                    sheetSelect.innerHTML = '';
-                    sheetNames.forEach((name) => {
-                        const opt = document.createElement('option');
-                        opt.value = name;
-                        opt.textContent = name;
-                        sheetSelect.appendChild(opt);
-                    });
-                    sheetSelectorBox.classList.toggle('hidden', sheetNames.length <= 1);
-                    parseSelectedSheet(sheetNames[0]);
-                } else {
-                    sheetSelectorBox.classList.add('hidden');
-                    const allRows = [];
-                    results.forEach(({ workbook }) => {
-                        workbook.SheetNames.forEach((sName) => {
-                            const worksheet = workbook.Sheets[sName];
-                            const rows2D = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-                            allRows.push(...parseSheetRowsToCourses(rows2D));
-                        });
-                    });
-                    pendingSheetData = allRows;
-                    parsedRowCount.textContent = `成功讀取 ${pendingSheetData.length} 筆資料（共 ${results.length} 檔）`;
-                    confirmImportBtn.disabled = pendingSheetData.length === 0;
-                }
-            } catch (err) {
-                alert('解析 Excel 檔案時發生錯誤，請確認檔案格式！');
-                console.error(err);
-            }
-        }
-
-        sheetSelect.addEventListener('change', (e) => parseSelectedSheet(e.target.value));
+        departmentSelect.addEventListener('change', (e) => updateProgramOptions(e.target.value));
 
         function detectHeaderRowIndex(rows2D) {
             const knownHeaders = new Set([
                 ...Object.values(FIELD_ALIASES).flat().map(h => String(h).trim().toLowerCase()),
-                ...SCHEDULE_REMARK_ALIASES.map(h => String(h).trim().toLowerCase()),
-                ...CHINESE_ABSTRACT_ALIASES.map(h => String(h).trim().toLowerCase()),
-                ...DEPT_CODE_ALIASES.map(h => String(h).trim().toLowerCase())
+                ...SCHEDULE_REMARK_ALIASES.map(h => h.toLowerCase()),
+                ...CHINESE_ABSTRACT_ALIASES.map(h => h.toLowerCase()),
+                ...DEPT_CODE_ALIASES.map(h => h.toLowerCase())
             ]);
-            let bestIdx = 0;
-            let bestScore = 0;
-
+            let bestIdx = 0, bestScore = 0;
             for (let i = 0; i < Math.min(rows2D.length, 15); i++) {
                 const row = rows2D[i] || [];
                 let score = 0;
@@ -1001,228 +736,362 @@
                     const text = String(cell || '').replace(/\s+/g, '').trim().toLowerCase();
                     if (text && knownHeaders.has(text)) score++;
                 });
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestIdx = i;
-                }
+                if (score > bestScore) { bestScore = score; bestIdx = i; }
             }
             return bestScore >= 2 ? bestIdx : 0;
         }
-
         function findFirstMatchingValue(dataRow, keyMap, aliases) {
             for (const alias of aliases) {
                 const cleanAlias = String(alias).replace(/\s+/g, '').trim().toLowerCase();
                 const colIdx = keyMap[cleanAlias];
-                if (colIdx !== undefined) {
-                    const val = dataRow[colIdx];
-                    if (val !== null && val !== undefined && String(val).trim() !== '') {
-                        return String(val).trim();
-                    }
+                if (colIdx !== undefined && dataRow[colIdx] !== null && dataRow[colIdx] !== undefined && String(dataRow[colIdx]).trim() !== '') {
+                    return String(dataRow[colIdx]).trim();
                 }
             }
             return '';
         }
-
         function normalizeRowFromHeaders(headersRow, dataRow, rowIndex) {
             const keyMap = {};
             headersRow.forEach((h, colIdx) => {
                 const cleanKey = String(h || '').replace(/\s+/g, '').trim().toLowerCase();
-                if (cleanKey && !cleanKey.startsWith('__empty')) {
-                    keyMap[cleanKey] = colIdx;
-                }
+                if (cleanKey && !cleanKey.startsWith('__empty')) keyMap[cleanKey] = colIdx;
             });
-
             const normalized = {};
             TARGET_COLUMNS.forEach(targetCol => {
-                const aliases = FIELD_ALIASES[targetCol] || [targetCol];
-                let matchedValue = findFirstMatchingValue(dataRow, keyMap, aliases);
-
-                if (targetCol === '編號' && !matchedValue) {
-                    matchedValue = String(rowIndex + 1);
-                }
-
+                let matchedValue = findFirstMatchingValue(dataRow, keyMap, FIELD_ALIASES[targetCol] || [targetCol]);
+                if (targetCol === '編號' && !matchedValue) matchedValue = String(rowIndex + 1);
                 normalized[targetCol] = matchedValue;
             });
-
             const deptCodeValue = findFirstMatchingValue(dataRow, keyMap, DEPT_CODE_ALIASES);
+            const codeCandidate = deptCodeValue || normalized['編號'] || '';
             const rowTextHint = dataRow.map(c => String(c || '').trim()).filter(Boolean).join(' ');
             normalized['_系所代碼'] = deptCodeValue;
-            normalized['系所'] = canonicalDepartmentName(normalized['系所'], deptCodeValue, rowTextHint);
-
-            const scheduleRemark = findFirstMatchingValue(dataRow, keyMap, SCHEDULE_REMARK_ALIASES);
-            const chineseAbstract = findFirstMatchingValue(dataRow, keyMap, CHINESE_ABSTRACT_ALIASES);
-
-            normalized['_課表備註'] = scheduleRemark;
-            normalized['_課程中文摘要'] = chineseAbstract;
+            normalized['_課程代碼'] = cleanCourseCode(codeCandidate);
+            normalized['_是否碩士碼'] = isMasterCourseCode(codeCandidate);
+            normalized['系所'] = canonicalDepartmentName(normalized['系所'], codeCandidate, rowTextHint);
+            normalized['_課表備註'] = findFirstMatchingValue(dataRow, keyMap, SCHEDULE_REMARK_ALIASES);
+            normalized['_課程中文摘要'] = findFirstMatchingValue(dataRow, keyMap, CHINESE_ABSTRACT_ALIASES);
             normalized['備註'] = '請移至我';
-
             return normalized;
         }
-
-        function parseSelectedSheet(sheetName) {
-            if (!pendingWorkbooks || pendingWorkbooks.length === 0) return;
-            const worksheet = pendingWorkbooks[0].workbook.Sheets[sheetName];
-            const rows2D = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-
-            pendingSheetData = parseSheetRowsToCourses(rows2D);
-            parsedRowCount.textContent = `成功讀取 ${pendingSheetData.length} 筆資料`;
-            confirmImportBtn.disabled = pendingSheetData.length === 0;
+        function parseSheetRowsToCourses(rows2D, source = null) {
+            if (!rows2D || rows2D.length === 0) return [];
+            const headerIdx = detectHeaderRowIndex(rows2D);
+            const headersRow = rows2D[headerIdx];
+            const result = [];
+            for (let i = headerIdx + 1; i < rows2D.length; i++) {
+                const r = rows2D[i];
+                if (!Array.isArray(r) || !r.some(cell => String(cell || '').trim() !== '')) continue;
+                const item = normalizeRowFromHeaders(headersRow, r, result.length);
+                if (source && source.fileName) {
+                    item['_來源檔案'] = source.fileName;
+                    item['_來源工作表'] = source.sheetName;
+                }
+                result.push(item);
+            }
+            return result;
+        }
+        function sheetToRows(sheet) {
+            return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', blankrows: false });
+        }
+        function mergeUniqueCourses(baseList, extraList) {
+            const map = new Map();
+            [...baseList, ...extraList].forEach((item) => {
+                const key = [
+                    item['學期'] || '',
+                    canonicalDepartmentName(item['系所'] || '', item['_系所代碼'] || item['_課程代碼'] || item['編號'] || '', item['班組'] || ''),
+                    item['年級'] || '', item['班組'] || '', item['科目名稱'] || '',
+                    item['教師姓名'] || '', item['星期'] || '', item['節次'] || ''
+                ].join('|');
+                map.set(key, item);
+            });
+            return Array.from(map.values());
         }
 
-        confirmImportBtn.addEventListener('click', () => {
-            if (pendingSheetData.length === 0) return;
-            importedCourses = mergeUniqueCourses(importedCourses, pendingSheetData);
-            localStorage.setItem('ntunhs_admin_courses_v6', JSON.stringify(importedCourses));
-            onCoursesImported(importedCourses);
-            updateDataStatus();
-            renderCourseTable(importedCourses);
-            closeUploadModal();
+        async function fetchWithTimeout(url, timeoutMs = STARTUP_SYNC_TIMEOUT_MS) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try { return await fetch(url, { signal: controller.signal }); }
+            finally { clearTimeout(timer); }
+        }
+
+        async function syncCoursesFromFolder() {
+            const startTime = performance.now();
+            try {
+                const listRes = await fetchWithTimeout(`${COURSE_FOLDER_API}?t=${Date.now()}`, 2000);
+                if (!listRes.ok) return false;
+                const payload = await listRes.json();
+                const files = (Array.isArray(payload.files) ? payload.files : []).filter(f => /\.(xlsx|xls|csv)$/i.test(f));
+                if (!files.length) return false;
+
+                const fingerprint = JSON.stringify(payload.files);
+                if (fingerprint && fingerprint === lastFolderFingerprint && importedCourses.length > 0) {
+                    updateDataStatus(performance.now() - startTime);
+                    return true;
+                }
+
+                const tasks = files.map(async (fileName) => {
+                    try {
+                        const res = await fetchWithTimeout(`/${encodeURIComponent(COURSE_FOLDER_NAME)}/${encodeURIComponent(fileName)}`, 3500);
+                        if (!res.ok) return [];
+                        const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array', dense: true });
+                        const rows = [];
+                        wb.SheetNames.forEach(sName => rows.push(...parseSheetRowsToCourses(sheetToRows(wb.Sheets[sName]), { fileName, sheetName: sName })));
+                        return rows;
+                    } catch { return []; }
+                });
+
+                const folderRows = (await Promise.all(tasks)).flat();
+                if (!folderRows.length) return false;
+
+                const manualOnly = importedCourses.filter(c => !c['_來源檔案']);
+                importedCourses = mergeUniqueCourses(manualOnly, folderRows);
+                lastFolderFingerprint = fingerprint;
+                editingRowIndex = null;
+                persistAdminCourses(importedCourses);
+                saveSharedCourses(importedCourses);
+                updateDataStatus(performance.now() - startTime);
+                renderCourseTable(importedCourses);
+                return true;
+            } catch { return false; }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const bootStart = performance.now();
+            updateProgramOptions(departmentSelect.value);
+
+            const savedData = localStorage.getItem(ADMIN_CACHE_KEY);
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        importedCourses = parsed.map((row) => {
+                            const codeCandidate = row['_系所代碼'] || row['_課程代碼'] || row['編號'] || '';
+                            return {
+                                ...row,
+                                '_課程代碼': cleanCourseCode(codeCandidate),
+                                '_是否碩士碼': isMasterCourseCode(codeCandidate),
+                                '系所': canonicalDepartmentName(row['系所'] || '', codeCandidate, row['班組'] || '')
+                            };
+                        });
+                        updateDataStatus(performance.now() - bootStart);
+                        renderCourseTable(importedCourses);
+                    }
+                } catch (e) { console.error('讀取快取失敗:', e); }
+            } else {
+                renderCourseTable([], '目前尚無課程資料，請點擊右側「上傳課程檔案」匯入 Excel');
+            }
+
+            syncCoursesFromFolder();
         });
 
-        function updateDataStatus() {
-            dataStatusBadge.textContent = `目前載入：${importedCourses.length} 筆課程`;
-        }
-
+        function exitEditMode() { isEditMode = false; editingRowIndex = null; }
         function syncHeaderEditButtons() {
-            const isEditing = editingRowIndex !== null;
-            headerEditBtn.style.display = isEditing ? 'none' : 'inline-block';
-            headerSaveBtn.style.display = isEditing ? 'inline-block' : 'none';
+            const headerEditBtn = document.getElementById('headerEditBtn');
+            const headerSaveBtn = document.getElementById('headerSaveBtn');
+            const headerCancelBtn = document.getElementById('headerCancelBtn');
+            const editModeHint = document.getElementById('editModeHint');
+            headerEditBtn.style.display = isEditMode ? 'none' : 'inline-block';
+            headerSaveBtn.style.display = isEditMode ? 'inline-block' : 'none';
+            headerCancelBtn.style.display = isEditMode ? 'inline-block' : 'none';
+            headerSaveBtn.disabled = editingRowIndex === null;
+            headerSaveBtn.style.opacity = editingRowIndex === null ? '0.55' : '1';
+            editModeHint.hidden = !isEditMode;
+            courseDataTable.classList.toggle('pick-mode', isEditMode);
         }
 
-        function renderCourseTable(dataList, emptyMessage = '查無符合條件的課程資料') {
-            courseCount.textContent = dataList.length;
-            courseTableBody.innerHTML = '';
-            syncHeaderEditButtons();
+        function renderCourseTable(dataList, emptyMessage = '查無符合條件的課程資料', resetPage = false) {
+            lastRenderedList = Array.isArray(dataList) ? dataList : [];
+            lastEmptyMessage = emptyMessage;
+            if (resetPage) currentPage = 1;
 
-            if (!dataList || dataList.length === 0) {
-                courseTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="14" class="empty-row">${emptyMessage}</td>
-                    </tr>
-                `;
+            const total = lastRenderedList.length;
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            courseCount.textContent = total;
+            pageInfoText.textContent = `第 ${currentPage} / ${totalPages} 頁`;
+            prevPageBtn.disabled = currentPage <= 1;
+            nextPageBtn.disabled = currentPage >= totalPages;
+
+            syncHeaderEditButtons();
+            if (!total) {
+                courseTableBody.innerHTML = '<tr><td colspan="15" class="empty-row"></td></tr>';
+                courseTableBody.querySelector('.empty-row').textContent = emptyMessage;
                 return;
             }
 
-            dataList.forEach(row => {
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = lastRenderedList.slice(startIdx, startIdx + PAGE_SIZE);
+            const fragment = document.createDocumentFragment();
+
+            pageItems.forEach(row => {
                 const masterIdx = importedCourses.indexOf(row);
                 const isEditing = editingRowIndex !== null && editingRowIndex === masterIdx;
                 const tr = document.createElement('tr');
-                if (isEditing) tr.dataset.editingIdx = String(masterIdx);
-
+                if (isEditing) {
+                    tr.dataset.editingIdx = String(masterIdx);
+                    tr.classList.add('editing-row');
+                } else if (isEditMode) {
+                    tr.title = '點選這一列進行修改';
+                    tr.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        editingRowIndex = masterIdx;
+                        renderCourseTable(lastRenderedList, lastEmptyMessage);
+                    });
+                }
                 TARGET_COLUMNS.forEach(col => {
                     const td = document.createElement('td');
+                    const codeCandidate = row['_系所代碼'] || row['_課程代碼'] || row['編號'] || '';
                     if (isEditing && col !== '備註') {
                         const input = document.createElement('input');
-                        input.type = 'text';
-                        input.className = 'row-inline-input';
-                        input.dataset.col = col;
-                        input.value = col === '系所'
-                            ? canonicalDepartmentName(row[col] ?? '', row['_系所代碼'] ?? '', row['班組'] ?? '')
-                            : (row[col] ?? '');
+                        input.type = 'text'; input.className = 'row-inline-input'; input.dataset.col = col;
+                        input.value = col === '系所' ? canonicalDepartmentName(row[col] ?? '', codeCandidate, row['班組'] ?? '') : (row[col] ?? '');
                         td.appendChild(input);
                     } else if (col === '備註') {
                         const btn = document.createElement('button');
-                        btn.type = 'button';
-                        btn.className = 'remark-link-btn';
-                        btn.textContent = '請移至我';
-                        btn.title = '點擊查看課表備註與課程中文摘要';
+                        btn.type = 'button'; btn.className = 'remark-link-btn'; btn.textContent = '請移至我';
                         btn.addEventListener('click', () => openRemarkModal(row));
                         td.appendChild(btn);
                     } else if (col === '系所') {
-                        td.textContent = canonicalDepartmentName(row[col] ?? '', row['_系所代碼'] ?? '', row['班組'] ?? '');
+                        td.textContent = canonicalDepartmentName(row[col] ?? '', codeCandidate, row['班組'] ?? '');
+                    } else if (col === '教師姓名') {
+                        td.textContent = formatTeacherDisplay(row[col] ?? '');
                     } else {
                         td.textContent = row[col] ?? '';
                     }
                     tr.appendChild(td);
                 });
-
-                courseTableBody.appendChild(tr);
+                const actionTd = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button'; delBtn.className = 'row-delete-btn'; delBtn.textContent = '刪除';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!confirm(`確定要刪除課程「${row['科目名稱'] || '此筆資料'}」嗎？`)) return;
+                    const idx = importedCourses.indexOf(row);
+                    if (idx !== -1) importedCourses.splice(idx, 1);
+                    persistAdminCourses(importedCourses);
+                    saveSharedCourses(importedCourses);
+                    updateDataStatus();
+                    renderCourseTable(importedCourses);
+                });
+                actionTd.appendChild(delBtn);
+                tr.appendChild(actionTd);
+                fragment.appendChild(tr);
             });
+
+            courseTableBody.innerHTML = '';
+            courseTableBody.appendChild(fragment);
         }
 
-        async function saveEditedRow(masterIdx, trElement) {
-            if (masterIdx < 0 || masterIdx >= importedCourses.length) return;
+        prevPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; renderCourseTable(lastRenderedList, lastEmptyMessage); courseTableWrapper.scrollTop = 0; }
+        });
+        nextPageBtn.addEventListener('click', () => {
+            const totalPages = Math.max(1, Math.ceil(lastRenderedList.length / PAGE_SIZE));
+            if (currentPage < totalPages) { currentPage++; renderCourseTable(lastRenderedList, lastEmptyMessage); courseTableWrapper.scrollTop = 0; }
+        });
 
-            const updatedItem = { ...importedCourses[masterIdx] };
-            trElement.querySelectorAll('input.row-inline-input[data-col]').forEach(inp => {
-                const col = inp.dataset.col;
-                updatedItem[col] = inp.value.trim();
-            });
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const toggleSidebar = (open) => { sidebar.classList.toggle('open', open); sidebarBackdrop.classList.toggle('show', open); };
+        document.getElementById('hamburgerBtn').addEventListener('click', () => toggleSidebar(true));
+        document.getElementById('closeSidebarBtn').addEventListener('click', () => toggleSidebar(false));
+        sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
 
-            updatedItem['系所'] = canonicalDepartmentName(
-                updatedItem['系所'] || '',
-                updatedItem['_系所代碼'] || '',
-                updatedItem['班組'] || ''
-            );
-            updatedItem['備註'] = '請移至我';
+        const logoutConfirmBackdrop = document.getElementById('logoutConfirmBackdrop');
+        document.getElementById('sidebarLogoutBtn').addEventListener('click', () => { toggleSidebar(false); logoutConfirmBackdrop.classList.remove('hidden'); });
+        document.getElementById('logoutBtn').addEventListener('click', () => logoutConfirmBackdrop.classList.remove('hidden'));
+        document.getElementById('confirmLogoutYesBtn').addEventListener('click', () => { fetch('/api/logout', { method: 'POST', keepalive: true }).catch(() => {}); sessionStorage.removeItem('ntunhs_active_user'); window.location.href = '首頁.html'; });
+        document.getElementById('confirmLogoutNoBtn').addEventListener('click', () => logoutConfirmBackdrop.classList.add('hidden'));
 
-            importedCourses[masterIdx] = updatedItem;
-            editingRowIndex = null;
+        const remarkModalBackdrop = document.getElementById('remarkModalBackdrop');
+        function openRemarkModal(rowData) {
+            document.getElementById('remarkModalTitle').textContent = `課表備註與課程中文摘要 — ${rowData['科目名稱'] || '未命名科目'}`;
+            document.getElementById('remarkCourseMeta').textContent = [rowData['系所'] ? `系所：${rowData['系所']}` : '', rowData['教師姓名'] ? `授課教師：${rowData['教師姓名']}` : ''].filter(Boolean).join(' | ');
+            document.getElementById('modalScheduleRemark').textContent = String(rowData['_課表備註'] || '').trim() || '（無課表備註）';
+            document.getElementById('modalChineseAbstract').textContent = String(rowData['_課程中文摘要'] || '').trim() || '（無課程中文摘要）';
+            remarkModalBackdrop.classList.remove('hidden');
+        }
+        document.getElementById('closeRemarkModalBtn').addEventListener('click', () => remarkModalBackdrop.classList.add('hidden'));
+        document.getElementById('okRemarkModalBtn').addEventListener('click', () => remarkModalBackdrop.classList.add('hidden'));
 
-            localStorage.setItem('ntunhs_admin_courses_v6', JSON.stringify(importedCourses));
+        const uploadModalBackdrop = document.getElementById('uploadModalBackdrop');
+        const excelFileInput = document.getElementById('excelFileInput');
+        const confirmImportBtn = document.getElementById('confirmImportBtn');
+        document.getElementById('openUploadModalBtn').addEventListener('click', () => {
+            pendingWorkbooks = []; pendingSheetData = []; excelFileInput.value = '';
+            confirmImportBtn.disabled = true; uploadModalBackdrop.classList.remove('hidden');
+        });
+        document.getElementById('closeUploadModalBtn').addEventListener('click', () => uploadModalBackdrop.classList.add('hidden'));
+        document.getElementById('cancelUploadBtn').addEventListener('click', () => uploadModalBackdrop.classList.add('hidden'));
+        document.getElementById('selectFileBtn').addEventListener('click', () => excelFileInput.click());
+        excelFileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []).filter(f => /\.(xlsx|xls|csv)$/i.test(f.name));
+            if (!files.length) return;
+            const results = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = ev => resolve({ fileName: file.name, workbook: XLSX.read(new Uint8Array(ev.target.result), { type: 'array', dense: true }) });
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            })));
+            pendingWorkbooks = results;
+            const allRows = [];
+            results.forEach(({ workbook, fileName }) => workbook.SheetNames.forEach(sName => {
+                allRows.push(...parseSheetRowsToCourses(sheetToRows(workbook.Sheets[sName]), { fileName, sheetName: sName }));
+            }));
+            pendingSheetData = allRows;
+            document.getElementById('uploadFileInfo').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = `📄 已選 ${files.length} 個檔案`;
+            document.getElementById('parsedRowCount').textContent = `成功讀取 ${allRows.length} 筆資料`;
+            confirmImportBtn.disabled = allRows.length === 0;
+        });
+        confirmImportBtn.addEventListener('click', () => {
+            if (!pendingSheetData.length) return;
+            importedCourses = mergeUniqueCourses(importedCourses, pendingSheetData);
+            persistAdminCourses(importedCourses);
+            saveSharedCourses(importedCourses);
+            updateDataStatus();
+            renderCourseTable(importedCourses, undefined, true);
+            uploadModalBackdrop.classList.add('hidden');
+        });
+
+        document.getElementById('headerEditBtn').addEventListener('click', () => {
+            if (!importedCourses.length) return alert('目前沒有可修改的課程資料');
+            isEditMode = true; editingRowIndex = null; renderCourseTable(lastRenderedList, lastEmptyMessage);
+        });
+        document.getElementById('headerCancelBtn').addEventListener('click', () => { exitEditMode(); renderCourseTable(lastRenderedList, lastEmptyMessage); });
+        document.getElementById('headerSaveBtn').addEventListener('click', async () => {
+            if (editingRowIndex === null) return;
+            const activeTr = courseTableBody.querySelector(`tr[data-editing-idx="${editingRowIndex}"]`);
+            if (!activeTr) return;
+            const updatedItem = { ...importedCourses[editingRowIndex] };
+            activeTr.querySelectorAll('input.row-inline-input[data-col]').forEach(inp => { updatedItem[inp.dataset.col] = inp.value.trim(); });
+            updatedItem['系所'] = canonicalDepartmentName(updatedItem['系所'] || '', updatedItem['_系所代碼'] || updatedItem['編號'] || '', updatedItem['班組'] || '');
+            importedCourses[editingRowIndex] = updatedItem;
+            exitEditMode();
+            persistAdminCourses(importedCourses);
             saveSharedCourses(importedCourses);
             updateDataStatus();
             renderCourseTable(importedCourses);
-
-            try {
-                const res = await fetch('/api/save-course-excel', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ courses: importedCourses })
-                });
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
-                const data = await res.json();
-                alert(data.message || '已儲存並更新 Excel 檔案！');
-            } catch (err) {
-                console.warn('寫回 Excel API 尚未啟用或發生錯誤:', err);
-                alert('已更新網頁與系統資料；若要自動寫回硬碟 Excel 檔，請確認 server.js 已加入 /api/save-course-excel 路由。');
-            }
-        }
-
-        headerEditBtn.addEventListener('click', () => {
-            if (importedCourses.length === 0) {
-                alert('目前沒有可修改的課程資料');
-                return;
-            }
-            const firstVisibleTr = courseTableBody.querySelector('tr');
-            if (!firstVisibleTr) return;
-            const visibleIdx = Array.from(courseTableBody.querySelectorAll('tr')).indexOf(firstVisibleTr);
-            const targetItem = importedCourses[visibleIdx] || importedCourses[0];
-            editingRowIndex = importedCourses.indexOf(targetItem);
-            renderCourseTable(importedCourses);
+            try { await fetch('/api/save-course-excel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ courses: [updatedItem] }) }); } catch {}
         });
 
-        headerSaveBtn.addEventListener('click', async () => {
-            if (editingRowIndex === null) return;
-            const activeTr = courseTableBody.querySelector(`tr[data-editing-idx="${editingRowIndex}"]`);
-            if (activeTr) {
-                await saveEditedRow(editingRowIndex, activeTr);
-            }
-        });
-
-        function normalizeCompact(str) {
-            return String(str || '').replace(/[\s\-_]/g, '').toLowerCase();
-        }
-
-        function isDeptMatch(deptText, selectedDept, deptCode = "", extraHint = "") {
-            if (!selectedDept) return true;
-            const cDept = canonicalDepartmentName(deptText, deptCode, extraHint).toLowerCase();
-            const sDept = canonicalDepartmentName(selectedDept).toLowerCase();
-            return cDept === sDept || cDept.includes(sDept) || sDept.includes(cDept);
+        function getCheckedValues(name) {
+            return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value.trim());
         }
 
         function performSearch() {
-            if (importedCourses.length === 0) {
-                renderCourseTable([], '尚未匯入任何課程 Excel 檔案，請先點擊右側「上傳課程檔案」');
+            exitEditMode();
+            if (!importedCourses.length) {
+                renderCourseTable([], '尚未匯入任何課程 Excel 檔案', true);
                 return;
             }
 
             const yearKeyword = academicYearSearchInput.value.trim().toLowerCase();
             const semesterVal = document.getElementById('semesterSelect').value.trim();
             const departmentVal = document.getElementById('departmentSelect').value.trim();
-            const programVal = document.getElementById('programSelect').value.trim();
+            const programVal = programSelect.value.trim();
             const courseCodeVal = document.getElementById('courseCodeInput').value.trim().toLowerCase();
             const courseNameVal = document.getElementById('courseNameInput').value.trim().toLowerCase();
             const classGroupVal = document.getElementById('classGroupInput').value.trim().toLowerCase();
@@ -1230,24 +1099,19 @@
             const courseNoVal = document.getElementById('courseNoInput').value.trim().toLowerCase();
             const roomVal = document.getElementById('roomInput').value.trim().toLowerCase();
 
-            const getChecked = (name) =>
-                Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value.trim());
-
-            const checkedEdu = getChecked('eduSystem');
-            const checkedDiv = getChecked('division');
-            const checkedGrades = getChecked('grade');
-            const checkedCourseTypes = getChecked('courseType');
-            const checkedWeekdays = getChecked('weekday');
-            const checkedPeriods = getChecked('period');
-            const checkedTags = getChecked('tag');
+            const checkedEdu = getCheckedValues('eduSystem');
+            const checkedDiv = getCheckedValues('division');
+            const checkedGrades = getCheckedValues('grade'); // 例如 ['3', '4']
+            const checkedCourseTypes = getCheckedValues('courseType');
+            const checkedWeekdays = getCheckedValues('weekday');
+            const checkedPeriods = getCheckedValues('period');
+            const checkedTags = getCheckedValues('tag');
 
             const filtered = importedCourses.filter(item => {
                 const semText = String(item['學期'] || '');
-                const deptText = String(item['系所'] || '');
-                const deptCodeText = String(item['_系所代碼'] || '');
-                const gradeText = String(item['年級'] || '');
+                const deptText = canonicalDepartmentName(item['系所'] || '', item['_系所代碼'] || item['編號'] || '', item['班組'] || '');
                 const groupText = String(item['班組'] || '');
-                const codeText = String(item['科目代號'] || '');
+                const codeText = String(item['_課程代碼'] || item['編號'] || '');
                 const nameText = String(item['科目名稱'] || '');
                 const teacherText = String(item['教師姓名'] || '');
                 const typeText = String(item['課別'] || '');
@@ -1259,87 +1123,63 @@
                 const noText = String(item['編號'] || '');
                 const combinedText = `${semText} ${deptText} ${groupText} ${typeText} ${locText} ${remarkText} ${nameText} ${teacherText} ${abstractText}`.toLowerCase();
 
-                if (yearKeyword && !combinedText.includes(yearKeyword)) return false;
-                if (semesterVal && !normalizeCompact(semText).includes(normalizeCompact(semesterVal))) return false;
-                if (!isDeptMatch(deptText, departmentVal, deptCodeText, groupText)) return false;
-                if (programVal) {
-                    const progText = `${nameText} ${remarkText} ${groupText} ${abstractText}`.toLowerCase();
-                    if (!progText.includes(programVal.toLowerCase())) return false;
+                if (semesterVal && !semText.includes(semesterVal)) return false;
+                if (departmentVal && deptText !== canonicalDepartmentName(departmentVal)) return false;
+                if (programVal && !`${nameText} ${remarkText} ${groupText} ${abstractText}`.toLowerCase().includes(programVal.toLowerCase())) return false;
+
+                // 年級精準篩選：有勾選時，課程年級必須包含至少一個勾選年級（空白年級不列入）
+                if (checkedGrades.length > 0) {
+                    const rowGrades = extractGrades(item['年級'] || '');
+                    if (!rowGrades.some(g => checkedGrades.includes(g))) return false;
                 }
+
+                if (checkedEdu.length > 0 && !checkedEdu.some(v => combinedText.includes(v.toLowerCase()))) return false;
+                if (checkedDiv.length > 0) {
+                    const ok = checkedDiv.some(v => (v === '碩士班' && item['_是否碩士碼']) || combinedText.includes(v.toLowerCase()));
+                    if (!ok) return false;
+                }
+                if (checkedCourseTypes.length > 0 && !checkedCourseTypes.some(t => typeText.toLowerCase().includes(t.toLowerCase()))) return false;
+
+                if (checkedWeekdays.length > 0) {
+                    const rowDays = normalizeWeekdays(dayText);
+                    if (!checkedWeekdays.some(w => rowDays.includes(WEEKDAY_TOKEN_MAP[w] || w) || dayText.includes(w))) return false;
+                }
+                if (checkedPeriods.length > 0) {
+                    const rowPeriods = extractPeriods(periodText);
+                    if (!checkedPeriods.some(p => rowPeriods.includes(String(parseInt(p, 10) || p)))) return false;
+                }
+                if (checkedTags.length > 0) {
+                    const ok = checkedTags.some(tag => tag === '無註記' ? (remarkText.trim() === '' || remarkText.includes('無註記')) : remarkText.toLowerCase().includes(tag.toLowerCase()));
+                    if (!ok) return false;
+                }
+
                 if (courseCodeVal && !codeText.toLowerCase().includes(courseCodeVal)) return false;
                 if (courseNameVal && !nameText.toLowerCase().includes(courseNameVal)) return false;
                 if (classGroupVal && !groupText.toLowerCase().includes(classGroupVal)) return false;
                 if (teacherNameVal && !teacherText.toLowerCase().includes(teacherNameVal)) return false;
                 if (courseNoVal && !noText.toLowerCase().includes(courseNoVal)) return false;
-
-                if (roomVal) {
-                    const locAndRemark = `${locText} ${remarkText} ${abstractText}`.toLowerCase();
-                    if (!locAndRemark.includes(roomVal)) return false;
-                }
-
-                if (checkedEdu.length > 0 && !checkedEdu.some(v => combinedText.includes(v.toLowerCase()))) return false;
-                if (checkedDiv.length > 0 && !checkedDiv.some(v => combinedText.includes(v.toLowerCase()))) return false;
-                if (checkedGrades.length > 0 && !checkedGrades.some(g => gradeText.includes(g))) return false;
-                if (checkedCourseTypes.length > 0 && !checkedCourseTypes.some(t => typeText.toLowerCase().includes(t.toLowerCase()))) return false;
-                if (checkedWeekdays.length > 0 && !checkedWeekdays.some(w => dayText.includes(w))) return false;
-                if (checkedPeriods.length > 0 && !checkedPeriods.some(p => periodText.includes(p))) return false;
-
-                if (checkedTags.length > 0) {
-                    const matchesTag = checkedTags.some(tag => {
-                        if (tag === '無註記') {
-                            return remarkText.trim() === '' || remarkText.includes('無註記');
-                        }
-                        return remarkText.toLowerCase().includes(tag.toLowerCase());
-                    });
-                    if (!matchesTag) return false;
-                }
-
+                if (roomVal && !`${locText} ${remarkText} ${abstractText}`.toLowerCase().includes(roomVal)) return false;
+                if (yearKeyword && !combinedText.includes(yearKeyword)) return false;
                 return true;
             });
 
-            renderCourseTable(
-                filtered,
-                `查無符合條件的課程資料（目前共匯入 ${importedCourses.length} 筆，可按「顯示全部」查看）`
-            );
+            renderCourseTable(filtered, `查無符合條件的課程資料（目前共匯入 ${importedCourses.length} 筆）`, true);
         }
 
-        searchForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            performSearch();
-        });
-
+        document.getElementById('searchForm').addEventListener('submit', (e) => { e.preventDefault(); performSearch(); });
         academicYearSearchInput.addEventListener('input', performSearch);
-        academicYearSearchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                performSearch();
-            }
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('searchForm').reset(); academicYearSearchInput.value = '';
+            exitEditMode(); updateProgramOptions(''); renderCourseTable(importedCourses, undefined, true);
         });
-
-        resetBtn.addEventListener('click', () => {
-            searchForm.reset();
-            academicYearSearchInput.value = '';
-            editingRowIndex = null;
-            updateProgramOptions('');
-            if (importedCourses.length > 0) {
-                renderCourseTable(importedCourses);
-            }
-        });
-
-        showAllDataBtn.addEventListener('click', () => {
-            editingRowIndex = null;
-            renderCourseTable(importedCourses);
-        });
-
-        clearDataBtn.addEventListener('click', () => {
-            if (confirm('確定要清空所有已匯入的課程資料嗎？')) {
-                importedCourses = [];
-                editingRowIndex = null;
-                localStorage.removeItem('ntunhs_admin_courses_v6');
-                localStorage.setItem(SHARED_COURSES_KEY, JSON.stringify([]));
-                updateDataStatus();
-                renderCourseTable([], '目前尚無課程資料，請點擊右側「上傳課程檔案」匯入 Excel');
-            }
+        document.getElementById('showAllDataBtn').addEventListener('click', () => { exitEditMode(); renderCourseTable(importedCourses, undefined, true); });
+        document.getElementById('clearDataBtn').addEventListener('click', () => {
+            if (!confirm('確定要清空所有已匯入的課程資料嗎？')) return;
+            importedCourses = []; lastFolderFingerprint = ''; exitEditMode();
+            localStorage.removeItem(ADMIN_CACHE_KEY);
+            safeSetLocalStorage(SHARED_COURSES_KEY, JSON.stringify([]));
+            updateDataStatus();
+            renderCourseTable([], '目前尚無課程資料', true);
         });
     </script>
     <script src="portal-user-profile.js"></script>
