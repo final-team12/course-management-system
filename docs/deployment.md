@@ -6,6 +6,8 @@
 
 ## 公開網址（Render）
 
+網站：<https://ntunhs-course-team12.onrender.com>（2026-12-27 上線）
+
 設定寫在 repo 根目錄的 `render.yaml`，包含一個 Node.js 網站與一個 PostgreSQL 資料庫。
 
 1. 用 GitHub 帳號登入 [Render](https://dashboard.render.com/)
@@ -17,6 +19,8 @@
 5. 儲存並重新部署，完成後即可用 `https://….onrender.com` 開啟
 
 帳號只在資料庫還沒有資料時匯入一次，並立即轉成雜湊；確認可以登入後，請刪除這兩個 Secret File。
+
+程式更新後，到 Render 按 **Manual Deploy → Deploy latest commit** 才會套用。
 
 ### 免費方案的限制
 

@@ -24,6 +24,9 @@
 | 2026-12-27 | CodeQL（`security-extended`） | 3b91851 | 0 | 0 | 0 | 通過 |
 | 2026-12-27 | npm audit | 3b91851 | 0 | 0 | 0 | 通過 |
 | 2026-12-27 | gitleaks（自訂規則，完整歷史） | 3b91851 | 0 | 0 | 0 | 通過 |
+| 2026-12-27 | CodeQL（`security-extended`） | c91fb2a（上線版本） | 0 | 0 | 0 | 通過 |
+| 2026-12-27 | npm audit | c91fb2a（上線版本） | 0 | 0 | 0 | 通過 |
+| 2026-12-27 | gitleaks（自訂規則，完整歷史） | c91fb2a（上線版本） | 0 | 0 | 0 | 通過 |
 
 之後每次 push 的最新結果見 [Actions](https://github.com/final-team12/course-management-system/actions)。
 
