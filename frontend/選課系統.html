@@ -476,16 +476,6 @@
 
     rebuildProgramStructures(FALLBACK_PROGRAM_DATA);
 
-    const WEEKDAY_VARIANTS = {
-      "1": ["1", "一", "週一", "禮拜一", "星期一"],
-      "2": ["2", "二", "週二", "禮拜二", "星期二"],
-      "3": ["3", "三", "週三", "禮拜三", "星期三"],
-      "4": ["4", "四", "週四", "禮拜四", "星期四"],
-      "5": ["5", "五", "週五", "禮拜五", "星期五"],
-      "6": ["6", "六", "週六", "禮拜六", "星期六"],
-      "7": ["7", "日", "天", "週日", "週天", "禮拜日", "禮拜天", "星期日", "星期天"]
-    };
-
     function toWeekdayKey(val) {
       const s = String(val || "").replace(/^(週|禮拜|星期)/, "").trim();
       if (["1", "一"].includes(s)) return "1";
@@ -577,12 +567,10 @@
     function courseMatchesWeekday(course, selectedWeekday) {
       const dayKey = toWeekdayKey(selectedWeekday);
       if (!dayKey) return false;
-      const slot = extractCourseTimeSlots(course);
-      if (slot.dayKey === dayKey) return true;
-      const rawDay = String(course.weekday || "").trim();
-      const locTime = String(course.locationTime || "").trim();
-      if (rawDay && rawDay.split(/[\s,、/]+/).some((p) => toWeekdayKey(p) === dayKey)) return true;
-      return (WEEKDAY_VARIANTS[dayKey] || []).some((v) => locTime.includes(v));
+      // 有「星期」欄位就只看該欄位；沒有才從地點時間的文字判斷
+      const days = String(course.weekday || "").split(/[\s,、/]+/).map(toWeekdayKey).filter(Boolean);
+      if (days.length > 0) return days.includes(dayKey);
+      return extractCourseTimeSlots(course).dayKey === dayKey;
     }
 
     function normalizeMatchText(str) {
