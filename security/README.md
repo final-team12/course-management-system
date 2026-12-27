@@ -38,4 +38,4 @@ gitleaks 內建規則只辨識 API Key、Token 等特定格式，抓不到程式
 | 日期 | 處理 |
 |---|---|
 | 2026-12-21 | 用 `git filter-repo` 從所有歷史中移除 `帳密.json` |
-| 2026-12-21 | 用 `git filter-repo --replace-text` 將歷史中寫死的 `admin123`、`password123` 改為空字串 |
+| 2026-12-21 | 用 `git filter-repo --replace-text` 將歷史中寫死的預設密碼改為空字串 |

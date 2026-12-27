@@ -1,10 +1,12 @@
 // API 路由：每一條都標明需要的權限（public／user／admin），由 handleApi 統一檢查
-const fs = require("fs");
-const { COMPLETED_COURSES_PATH } = require("./config");
-const { HttpError, sendJson, readJsonBody } = require("./http");
+const { COMPLETED_COURSES_PATH, MAX_COURSE_BODY_BYTES } = require("./config");
+const { HttpError, sendJson, sendGzipJson, readJsonBody } = require("./http");
 const accounts = require("./accounts");
 const sessions = require("./sessions");
 const courses = require("./courses");
+const catalog = require("./catalog");
+const reviews = require("./reviews");
+const { readJson } = require("./storage");
 const limiter = require("./rate-limit");
 const { hashPassword, verifyPassword } = require("./password");
 
@@ -105,12 +107,7 @@ async function replaceAccounts(req, res, user) {
 async function completedCourses(req, res, user) {
   const requested = new URL(req.url, "http://localhost").searchParams.get("username");
   const username = accounts.isAdmin(user) && requested ? requested : accounts.usernameOf(user);
-  let data = {};
-  try {
-    data = JSON.parse(fs.readFileSync(COMPLETED_COURSES_PATH, "utf-8"));
-  } catch (err) {
-    if (err.code !== "ENOENT") throw err;
-  }
+  const data = readJson(COMPLETED_COURSES_PATH, {});
   const records = new Map(Object.entries(data.students || {})).get(username) || [];
   sendJson(res, 200, { ok: true, source: data.source || "已修課程.json", courses: records });
 }
@@ -132,6 +129,24 @@ async function saveCourses(req, res) {
   });
 }
 
+async function getCatalog(req, res, user) {
+  sendGzipJson(res, catalog.compressedCatalog(accounts.isAdmin(user)));
+}
+
+async function replaceCatalog(req, res) {
+  const count = catalog.replaceCatalog(await readJsonBody(req, MAX_COURSE_BODY_BYTES));
+  sendJson(res, 200, { ok: true, count });
+}
+
+async function listReviews(req, res) {
+  sendJson(res, 200, { ok: true, reviews: reviews.listReviews() });
+}
+
+async function addReview(req, res, user) {
+  const list = reviews.addReview(accounts.usernameOf(user), await readJsonBody(req));
+  sendJson(res, 200, { ok: true, reviews: list });
+}
+
 const ROUTES = new Map([
   ["POST /api/login", { access: "public", handler: login }],
   ["POST /api/logout", { access: "public", handler: logout }],
@@ -140,6 +155,10 @@ const ROUTES = new Map([
   ["GET /api/me", { access: "user", handler: me }],
   ["POST /api/update-profile", { access: "user", handler: updateProfile }],
   ["GET /api/completed-courses", { access: "user", handler: completedCourses }],
+  ["GET /api/courses", { access: "user", handler: getCatalog }],
+  ["GET /api/reviews", { access: "user", handler: listReviews }],
+  ["POST /api/reviews", { access: "user", handler: addReview }],
+  ["PUT /api/courses", { access: "admin", handler: replaceCatalog }],
   ["GET /api/accounts", { access: "admin", handler: listAccounts }],
   ["PUT /api/accounts", { access: "admin", handler: replaceAccounts }],
   ["GET /api/course-folder-files", { access: "admin", handler: listCourseFiles }],

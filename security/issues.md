@@ -1,6 +1,6 @@
 # 資安問題清單
 
-通過標準：CodeQL 與 npm audit 都沒有 Medium 以上的問題。請認領後在「負責人」欄填名字，修好後打勾。
+通過標準：CodeQL 與 npm audit 都沒有 Medium 以上的問題。
 
 ## 已修正
 
@@ -19,6 +19,7 @@
 | 11 | 學程查詢頁 `?dept=` 參數可執行惡意程式（XSS） | High | 輸出前跳脫 |
 | 12 | 可無限次猜密碼 | Medium | 同一來源對同一帳號 5 分鐘內最多失敗 10 次 |
 | 13 | 驗證碼隨機數的寫法（CodeQL） | High | 改用位元運算取值 |
+| 14 | 帳號密碼檔曾提交到開發用 repo | Critical | 從歷史移除並改用新的 repo；檔案列入 `.gitignore`，只提交範本 |
 
 以上行為由 `tests/security.test.js` 自動驗證。
 

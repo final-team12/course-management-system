@@ -11,6 +11,7 @@
   </style>
   <link rel="stylesheet" href="css/portal-layout.css">
   <script src="departments.js"></script>
+  <script src="course-store.js"></script>
 </head>
 <body>
   <!-- 左側漢堡選單按鈕 -->
@@ -352,8 +353,6 @@
     const ACTIVE_USER_KEY = "ntunhs_active_user";
     const SAVED_COURSES_KEY = "ntunhs_saved_courses";
     const SAVED_COURSE_ITEMS_KEY = "ntunhs_saved_course_items";
-    const SHARED_COURSES_KEY = "ntunhs_courses_shared";
-    const ADMIN_COURSES_KEY = "ntunhs_admin_courses_v7";
     const PRESELECT_COURSES_KEY = "ntunhs_preselect_courses";
     const PROGRAM_JSON_URL = "學程.json";
     const SAVED_PAGE_URL = "已收藏課程.html";
@@ -662,20 +661,7 @@
     }
 
     function loadSharedCourses() {
-      try {
-        const sharedRaw = localStorage.getItem(SHARED_COURSES_KEY);
-        const sharedList = sharedRaw ? JSON.parse(sharedRaw) : [];
-        if (Array.isArray(sharedList) && sharedList.length > 0) {
-          return mapRawCourses(sharedList);
-        }
-        // 若共用快取為空，退回讀取後台匯入快取
-        const adminRaw = localStorage.getItem(ADMIN_COURSES_KEY);
-        const adminList = adminRaw ? JSON.parse(adminRaw) : [];
-        return Array.isArray(adminList) ? mapRawCourses(adminList) : [];
-      } catch (error) {
-        console.error("讀取共用課程資料失敗:", error);
-        return [];
-      }
+      return mapRawCourses(CourseStore.getCourses());
     }
 
     let COURSE_DATABASE = loadSharedCourses();
@@ -705,11 +691,7 @@
     }
 
     window.addEventListener("storage", (event) => {
-      if (event.key === SHARED_COURSES_KEY || event.key === ADMIN_COURSES_KEY) {
-        COURSE_DATABASE = loadSharedCourses();
-        updateSavedBadge();
-        showToast("已同步最新的課程資料");
-      } else if (event.key === SAVED_COURSE_ITEMS_KEY || event.key === SAVED_COURSES_KEY) {
+      if (event.key === SAVED_COURSE_ITEMS_KEY || event.key === SAVED_COURSES_KEY) {
         updateSavedBadge();
       }
     });
@@ -1006,8 +988,9 @@
       return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
     }
 
-    courseQueryForm.addEventListener("submit", (e) => {
+    courseQueryForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      await CourseStore.ready;
       const semesters = isMultiSemester ? getCheckedValues("multiSemester") : [];
       const excludeConflict = Boolean(excludeConflictCheckbox && excludeConflictCheckbox.checked);
       const keyword = [

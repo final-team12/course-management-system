@@ -60,7 +60,7 @@ test("啟動後資料檔不含明文密碼", () => {
 
 test("帳密檔、原始碼與路徑穿越都無法下載", async () => {
   const { cookie } = await login("admin", secrets.admin);
-  for (const url of ["/帳密.json", "/已修課程.json", "/server.js", "/../backend/server.js"]) {
+  for (const url of ["/帳密.json", "/已修課程.json", "/課程資料.json", "/課程評論.json", "/server.js", "/../backend/server.js"]) {
     assert.equal((await request(url, { cookie })).status, 404, url);
   }
   assert.equal((await fetch(`${BASE}/..%2F..%2Fetc%2Fpasswd`)).status, 404);
@@ -82,7 +82,7 @@ test("錯誤密碼與不存在的帳號回應相同", async () => {
 });
 
 test("未登入不能使用受保護的 API 與頁面", async () => {
-  for (const url of ["/api/me", "/api/accounts", "/api/completed-courses", "/api/course-folder-files"]) {
+  for (const url of ["/api/me", "/api/accounts", "/api/completed-courses", "/api/course-folder-files", "/api/courses", "/api/reviews"]) {
     assert.equal((await request(url)).status, 401, url);
   }
   assert.equal((await request("/選課系統.html")).status, 302);
@@ -99,6 +99,28 @@ test("學生不能使用管理功能，也看不到別人的成績", async () =>
   assert.equal((await request("/選課系統.html", { cookie })).status, 200);
   const other = await (await request("/api/completed-courses?username=student002", { cookie })).json();
   assert.deepEqual(other.courses, []);
+});
+
+test("管理員匯入的課程所有人都看得到，學生不能修改", async () => {
+  const admin = await login("admin", secrets.admin);
+  const student = await login("student001", secrets.student);
+  const body = { files: ["a.xls"], courses: [{ "科目名稱": "測試課程", "_課程中文摘要": "摘要" }] };
+  const put = (cookie, data = body) => request("/api/courses", { cookie, method: "PUT", body: data });
+  assert.equal((await put(student.cookie)).status, 403);
+  assert.equal((await put(admin.cookie)).status, 200);
+  assert.equal((await put(admin.cookie, { files: [], courses: ["x"] })).status, 400);
+  const seen = await (await request("/api/courses", { cookie: student.cookie })).json();
+  assert.deepEqual(seen.courses, [{ "科目名稱": "測試課程" }]);
+});
+
+test("評價會檢查內容，且不會顯示是誰寫的", async () => {
+  const { cookie } = await login("student001", secrets.student);
+  const add = (body) => post("/api/reviews", body, cookie);
+  assert.equal((await add({ reviewId: "rev_1", text: "x".repeat(501), rating: 5 })).status, 400);
+  assert.equal((await add({ reviewId: "<img>", text: "好", rating: 5 })).status, 400);
+  assert.equal((await add({ reviewId: "rev_1", text: "好", rating: 9 })).status, 400);
+  const { reviews } = await (await add({ reviewId: "rev_1", text: "好", rating: 4 })).json();
+  assert.deepEqual(reviews, [{ reviewId: "rev_1", text: "好", rating: 4 }]);
 });
 
 test("學生修改個人資料時不能改別人或提升權限", async () => {

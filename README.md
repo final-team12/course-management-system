@@ -25,6 +25,8 @@ flowchart LR
         ACC[(帳密.json<br/>帳號資料)]
         PRG[(學程.json<br/>學程對照表)]
         XLS[(所有課程/*.xls<br/>課程資料)]
+        CRS[(課程資料.json<br/>課程評論.json)]
+        PG[(PostgreSQL<br/>雲端部署時同步)]
     end
 
     L & S & Q & A -->|HTTP GET| ST
@@ -34,6 +36,8 @@ flowchart LR
     API --> AUTH
     API --> ACC
     API --> XLS
+    API --> CRS
+    ACC & CRS -.-> PG
 ```
 
 詳細說明見 [docs/architecture.md](docs/architecture.md)。
@@ -51,6 +55,7 @@ course-management-system/
 ├── security/             # 原始碼檢測與弱點掃描報告
 ├── .github/workflows/    # GitHub Actions（CodeQL 掃描）
 ├── .env.example          # 環境變數範本
+├── render.yaml           # 雲端部署設定
 └── .gitignore
 ```
 
@@ -87,13 +92,15 @@ npm start
 
 開啟瀏覽器前往 `http://localhost:3000/` 即可看到登入頁。
 
-更完整的部署步驟見 [docs/deployment.md](docs/deployment.md)。
+公開網址的部署步驟見 [docs/deployment.md](docs/deployment.md)。
 
 ## 環境變數
 
 | 變數 | 說明 | 預設值 |
 |---|---|---|
 | `PORT` | 伺服器埠號 | `3000` |
+| `DATABASE_URL` | PostgreSQL 連線字串，雲端部署用 | 不使用資料庫 |
+| `SEED_DIR` | 第一次啟動時匯入初始資料的資料夾 | 無 |
 
 ## 資安規範
 

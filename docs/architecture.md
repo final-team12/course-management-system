@@ -6,7 +6,7 @@
 |---|---|---|
 | 展示層 | `frontend/` | 各功能頁面（HTML/CSS/JS），在瀏覽器執行 |
 | 應用層 | `backend/` | Node.js 內建 `http` 模組，提供靜態檔案與 REST API |
-| 資料層 | `database/` | JSON 與 Excel 檔案（帳號、學程、課程） |
+| 資料層 | `database/` | JSON 與 Excel 檔案（帳號、學程、課程、評論）；雲端部署時同步到 PostgreSQL |
 
 ## 後端模組
 
@@ -21,6 +21,9 @@
 | `lib/sessions.js` | 登入狀態 |
 | `lib/rate-limit.js` | 登入失敗次數限制 |
 | `lib/courses.js` | 課程 Excel 讀寫 |
+| `lib/catalog.js` | 全站共用的課程資料 |
+| `lib/reviews.js` | 使用者的課程評價 |
+| `lib/storage.js` | 資料檔保存與資料庫同步 |
 | `lib/http.js` | 錯誤類別、JSON 收發 |
 
 API 清單見 [api.md](api.md)。

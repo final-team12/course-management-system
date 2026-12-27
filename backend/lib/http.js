@@ -19,7 +19,16 @@ function sendJson(res, status, payload, headers = {}) {
   res.end(JSON.stringify(payload));
 }
 
-function readJsonBody(req) {
+function sendGzipJson(res, body) {
+  res.writeHead(200, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Encoding": "gzip",
+    "Cache-Control": "no-store"
+  });
+  res.end(body);
+}
+
+function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   // 只接受 JSON：瀏覽器的跨站表單送不出這個 Content-Type，可擋掉 CSRF
   const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
   if (type !== "application/json") {
@@ -30,7 +39,7 @@ function readJsonBody(req) {
     let size = 0;
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         reject(new HttpError(413, "資料太大。"));
         req.destroy();
         return;
@@ -50,4 +59,4 @@ function readJsonBody(req) {
   });
 }
 
-module.exports = { HttpError, sendJson, readJsonBody };
+module.exports = { HttpError, sendJson, sendGzipJson, readJsonBody };

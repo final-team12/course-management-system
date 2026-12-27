@@ -116,6 +116,7 @@
     }
   </style>
   <script src="departments.js"></script>
+  <script src="course-store.js"></script>
 </head>
 <body>
   <!-- 半透明校園背景圖層 -->
@@ -311,8 +312,6 @@
 
   <script>
     const ACTIVE_USER_KEY = "ntunhs_active_user";
-    const SHARED_COURSES_KEY = "ntunhs_courses_shared";
-    const ADMIN_COURSES_KEY = "ntunhs_admin_courses_v7";
     const SAVED_COURSE_ITEMS_KEY = "ntunhs_saved_course_items";
     const PRESELECT_COURSES_KEY = "ntunhs_preselect_courses";
     const CURRENT_SEMESTER = "1151";
@@ -603,8 +602,7 @@
         } catch {}
       };
 
-      pushFromStorage(SHARED_COURSES_KEY);
-      pushFromStorage(ADMIN_COURSES_KEY);
+      rawRecords.push(...CourseStore.getCourses());
       pushFromStorage(SAVED_COURSE_ITEMS_KEY);
 
       const normalized = [];
@@ -1259,8 +1257,6 @@
 
     window.addEventListener("storage", (event) => {
       if (
-        event.key === SHARED_COURSES_KEY ||
-        event.key === ADMIN_COURSES_KEY ||
         event.key === SAVED_COURSE_ITEMS_KEY
       ) {
         applyRequiredCoursesForStudent(false);
@@ -1272,8 +1268,11 @@
       }
     });
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       initUserHeader();
+      renderMainTimetable();
+      await CourseStore.ready;
+      if (CourseStore.getCourses().length === 0) return;
       const autoAdded = applyRequiredCoursesForStudent(false);
       renderMainTimetable();
       if (autoAdded > 0) {

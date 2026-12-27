@@ -189,7 +189,6 @@
 
   <script>
     const ACTIVE_USER_KEY = "ntunhs_active_user";
-    const REVIEWS_STORAGE_KEY = "ntunhs_course_reviews_v1";
 
     const DEFAULT_REVIEWS = [
       {
@@ -365,28 +364,34 @@
       displayUserName.textContent = activeUser.name || activeUser.username;
     }
 
+    // 使用者補充的評價存在伺服器，顯示時併到預設評論前面
+    let addedReviews = [];
+
     function getReviews() {
-      try {
-        const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
-        if (!raw) {
-          const normalizedDefault = DEFAULT_REVIEWS.map(normalizeReviewItem);
-          localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(normalizedDefault));
-          return normalizedDefault;
-        }
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          return DEFAULT_REVIEWS.map(normalizeReviewItem);
-        }
-        const normalized = parsed.map(normalizeReviewItem);
-        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(normalized));
-        return normalized;
-      } catch {
-        return DEFAULT_REVIEWS.map(normalizeReviewItem);
-      }
+      return DEFAULT_REVIEWS.map((item, index) => {
+        const added = addedReviews.filter((review) => review.reviewId === item.id);
+        return normalizeReviewItem({
+          ...item,
+          comments: [...added.map(({ text, rating }) => ({ text, rating })), ...item.comments],
+          ratings: [...item.ratings, ...added.map((review) => review.rating)]
+        }, index);
+      });
     }
 
-    function saveReviews(list) {
-      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list.map(normalizeReviewItem)));
+    async function requestReviews(options) {
+      const res = await fetch("/api/reviews", options);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "伺服器處理失敗");
+      addedReviews = data.reviews;
+    }
+
+    async function loadReviews() {
+      try {
+        await requestReviews({ cache: "no-store" });
+      } catch (error) {
+        console.error("讀取評價失敗：", error);
+      }
+      renderReviews();
     }
 
     function populateTeacherFilter(reviews) {
@@ -551,7 +556,7 @@
       }
     });
 
-    detailModalBody.addEventListener("submit", (e) => {
+    detailModalBody.addEventListener("submit", async (e) => {
       if (e.target && e.target.id === "quickAppendForm") {
         e.preventDefault();
         if (!currentDetailId) return;
@@ -562,21 +567,17 @@
 
         const ratingToSave = clampStar(selectedAppendRating, 5);
 
-        const updated = getReviews().map((r) => {
-          if (r.id !== currentDetailId) return r;
-          const nextComments = [{ text, rating: ratingToSave }, ...(r.comments || [])];
-          const nextRatings = [...(r.ratings || []), ratingToSave];
-          const avg =
-            nextRatings.reduce((sum, n) => sum + Number(n), 0) / nextRatings.length;
-          return {
-            ...r,
-            comments: nextComments,
-            ratings: nextRatings,
-            rating: Number(avg.toFixed(1))
-          };
-        });
+        try {
+          await requestReviews({
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reviewId: currentDetailId, text, rating: ratingToSave })
+          });
+        } catch (error) {
+          showToast(error.message);
+          return;
+        }
 
-        saveReviews(updated);
         renderReviews();
         renderDetailModalContent(currentDetailId);
         showToast(`已新增 ${ratingToSave} 星評價`);
@@ -643,7 +644,7 @@
       window.location.href = "首頁.html";
     });
 
-    window.addEventListener("DOMContentLoaded", renderReviews);
+    window.addEventListener("DOMContentLoaded", loadReviews);
   </script>
   <script src="portal-user-profile.js"></script>
 </body>

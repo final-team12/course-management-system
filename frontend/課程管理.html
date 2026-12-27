@@ -500,11 +500,9 @@
             '課程代碼', '科目代號', '課號', '開課序號', 'deptcode', 'departmentcode'
         ];
 
-        const SHARED_COURSES_KEY = "ntunhs_courses_shared";
-        const ADMIN_CACHE_KEY = "ntunhs_admin_courses_v7";
         const COURSE_FOLDER_NAME = "所有課程";
         const COURSE_FOLDER_API = "/api/course-folder-files";
-        const STARTUP_SYNC_TIMEOUT_MS = 4500;
+        const STARTUP_SYNC_TIMEOUT_MS = 60000;
         const PAGE_SIZE = 100;
 
         const DEPT_CODE_RULES = [
@@ -536,7 +534,7 @@
         let lastRenderedList = [];
         let lastEmptyMessage = '查無符合條件的課程資料';
         let currentPage = 1;
-        let lastFolderFingerprint = '';
+        let lastFolderFiles = [];
 
         const dataStatusBadge = document.getElementById('dataStatusBadge');
         const courseTableBody = document.getElementById('courseTableBody');
@@ -652,45 +650,17 @@
             return Array.from(set);
         }
 
-        function normalizeCourseItem(raw = {}, index = 0) {
-            const extraHint = [raw["班組"], raw["上課班組"], raw["開課單位"], raw["科目名稱"], raw["課程名稱"]].filter(Boolean).join(" ");
-            const codeCandidate = raw.deptCode || raw["系所代碼"] || raw["系所代號"] || raw["_系所代碼"] || raw["_課程代碼"] || raw["編號"] || "";
-            const normalizedDept = canonicalDepartmentName(raw.department || raw["系所"] || "", codeCandidate, extraHint);
-            const normalizedSemester = String(raw.semester || raw["學期"] || raw["學年期"] || "").replace(/[^0-9]/g, "").slice(0, 4);
-            const timeLocation = [raw["地點"], raw["星期"], raw["節次"]].filter(Boolean).join(" ");
-            return {
-                id: raw.id || raw["課程代碼"] || raw["編號"] || `CRS-${Date.now()}-${index}`,
-                semester: normalizedSemester,
-                department: normalizedDept,
-                deptShort: normalizedDept,
-                program: String(raw.program || raw["學程"] || raw["_課表備註"] || "").trim(),
-                courseType: String(raw.courseType || raw["課別"] || raw["課別名稱"] || "").trim(),
-                name: String(raw.name || raw["課程名稱"] || raw["科目中文名稱"] || raw["科目名稱"] || "").trim(),
-                teacher: String(raw.teacher || raw["教師"] || raw["授課教師姓名"] || raw["教師姓名"] || "").trim(),
-                grade: String(raw.grade || raw["年級"] || "").trim(),
-                timeLocation: String(raw.timeLocation || raw["地點與時間"] || timeLocation || "").trim(),
-                note: String(raw.note || raw["_課表備註"] || raw["課表備註"] || "").trim(),
-                summary: String(raw.summary || raw["_課程中文摘要"] || raw["課程中文摘要"] || "").trim()
-            };
-        }
-        function safeSetLocalStorage(key, value) {
-            try { localStorage.setItem(key, value); return true; } catch { return false; }
-        }
-        function persistAdminCourses(courses) {
-            const list = Array.isArray(courses) ? courses : [];
-            const fullJson = JSON.stringify(list.map(c => { const copy = { ...c }; delete copy.raw; return copy; }));
-            if (safeSetLocalStorage(ADMIN_CACHE_KEY, fullJson)) return true;
-            const slimJson = JSON.stringify(list.map(c => ({ ...c, raw: undefined, _課程中文摘要: '', summary: '' })));
-            return safeSetLocalStorage(ADMIN_CACHE_KEY, slimJson);
-        }
-        function saveSharedCourses(courses) {
-            const normalized = (Array.isArray(courses) ? courses : []).map((item, idx) => {
-                const norm = normalizeCourseItem(item, idx);
-                delete norm.raw;
-                return norm;
+        // 課程資料存在伺服器，所有使用者共用；依序送出，避免先送的蓋掉後送的
+        let saveQueue = Promise.resolve();
+        function saveCourses() {
+            const body = JSON.stringify({ files: lastFolderFiles, courses: importedCourses });
+            saveQueue = saveQueue.then(async () => {
+                try {
+                    const res = await fetch('/api/courses', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+                    if (!res.ok) throw new Error((await res.json()).message || `HTTP ${res.status}`);
+                } catch (error) { alert(`課程資料儲存失敗：${error.message}`); }
             });
-            safeSetLocalStorage(SHARED_COURSES_KEY, JSON.stringify(normalized));
-            return normalized;
+            return saveQueue;
         }
         function updateDataStatus(elapsedMs = null) {
             const suffix = elapsedMs !== null ? `（${(elapsedMs / 1000).toFixed(2)}s）` : '';
@@ -818,27 +788,25 @@
         async function syncCoursesFromFolder() {
             const startTime = performance.now();
             try {
-                const listRes = await fetchWithTimeout(`${COURSE_FOLDER_API}?t=${Date.now()}`, 2000);
+                const listRes = await fetchWithTimeout(`${COURSE_FOLDER_API}?t=${Date.now()}`);
                 if (!listRes.ok) return false;
                 const payload = await listRes.json();
                 const files = (Array.isArray(payload.files) ? payload.files : []).filter(f => /\.(xlsx|xls|csv)$/i.test(f));
                 if (!files.length) return false;
 
-                const fingerprint = JSON.stringify(payload.files);
-                if (fingerprint && fingerprint === lastFolderFingerprint && importedCourses.length > 0) {
+                // 資料夾裡的檔案沒有增減，就沿用伺服器上的資料
+                if (JSON.stringify(files) === JSON.stringify(lastFolderFiles)) {
                     updateDataStatus(performance.now() - startTime);
                     return true;
                 }
 
                 const tasks = files.map(async (fileName) => {
-                    try {
-                        const res = await fetchWithTimeout(`/${encodeURIComponent(COURSE_FOLDER_NAME)}/${encodeURIComponent(fileName)}`, 3500);
-                        if (!res.ok) return [];
-                        const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array', dense: true });
-                        const rows = [];
-                        wb.SheetNames.forEach(sName => rows.push(...parseSheetRowsToCourses(sheetToRows(wb.Sheets[sName]), { fileName, sheetName: sName })));
-                        return rows;
-                    } catch { return []; }
+                    const res = await fetchWithTimeout(`/${encodeURIComponent(COURSE_FOLDER_NAME)}/${encodeURIComponent(fileName)}`);
+                    if (!res.ok) throw new Error(`無法讀取 ${fileName}`);
+                    const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array', dense: true });
+                    const rows = [];
+                    wb.SheetNames.forEach(sName => rows.push(...parseSheetRowsToCourses(sheetToRows(wb.Sheets[sName]), { fileName, sheetName: sName })));
+                    return rows;
                 });
 
                 const folderRows = (await Promise.all(tasks)).flat();
@@ -846,41 +814,32 @@
 
                 const manualOnly = importedCourses.filter(c => !c['_來源檔案']);
                 importedCourses = mergeUniqueCourses(manualOnly, folderRows);
-                lastFolderFingerprint = fingerprint;
+                lastFolderFiles = files;
                 editingRowIndex = null;
-                persistAdminCourses(importedCourses);
-                saveSharedCourses(importedCourses);
+                saveCourses();
                 updateDataStatus(performance.now() - startTime);
                 renderCourseTable(importedCourses);
                 return true;
-            } catch { return false; }
+            } catch (error) { console.error('同步課程資料夾失敗：', error); return false; }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             const bootStart = performance.now();
             updateProgramOptions(departmentSelect.value);
 
-            const savedData = localStorage.getItem(ADMIN_CACHE_KEY);
-            if (savedData) {
-                try {
-                    const parsed = JSON.parse(savedData);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        importedCourses = parsed.map((row) => {
-                            const codeCandidate = row['_系所代碼'] || row['_課程代碼'] || row['編號'] || '';
-                            return {
-                                ...row,
-                                '_課程代碼': cleanCourseCode(codeCandidate),
-                                '_是否碩士碼': isMasterCourseCode(codeCandidate),
-                                '系所': canonicalDepartmentName(row['系所'] || '', codeCandidate, row['班組'] || '')
-                            };
-                        });
-                        updateDataStatus(performance.now() - bootStart);
-                        renderCourseTable(importedCourses);
-                    }
-                } catch (e) { console.error('讀取快取失敗:', e); }
-            } else {
-                renderCourseTable([], '目前尚無課程資料，請點擊右側「上傳課程檔案」匯入 Excel');
+            try {
+                const res = await fetch('/api/courses', { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const saved = await res.json();
+                importedCourses = saved.courses;
+                lastFolderFiles = saved.files;
+            } catch (error) {
+                console.error('讀取課程資料失敗：', error);
+                renderCourseTable([], '無法讀取課程資料，請重新整理頁面');
+                return;
             }
+            updateDataStatus(performance.now() - bootStart);
+            renderCourseTable(importedCourses, importedCourses.length ? undefined : '目前尚無課程資料，請點擊右側「上傳課程檔案」匯入 Excel');
 
             syncCoursesFromFolder();
         });
@@ -970,8 +929,7 @@
                     if (!confirm(`確定要刪除課程「${row['科目名稱'] || '此筆資料'}」嗎？`)) return;
                     const idx = importedCourses.indexOf(row);
                     if (idx !== -1) importedCourses.splice(idx, 1);
-                    persistAdminCourses(importedCourses);
-                    saveSharedCourses(importedCourses);
+                    saveCourses();
                     updateDataStatus();
                     renderCourseTable(importedCourses);
                 });
@@ -1049,8 +1007,7 @@
         confirmImportBtn.addEventListener('click', () => {
             if (!pendingSheetData.length) return;
             importedCourses = mergeUniqueCourses(importedCourses, pendingSheetData);
-            persistAdminCourses(importedCourses);
-            saveSharedCourses(importedCourses);
+            saveCourses();
             updateDataStatus();
             renderCourseTable(importedCourses, undefined, true);
             uploadModalBackdrop.classList.add('hidden');
@@ -1070,8 +1027,7 @@
             updatedItem['系所'] = canonicalDepartmentName(updatedItem['系所'] || '', updatedItem['_系所代碼'] || updatedItem['編號'] || '', updatedItem['班組'] || '');
             importedCourses[editingRowIndex] = updatedItem;
             exitEditMode();
-            persistAdminCourses(importedCourses);
-            saveSharedCourses(importedCourses);
+            saveCourses();
             updateDataStatus();
             renderCourseTable(importedCourses);
             try { await fetch('/api/save-course-excel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ courses: [updatedItem] }) }); } catch {}
@@ -1175,9 +1131,8 @@
         document.getElementById('showAllDataBtn').addEventListener('click', () => { exitEditMode(); renderCourseTable(importedCourses, undefined, true); });
         document.getElementById('clearDataBtn').addEventListener('click', () => {
             if (!confirm('確定要清空所有已匯入的課程資料嗎？')) return;
-            importedCourses = []; lastFolderFingerprint = ''; exitEditMode();
-            localStorage.removeItem(ADMIN_CACHE_KEY);
-            safeSetLocalStorage(SHARED_COURSES_KEY, JSON.stringify([]));
+            importedCourses = []; lastFolderFiles = []; exitEditMode();
+            saveCourses();
             updateDataStatus();
             renderCourseTable([], '目前尚無課程資料', true);
         });

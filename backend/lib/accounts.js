@@ -3,6 +3,7 @@ const fs = require("fs");
 const { ACCOUNTS_PATH } = require("./config");
 const { HttpError } = require("./http");
 const { hashPassword } = require("./password");
+const { writeJson } = require("./storage");
 
 const SECRET_FIELDS = ["password", "密碼", "passwordHash"];
 const AVATAR_PATTERN = /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -22,12 +23,7 @@ function readAccounts() {
   return list;
 }
 
-// 先寫到暫存檔再取代，避免寫到一半中斷而損毀資料
-function writeAccounts(list) {
-  const tempPath = `${ACCOUNTS_PATH}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(list, null, 2), { encoding: "utf-8", mode: 0o600 });
-  fs.renameSync(tempPath, ACCOUNTS_PATH);
-}
+const writeAccounts = (list) => writeJson(ACCOUNTS_PATH, list, 2);
 
 function findAccount(username) {
   return readAccounts().find((account) => usernameOf(account) === username) || null;
@@ -64,8 +60,7 @@ async function migratePlaintextPasswords() {
       next.push(withPasswordHash(account, account.passwordHash));
     }
   }
-  const hasSecrets = list.some((account) => "password" in account || "密碼" in account);
-  if (hasSecrets) writeAccounts(next);
+  writeAccounts(next);
   return migrated;
 }
 

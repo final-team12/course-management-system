@@ -4,6 +4,7 @@ const { PORT } = require("./lib/config");
 const { handleApi } = require("./lib/api");
 const { handleStatic } = require("./lib/static");
 const { migratePlaintextPasswords } = require("./lib/accounts");
+const { initStorage, flush } = require("./lib/storage");
 
 const SECURITY_HEADERS = [
   ["X-Content-Type-Options", "nosniff"],
@@ -48,12 +49,13 @@ const server = http.createServer((req, res) => {
 
 async function start() {
   try {
+    await initStorage();
     const migrated = await migratePlaintextPasswords();
     if (migrated > 0) console.log(`已將 ${migrated} 個帳號的明文密碼轉為雜湊（原本的密碼不變）。`);
   } catch (err) {
     console.error(err.code === "ENOENT"
-      ? "找不到 database/帳密.json，請先依 README 的部署說明建立。"
-      : `讀取 帳密.json 失敗：${err.message}`);
+      ? "找不到帳號資料，請先依 docs/deployment.md 建立。"
+      : `讀取資料失敗：${err.message}`);
     process.exitCode = 1;
     return;
   }
@@ -61,5 +63,11 @@ async function start() {
     console.log(`伺服器已啟動：http://localhost:${PORT}/`);
   });
 }
+
+// 雲端主機關閉前會送 SIGTERM：把還沒寫完的資料寫進資料庫再結束
+process.on("SIGTERM", () => {
+  server.close();
+  flush().finally(() => process.exit(0));
+});
 
 start();
