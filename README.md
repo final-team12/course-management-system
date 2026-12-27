@@ -142,7 +142,7 @@ npm start
 | 陳毅 | Developer | 網頁開發 |
 | 李宇鴻 | Developer | 網頁開發 |
 | 蕭貫倫 | Security Lead | GitHub 組織與 repo 建置、專案結構整理、資安檢測與弱點掃描、資安文件 |
-| 申翔崴 | Security | 協助資安檢測（待補） |
+| 申翔崴 | Security | 資安組組員 |
 | 莊維成 | Document Lead | 期末簡報 |
 
 ## 文件
