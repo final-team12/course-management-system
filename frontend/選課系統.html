@@ -543,7 +543,9 @@
 
     function getPreselectedCourses() {
       try {
-        const list = JSON.parse(localStorage.getItem(PRESELECT_COURSES_KEY) || "[]");
+        // 預選課程依學號分開存放（見 預選課程.html 的 getPreselectStorageKey）
+        const activeUser = JSON.parse(sessionStorage.getItem("ntunhs_active_user") || "null") || {};
+        const list = JSON.parse(localStorage.getItem(`${PRESELECT_COURSES_KEY}_${activeUser.username || "guest"}`) || "[]");
         return Array.isArray(list) ? list : [];
       } catch {
         return [];
