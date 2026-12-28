@@ -138,8 +138,8 @@ npm start
 
 | 組員 | 角色 | 負責項目 |
 |---|---|---|
-| 吳秉潼 | Developer | 網頁開發 |
-| 陳毅 | Developer | 網頁開發 |
+| 吳秉潼 | Developer | 網頁開發與設計 |
+| 陳毅 | Developer | 網頁開發、程式除蟲 |
 | 李宇鴻 | Developer | 網頁開發 |
 | 蕭貫倫 | Security Lead | GitHub 組織與 repo 建置、專案結構整理、資安檢測與弱點掃描、資安文件 |
 | 申翔崴 | Security | 資安組組員 |
