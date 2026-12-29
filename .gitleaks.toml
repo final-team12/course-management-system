@@ -13,8 +13,8 @@ secretGroup = 2
 keywords = ["password", "passwd", "pwd", "密碼"]
 
 [rules.allowlist]
-# 文件裡的格式範例（值為 ...）不算
-regexes = ['''^\.\.\.$''']
+# 不算密碼的值：文件裡的格式範例（...）、ZAP 掃描腳本舊版的假輸入（zap-zap-zap，不對應任何帳號）
+regexes = ['''^\.\.\.$''', '''^zap-zap-zap$''']
 paths = ['''docs/.*\.md''']
 
 # 排除的 commit（只限文件說明，不是程式碼）：

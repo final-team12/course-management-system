@@ -1,5 +1,6 @@
 // 產生 ZAP Automation Framework 的掃描計畫：明確列出所有頁面與 API，確保登入後的功能都掃得到
 // 用法：node plan.js <guest|student001|admin> <cookie> > plan.json（YAML 相容 JSON）
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -21,7 +22,7 @@ const requests = [
   get("/api/accounts"),
   get("/api/course-folder-files"),
   send("POST", "/api/login", { username: "zap", password: "zap" }),
-  send("POST", "/api/change-password", { username: "zap", currentPassword: "zap", newPassword: "zap-zap-zap" }),
+  send("POST", "/api/change-password", { username: "zap", currentPassword: "zap", newPassword: crypto.randomUUID() }),
   send("POST", "/api/forgot-password", { username: "zap", email: "zap@example.com" }),
   send("POST", "/api/update-profile", { email: "zap@example.com", avatar: "" }),
   send("POST", "/api/reviews", { reviewId: "rev_1", text: "zap", rating: 5 }),
