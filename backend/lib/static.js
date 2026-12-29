@@ -5,6 +5,7 @@ const { FRONTEND_DIR, DATA_DIR, COURSE_FOLDER_NAME, COURSE_FOLDER_PATH, XLSX_BRO
 const { isAdmin } = require("./accounts");
 const { currentAccount } = require("./sessions");
 const { listCourseFiles } = require("./courses");
+const { contentSecurityPolicy } = require("./csp");
 
 const MIME_TYPES = new Map([
   [".html", "text/html; charset=utf-8"],
@@ -92,6 +93,9 @@ function handleStatic(req, res, urlPath) {
     if (err) {
       sendText(res, 404, "找不到檔案");
       return;
+    }
+    if (name.endsWith(".html")) {
+      res.setHeader("Content-Security-Policy", contentSecurityPolicy(content.toString("utf-8")));
     }
     res.writeHead(200, {
       "Content-Type": MIME_TYPES.get(path.extname(file.fullPath).toLowerCase()) || "application/octet-stream",

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/選課系統.css" />
   <link rel="stylesheet" href="css/portal-theme.css" />
   <style>
+    .stacked-fields { display: flex; flex-direction: column; gap: 12px; }
     /* 查詢結果彈窗：淡入與淡出特效 */
   </style>
   <link rel="stylesheet" href="css/portal-layout.css">
@@ -130,7 +131,7 @@
             </div>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="stacked-fields">
             <div class="field-group">
               <label class="field-label" for="programSelect">學程：</label>
               <select id="programSelect" class="form-select">

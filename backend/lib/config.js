@@ -21,6 +21,9 @@ module.exports = {
   MANUAL_COURSE_FILE: "手動匯入課程.xlsx",
   XLSX_BROWSER_FILE: path.join(__dirname, "..", "node_modules", "@e965", "xlsx", "dist", "xlsx.full.min.js"),
   SESSION_HOURS: 8,
-  MAX_BODY_BYTES: 10 * 1024 * 1024,
+  // 請求大小上限：不用登入的 API 最嚴格，避免被大量資料塞爆
+  MAX_BODY_BYTES: 16 * 1024,
+  MAX_PROFILE_BODY_BYTES: 512 * 1024,
+  MAX_ADMIN_BODY_BYTES: 10 * 1024 * 1024,
   MAX_COURSE_BODY_BYTES: 30 * 1024 * 1024
 };

@@ -34,6 +34,9 @@ function readJsonBody(req, maxBytes = MAX_BODY_BYTES) {
   if (type !== "application/json") {
     return Promise.reject(new HttpError(415, "請求格式必須是 JSON。"));
   }
+  if (Number(req.headers["content-length"]) > maxBytes) {
+    return Promise.reject(new HttpError(413, "資料太大。"));
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;

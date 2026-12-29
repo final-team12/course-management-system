@@ -2,7 +2,7 @@
 const fs = require("fs");
 const { ACCOUNTS_PATH } = require("./config");
 const { HttpError } = require("./http");
-const { hashPassword } = require("./password");
+const { hashPassword, assertStrongPassword } = require("./password");
 const { writeJson } = require("./storage");
 
 const SECRET_FIELDS = ["password", "密碼", "passwordHash"];
@@ -108,6 +108,7 @@ async function replaceAccounts(items) {
 
     const previous = current.get(String(item.originalUsername ?? username).trim());
     const password = String(item.password ?? "");
+    if (password) assertStrongPassword(password, username);
     const passwordHash = password ? await hashPassword(password) : previous?.passwordHash;
     if (!passwordHash) throw new HttpError(400, "新帳號必須設定密碼。");
 

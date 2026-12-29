@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/portal-theme.css" />
   <link rel="stylesheet" href="css/portal-layout.css">
   <style id="timetable-redesign">
+    #pickerModalTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; }
     /* ===== 預選課表美化：圓角白色卡片、柔和格線、課程色塊 ===== */
     body .timetable-stage { padding: 28px 264px 48px 96px; justify-content: flex-start; }
     body .timetable-wrapper {
@@ -242,7 +243,7 @@
   <!-- 點擊「新增預選課程」跳出的彈跳視窗 -->
   <div class="modal-backdrop hidden" id="addCourseModal" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
     <div class="picker-modal-card">
-      <h2 id="pickerModalTitle" style="position:absolute;width:1px;height:1px;overflow:hidden;">
+      <h2 id="pickerModalTitle">
         新增預選課程
       </h2>
 

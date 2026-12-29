@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/portal-theme.css">
     <script src="vendor/xlsx.full.min.js"></script>
     <style>
+        #headerSaveBtn, #headerCancelBtn { display: none; }
         .remark-link-btn {
             display: inline-block;
             padding: 5px 12px;
@@ -373,8 +374,8 @@
                     <div class="result-actions">
                         <button type="button" id="showAllDataBtn" class="btn-sm-secondary">顯示全部</button>
                         <button type="button" id="headerEditBtn" class="btn-sm-edit">修改</button>
-                        <button type="button" id="headerSaveBtn" class="btn-sm-save" style="display: none;">儲存</button>
-                        <button type="button" id="headerCancelBtn" class="btn-sm-secondary" style="display: none;">取消</button>
+                        <button type="button" id="headerSaveBtn" class="btn-sm-save">儲存</button>
+                        <button type="button" id="headerCancelBtn" class="btn-sm-secondary">取消</button>
                         <button type="button" id="clearDataBtn" class="btn-sm-danger">清空匯入資料</button>
                     </div>
                 </div>

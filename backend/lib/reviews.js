@@ -5,6 +5,8 @@ const { readJson, writeJson } = require("./storage");
 
 const MAX_TEXT_LENGTH = 500;
 const MAX_REVIEWS = 5000;
+// 每人一小時最多新增幾則，防止洗版
+const MAX_REVIEWS_PER_HOUR = 10;
 
 const readReviews = () => readJson(REVIEWS_PATH, []);
 
@@ -22,6 +24,9 @@ function addReview(username, body) {
 
   const list = readReviews();
   if (list.length >= MAX_REVIEWS) throw new HttpError(409, "評價數量已達上限。");
+  const hourAgo = Date.now() - 60 * 60 * 1000;
+  const recent = list.filter((item) => item.username === username && Date.parse(item.createdAt) > hourAgo);
+  if (recent.length >= MAX_REVIEWS_PER_HOUR) throw new HttpError(429, "評價新增太頻繁，請稍後再試。");
   // 新的評價排在最前面
   writeJson(REVIEWS_PATH, [{ reviewId, text, rating, username, createdAt: new Date().toISOString() }, ...list], 2);
   return listReviews();

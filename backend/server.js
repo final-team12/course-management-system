@@ -1,25 +1,22 @@
 // 進入點：建立伺服器、設定安全標頭，並把請求分給 API 或靜態檔案
 const http = require("http");
 const { PORT } = require("./lib/config");
+const { contentSecurityPolicy } = require("./lib/csp");
 const { handleApi } = require("./lib/api");
 const { handleStatic } = require("./lib/static");
 const { migratePlaintextPasswords } = require("./lib/accounts");
 const { initStorage, flush } = require("./lib/storage");
 
 const SECURITY_HEADERS = [
+  ["Strict-Transport-Security", "max-age=31536000; includeSubDomains"],
+  ["Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()"],
+  ["Cross-Origin-Opener-Policy", "same-origin"],
+  ["Cross-Origin-Resource-Policy", "same-origin"],
+  ["Cross-Origin-Embedder-Policy", "require-corp"],
   ["X-Content-Type-Options", "nosniff"],
   ["X-Frame-Options", "DENY"],
   ["Referrer-Policy", "same-origin"],
-  ["Content-Security-Policy", [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'"
-  ].join("; ")]
+  ["Content-Security-Policy", contentSecurityPolicy()]
 ];
 
 const server = http.createServer((req, res) => {

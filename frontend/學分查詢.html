@@ -143,7 +143,7 @@
 
     <!-- 左下角快捷按鈕區 -->
     <aside class="bottom-left-tools" aria-label="快捷功能">
-      <button type="button" class="tool-square-btn" title="篩選與排序" onclick="location.href='選課系統.html'">
+      <button type="button" class="tool-square-btn" title="篩選與排序" data-href="選課系統.html">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="4" y1="21" x2="4" y2="14"></line>
           <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -157,7 +157,7 @@
         </svg>
       </button>
 
-      <button type="button" class="tool-square-btn" title="登出 / 返回首頁" onclick="location.href='首頁.html'">
+      <button type="button" class="tool-square-btn" title="登出 / 返回首頁" data-href="首頁.html">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
@@ -219,6 +219,7 @@
   </div>
 
   <script>
+    document.querySelectorAll("[data-href]").forEach((btn) => btn.addEventListener("click", () => { location.href = btn.dataset.href; }));
     const sideDrawer = document.getElementById("sideDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     document.getElementById("menuOpenBtn").addEventListener("click", () => {
@@ -309,11 +310,12 @@
         return `
           <div class="category-row${done ? " is-done" : ""}">
             <span class="cat-name">${escapeHtml(name)}</span>
-            <div class="bar-track"><div class="bar-fill" style="width: ${pct}%;"></div></div>
+            <div class="bar-track"><div class="bar-fill" data-width="${pct}"></div></div>
             <span class="cat-ratio align-right"><strong>${got}</strong> / ${req}</span>
           </div>
         `;
       }).join("");
+      document.querySelectorAll("#categoryList .bar-fill").forEach((bar) => { bar.style.width = `${bar.dataset.width}%`; });
 
       const sorted = [...courses].sort((a, b) => String(a.semester).localeCompare(String(b.semester)) || String(a.name).localeCompare(String(b.name), "zh-Hant"));
       document.getElementById("courseCountHint").textContent = `共 ${courses.length} 門・${earned} 學分`;

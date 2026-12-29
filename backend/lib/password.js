@@ -1,9 +1,20 @@
 // 密碼雜湊：Node.js 內建的 scrypt，每個密碼使用不同的隨機 salt
 const crypto = require("crypto");
 const { promisify } = require("util");
+const { HttpError } = require("./http");
 
 const scrypt = promisify(crypto.scrypt);
 const KEY_LENGTH = 64;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
+
+// 只檢查新設定的密碼；原本的密碼仍可登入
+function assertStrongPassword(password, username) {
+  if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+    throw new HttpError(400, `新密碼長度需為 ${MIN_PASSWORD_LENGTH}～${MAX_PASSWORD_LENGTH} 個字元。`);
+  }
+  if (password === username) throw new HttpError(400, "新密碼不可與帳號相同。");
+}
 
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
@@ -22,4 +33,4 @@ async function verifyPassword(password, storedHash) {
   return Boolean(storedHash) && expected.length === actual.length && crypto.timingSafeEqual(actual, expected);
 }
 
-module.exports = { hashPassword, verifyPassword };
+module.exports = { hashPassword, verifyPassword, assertStrongPassword };

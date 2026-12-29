@@ -1,5 +1,7 @@
 // API 路由：每一條都標明需要的權限（public／user／admin），由 handleApi 統一檢查
-const { COMPLETED_COURSES_PATH, MAX_COURSE_BODY_BYTES } = require("./config");
+const {
+  COMPLETED_COURSES_PATH, MAX_PROFILE_BODY_BYTES, MAX_ADMIN_BODY_BYTES, MAX_COURSE_BODY_BYTES
+} = require("./config");
 const { HttpError, sendJson, sendGzipJson, readJsonBody } = require("./http");
 const accounts = require("./accounts");
 const sessions = require("./sessions");
@@ -8,7 +10,7 @@ const catalog = require("./catalog");
 const reviews = require("./reviews");
 const { readJson } = require("./storage");
 const limiter = require("./rate-limit");
-const { hashPassword, verifyPassword } = require("./password");
+const { hashPassword, verifyPassword, assertStrongPassword } = require("./password");
 
 async function login(req, res) {
   const body = await readJsonBody(req);
@@ -51,6 +53,8 @@ async function changePassword(req, res) {
   }
   if (currentPassword === newPassword) throw new HttpError(400, "新密碼不可與目前密碼相同。");
 
+  assertStrongPassword(newPassword, username);
+
   const passwordHash = await hashPassword(newPassword);
   accounts.updateAccount(username, (item) => { item.passwordHash = passwordHash; });
   limiter.clearFailures(req, username);
@@ -77,7 +81,7 @@ async function forgotPassword(req, res) {
 }
 
 async function updateProfile(req, res, user) {
-  const body = await readJsonBody(req);
+  const body = await readJsonBody(req, MAX_PROFILE_BODY_BYTES);
   const email = accounts.cleanEmail(body.email);
   const avatar = accounts.cleanAvatar(body.avatar, user.avatar);
   const updated = accounts.updateAccount(accounts.usernameOf(user), (item) => {
@@ -92,7 +96,7 @@ async function listAccounts(req, res) {
 }
 
 async function replaceAccounts(req, res, user) {
-  const body = await readJsonBody(req);
+  const body = await readJsonBody(req, MAX_ADMIN_BODY_BYTES);
   if (!Array.isArray(body.accounts)) throw new HttpError(400, "資料格式不正確，需為 accounts 陣列。");
   const updated = await accounts.replaceAccounts(body.accounts);
   // 被重設密碼的使用者必須重新登入（管理員自己除外）
@@ -117,7 +121,7 @@ async function listCourseFiles(req, res) {
 }
 
 async function saveCourses(req, res) {
-  const body = await readJsonBody(req);
+  const body = await readJsonBody(req, MAX_COURSE_BODY_BYTES);
   if (!Array.isArray(body.courses)) throw new HttpError(400, "資料格式不正確，需為 courses 陣列。");
   const files = courses.saveCoursesToExcelFolder(body.courses);
   sendJson(res, 200, {

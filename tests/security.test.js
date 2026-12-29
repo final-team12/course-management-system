@@ -190,3 +190,39 @@ test("跨站表單格式與過多失敗嘗試會被拒絕", async () => {
   for (let i = 0; i < 10; i++) await login("brute", "wrong");
   assert.equal((await login("brute", "wrong")).res.status, 429);
 });
+
+test("CSP 不使用 unsafe-inline，頁內程式以雜湊值放行", async () => {
+  const page = await request("/首頁.html");
+  const policy = page.headers.get("content-security-policy");
+  assert.doesNotMatch(policy, /unsafe-/);
+  const script = (await page.text()).replace(/\r\n?/g, "\n").match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.ok(policy.includes(crypto.createHash("sha256").update(script).digest("base64")));
+  assert.match(page.headers.get("strict-transport-security"), /max-age=\d{8}/);
+});
+
+test("頁面沒有行內事件與 style 屬性（會被 CSP 擋下）", () => {
+  const dir = path.join(ROOT, "frontend");
+  for (const name of fs.readdirSync(dir).filter((file) => /\.(html|js)$/.test(file))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, name), "utf-8"), /<[^>]*\s(?:style|on[a-z]+)="/, name);
+  }
+});
+
+test("過大的請求與過短的新密碼會被拒絕", async () => {
+  const large = await post("/api/login", { username: "admin", password: "a".repeat(20 * 1024) });
+  assert.equal(large.status, 413);
+  const { cookie } = await login("admin", secrets.admin);
+  const { accounts } = await (await request("/api/accounts", { cookie })).json();
+  const res = await request("/api/accounts", {
+    method: "PUT", cookie, body: { accounts: accounts.map((item) => ({ ...item, password: "123" })) }
+  });
+  assert.equal(res.status, 400);
+});
+
+test("同一人短時間大量新增評價會被限制", async () => {
+  const { cookie } = await login("admin", secrets.admin);
+  const statuses = [];
+  for (let i = 0; i < 12; i++) {
+    statuses.push((await post("/api/reviews", { reviewId: "rev_1", text: "測試", rating: 5 }, cookie)).status);
+  }
+  assert.equal(statuses.at(-1), 429);
+});
