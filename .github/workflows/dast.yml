@@ -21,6 +21,9 @@ jobs:
       - name: 啟動網站（隨機密碼的假帳號）
         run: |
           (cd backend && npm ci)
+          export SCAN_SEED=$(cat /proc/sys/kernel/random/uuid)
+          echo "::add-mask::$SCAN_SEED"
+          echo "SCAN_SEED=$SCAN_SEED" >> "$GITHUB_ENV"
           cp -r database /tmp/data
           node security/dast/seed.js accounts /tmp/data
           DATA_DIR=/tmp/data PORT=3000 nohup node backend/server.js > /tmp/server.log 2>&1 &
@@ -31,7 +34,7 @@ jobs:
           for role in guest student001 admin; do
             cookie=""
             if [ "$role" != guest ]; then
-              cookie=$(node security/dast/seed.js cookie /tmp/data http://localhost:3000 "$role")
+              cookie=$(node security/dast/seed.js cookie http://localhost:3000 "$role")
               echo "::add-mask::$cookie"
             fi
             node security/dast/plan.js "$role" "$cookie" > "/tmp/zap/$role.yaml"

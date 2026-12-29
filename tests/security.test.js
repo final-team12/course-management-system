@@ -195,7 +195,9 @@ test("CSP 不使用 unsafe-inline，頁內程式以雜湊值放行", async () =>
   const page = await request("/首頁.html");
   const policy = page.headers.get("content-security-policy");
   assert.doesNotMatch(policy, /unsafe-/);
-  const script = (await page.text()).replace(/\r\n?/g, "\n").match(/<script>([\s\S]*?)<\/script>/)[1];
+  const html = (await page.text()).replace(/\r\n?/g, "\n");
+  const start = html.indexOf("<script>") + "<script>".length;
+  const script = html.slice(start, html.indexOf("</script>", start));
   assert.ok(policy.includes(crypto.createHash("sha256").update(script).digest("base64")));
   assert.match(page.headers.get("strict-transport-security"), /max-age=\d{8}/);
 });
