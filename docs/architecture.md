@@ -15,6 +15,7 @@
 | `server.js` | 進入點、安全標頭、分派請求 |
 | `lib/config.js` | 路徑與設定值 |
 | `lib/api.js` | API 路由與統一的權限檢查 |
+| `lib/csp.js` | 內容安全政策（CSP） |
 | `lib/static.js` | 靜態檔案白名單與頁面權限 |
 | `lib/accounts.js` | 帳號資料讀寫與驗證 |
 | `lib/password.js` | 密碼雜湊（scrypt） |

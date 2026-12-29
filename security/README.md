@@ -5,11 +5,12 @@
 | 類型 | 工具 | 方式 |
 |---|---|---|
 | 原始碼靜態分析（SAST） | GitHub CodeQL | 每次 push 自動執行，結果在 repo 的 Security → Code scanning |
+| 動態弱點掃描（DAST） | OWASP ZAP（full scan） | 每次 push 到 main 自動執行，以未登入、學生、管理者三種身分攻擊測試所有頁面與 API（`security/dast/`） |
 | 相依套件弱點 | Dependabot、`npm audit` | Dependabot 自動警報；`cd backend && npm audit` |
 | 機密外洩（含 Git 歷史） | gitleaks 8.21 | `gitleaks git . --config .gitleaks.toml` |
 | 原始碼靜態分析（預掃） | Semgrep 1.190 | 開發中自行檢查用，正式報告以 CodeQL 為準 |
 
-每次 push 到 main，GitHub Actions 會自動執行 CodeQL、npm audit、gitleaks 與登入權限測試（`.github/workflows/`）。
+每次 push 到 main，GitHub Actions 會自動執行 CodeQL、OWASP ZAP、npm audit、gitleaks 與登入權限測試（`.github/workflows/`）。
 
 ## 通過標準
 

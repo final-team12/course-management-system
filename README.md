@@ -110,7 +110,7 @@ npm start
 - 實際帳號資料 `database/帳密.json` 已列入 `.gitignore`，只提交範本 `帳密.example.json`
 - 密碼以 scrypt 雜湊儲存，登入與權限都由後端檢查
 - 執行資安測試：`cd backend && npm test`
-- 每次 push 會由 GitHub Actions 自動執行 CodeQL、npm audit、gitleaks 與資安測試，報告整理於 [security/](security/)
+- 每次 push 會由 GitHub Actions 自動執行 CodeQL、OWASP ZAP、npm audit、gitleaks 與資安測試，報告整理於 [security/](security/)
 
 ## 開發規範
 
