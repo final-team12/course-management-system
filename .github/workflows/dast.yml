@@ -12,7 +12,7 @@ jobs:
   zap:
     name: 動態弱點掃描（OWASP ZAP）
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -29,16 +29,19 @@ jobs:
       - name: ZAP full scan（未登入、學生、管理者）
         run: |
           for role in guest student001 admin; do
-            replacer=""
+            cookie=""
             if [ "$role" != guest ]; then
               cookie=$(node security/dast/seed.js cookie /tmp/data http://localhost:3000 "$role")
               echo "::add-mask::$cookie"
-              replacer="-config replacer.full_list(0).description=auth -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=Cookie -config replacer.full_list(0).regex=false -config replacer.full_list(0).replacement=$cookie"
             fi
-            echo "== $role: /api/me $(curl -s -o /dev/null -w "%{http_code}" -H "Cookie: ${cookie:-}" http://localhost:3000/api/me)"
+            node security/dast/plan.js "$role" "$cookie" > "/tmp/zap/$role.yaml"
+            echo "== $role: before /api/me $(curl -s -o /dev/null -w "%{http_code}" -H "Cookie: $cookie" http://localhost:3000/api/me)"
             docker run --rm --network host -v /tmp/zap:/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
-              zap-full-scan.py -t http://localhost:3000/ -j -m 3 -T 12 -I -J "$role.json" -z "$replacer" > "/tmp/zap/$role.log" 2>&1 || tail -40 "/tmp/zap/$role.log"
-            grep -E "Total of|^FAIL-NEW" "/tmp/zap/$role.log" || true
+              zap.sh -cmd -autorun "/zap/wrk/$role.yaml" > "/tmp/zap/$role.log" 2>&1 || true
+            grep -E "Job|URLs|rror|xception" "/tmp/zap/$role.log" | head -40 || true
+            echo "== $role: after /api/me $(curl -s -o /dev/null -w "%{http_code}" -H "Cookie: $cookie" http://localhost:3000/api/me)"
           done
+          echo "== server errors: $(grep -c "處理失敗\|讀取檔案失敗" /tmp/server.log || true)"
+          grep -A3 "處理失敗\|讀取檔案失敗" /tmp/server.log | head -20 || true
       - name: ZAP result
         run: cd /tmp/zap && node "$GITHUB_WORKSPACE/security/dast/summary.js" guest.json student001.json admin.json
