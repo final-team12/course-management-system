@@ -1091,7 +1091,15 @@
 
                 if (checkedEdu.length > 0 && !checkedEdu.some(v => combinedText.includes(v.toLowerCase()))) return false;
                 if (checkedDiv.length > 0) {
-                    const ok = checkedDiv.some(v => (v === '碩士班' && item['_是否碩士碼']) || combinedText.includes(v.toLowerCase()));
+                    const system = NtunhsDept.systemFromCourseCode(item['_系所代碼'] || '');
+                    // 有系所代碼就依學制判斷；沒有才比對文字
+                    const ok = checkedDiv.some(v => {
+                        if (!system) return combinedText.includes(v.toLowerCase());
+                        if (v === '二技') return system === '二技' || system === '二技(三年)';
+                        if (v === '碩士在職專班') return system === '碩士班' && String(item['_系所代碼']).trim()[2] === '4';
+                        if (['四技', '學士後多元專長', '碩士班', '博士班'].includes(v)) return system === v;
+                        return combinedText.includes(v.toLowerCase());
+                    });
                     if (!ok) return false;
                 }
                 if (checkedCourseTypes.length > 0 && !checkedCourseTypes.some(t => typeText.toLowerCase().includes(t.toLowerCase()))) return false;

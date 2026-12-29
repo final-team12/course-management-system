@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/portal-layout.css">
   <script src="departments.js"></script>
   <script src="course-store.js"></script>
+  <script src="preselect-store.js"></script>
 </head>
 <body>
   <!-- 左側漢堡選單按鈕 -->
@@ -631,6 +632,7 @@
           semester,
           department,
           deptShort: department,
+          system: NtunhsDept.systemFromCourseCode(course["_系所代碼"] || ""),
           program: String(course.program || course["學程"] || ""),
           teacher: String(course.teacher || course["教師姓名"] || course["教師"] || ""),
           grade: String(course.grade || course["年級"] || ""),
@@ -691,6 +693,14 @@
       updateSavedBadge();
     });
 
+    // 登入後直接帶入必修課，不必先開「預選課程」頁，排除衝堂才有課表可以比對
+    CourseStore.ready.then(() => {
+      const user = JSON.parse(sessionStorage.getItem(ACTIVE_USER_KEY) || "null");
+      if (!user || !user.username || user.isSystem || CourseStore.getCourses().length === 0) return;
+      const added = PreselectStore.applyRequiredCoursesForStudent(false);
+      if (added > 0) showToast(`已自動帶入 ${added} 門必修課到預選課程`);
+    });
+
     function querySharedCourses(filters = {}) {
       COURSE_DATABASE = loadSharedCourses();
       const preselectList = filters.excludeConflict ? getPreselectedCourses() : [];
@@ -701,6 +711,7 @@
 
       const targetDept = String(filters.department || "").trim();
       const targetProgram = String(filters.program || "").trim();
+      const systems = Array.isArray(filters.systems) ? filters.systems : [];
       const grades = Array.isArray(filters.grades) ? filters.grades : [];
       const categories = Array.isArray(filters.categories) ? filters.categories : [];
       const weekdays = Array.isArray(filters.weekdays) ? filters.weekdays : [];
@@ -715,6 +726,7 @@
       return COURSE_DATABASE.filter((course) => {
         if (targetSems.length > 0 && course.semester && !targetSems.includes(course.semester)) return false;
         if (!deptMatchesFilter(course.department, targetDept)) return false;
+        if (systems.length > 0 && !systems.includes(course.system)) return false;
         if (targetProgram && !isCourseInProgram(course, targetProgram, targetDept)) return false;
 
         if (grades.length > 0) {
@@ -997,6 +1009,7 @@
         semesters,
         department: departmentSelect.value,
         program: programSelect.value,
+        systems: getCheckedValues("system"),
         grades: getCheckedValues("grade"),
         categories: getCheckedValues("category"),
         weekdays: getCheckedValues("weekday"),

@@ -373,12 +373,24 @@
     return DEPARTMENTS.map((d) => d.name);
   }
 
+  // 系所代碼第 4 碼 → 學制（例如 22160 → 碩士班）
+  const SYSTEMS = {
+    1: "二專", 2: "二技", 3: "二技(三年)", 4: "四技", 5: "學士後多元專長",
+    6: "碩士班", 7: "博士班", 8: "學士後學位學程", 9: "學士後系"
+  };
+
+  function systemFromCourseCode(courseCode) {
+    const code = clean(courseCode);
+    return code.length === 5 ? SYSTEMS[code[3]] || "" : "";
+  }
+
   const api = {
     DEPARTMENTS,
     EXTRA_UNITS,
     normalize,
     fromStudentId,
     fromCourseCode,
+    systemFromCourseCode,
     sampleCoursesFor,
     shortName,
     names
